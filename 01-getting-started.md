@@ -171,6 +171,6 @@ The exe is a gift to modders: it isn't packed, and much of the C++ type informat
 
 - Writing code against the platform: [chapter 2](02-platform.md), then [chapter 5](05-hooking.md).
 - Using Extra Options: [chapter 3](03-extra-options.md).
-- Changing data: [chapter 4](04-game-data.md).
+- Changing data: [chapter 4](04-game-data.md); adding a car: [chapter 14](14-cars.md).
 - Looking for a hook for a feature: [chapter 6](06-hooks-world.md) and [chapter 7](08-hooks-ui-camera-input.md).
 - Something broke: [chapter 10](13-troubleshooting.md).

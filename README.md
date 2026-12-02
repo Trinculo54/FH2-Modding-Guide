@@ -31,8 +31,9 @@ Extra Options plugin has to do instead.
 | 11 | [Game structures](11-structures.md) | you need an object's layout: game manager, cars, cameras, input, the STL |
 | 12 | [Online play and FH2MP](12-online.md) | your mod might run online, or you work on multiplayer |
 | 13 | [Troubleshooting, fixes and lessons](13-troubleshooting.md) | something broke, or before you release |
+| 14 | [Cars in depth](14-cars.md) | you're adding or converting a car: the rules, files, materials, lights, animation, driver and sound |
 
-New to FH2 modding? Read 1, then 2 or 3, then 5. Use 6 to 11 as a reference, and 13 when things go wrong.
+New to FH2 modding? Read 1, then 2 or 3, then 5. Use 6 to 11 and 14 as a reference, and 13 when things go wrong.
 
 ## The one game build
 

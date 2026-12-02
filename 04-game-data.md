@@ -494,21 +494,10 @@ not an UPDATE.
 
 ### 4.5.10 What a new car needs at minimum
 
-- a `Data_Car` row with `ModelId = Id`, a valid `PowertrainID` (0-7), and a `MakeID` that leads through
-  `List_CarMake` to `List_Country`;
-- a `Data_Car_Buckets` row (or the Autoshow won't list it) and a `CameraOverrides` row;
-- one stock row (`IsStock = 1`) for every upgrade enum the car uses, including exactly one aspiration part;
-- no row in `TrafficCars`;
-- a zip line in `zipmanifest.xml` (car packs and EO car mods do this for you).
-
-Other gotchas:
-
-- Two mods writing the same car, engine or drivetrain Ids: the later mod's SQL fails and all of it rolls back.
-- A plain-text `DisplayName` shows in the Autoshow, but the top bar stays blank ("2015 FORD") unless it is a string
-  key. The platform turns text names into string keys from 2.9.0 (`Data_Car.str` keys from `0xFF00` up).
-- 28 physics columns hold one value on every stock car (all 12 `Steer*`, the spring clamps, ABS, the differential's
-  `RelVelClamp` 50). Two useful rules of thumb: `TirePivotX` = tyre width / 1000; `ClutchMaxTorque` is about 2.36 x
-  peak torque.
+In short: a `Data_Car` row (`ModelId = Id`, a valid `PowertrainID`, a `MakeID` that leads to `List_Country`), a
+`Data_Car_Buckets` and a `CameraOverrides` row, exactly one stock row per upgrade enum including one aspiration part,
+no `TrafficCars` row, a string-key name and a `zipmanifest.xml` line. The full rules, and what breaks without each, are
+in [14.3 The database](14-cars.md#143-the-database).
 
 ### 4.5.11 Text in the database is string ids
 
@@ -785,132 +774,45 @@ Extra Options no longer matches it. More in [chapter 3](03-extra-options.md).
 
 ## 4.8 Cars
 
+A car is a `Data_Car` row and its upgrade rows ([4.5.1](#451-cars-and-makes),
+[4.5.2](#452-upgrades-engine-swaps-and-drivetrain-swaps)), a zip `media\cars\<MediaName>.zip` and a line in
+`zipmanifest.xml`. Everything about adding or converting one is in [chapter 14](14-cars.md); this section only points
+there.
+
 ### Car zips
 
-- 354 car zips in `media\cars\`, named by `Data_Car.MediaName` (`FOR_MustangGT_15.zip`). Inside, files refer to
-  each other by full lower-case game paths: `game:\media\cars\for_mustanggt_15\...`.
-- A typical zip (`FOR_MustangGT_15.zip`): 548 entries, 64 MB unpacked: 184 `.vso` and 72 `.pso` compiled shaders,
-  112 `.swatchbin`, 89 `.modelbin`, 33 `.materialbin`, 27 `.gr2`, 16 `.xml`, 4 `.shaderbin`, and one each of
-  `.gsf`, `.avpins`, `.carbin`, `.carbin_debug`, `.bin`.
-- Shared files: `media\cars\_library\` (`Materials.zip` with 3,493 materials, `Textures.zip`, 1,041 car paints under
-  `_library\materials\carcolors\`), `media\_library\Shaders.zip`, `media\brakes\*.zip`, and wheels through
-  `List_Wheels`.
-- **Physics and handling are in the database, not the zip.** Engine-audio modulation per car is in
-  `media\audio\cars\<sound name>.xml` (208 files).
-
-| Entry | What the game does with it | If missing or wrong |
-|---|---|---|
-| `<MediaName>.carbin` (v5) | model list, placements, bones, LOD flags, paint zones, AO maps, upgradeable parts | missing: the scene fails |
-| `scene\...\*.modelbin` | meshes on bones (`scene\Exterior\BumperF\bumperF_a.modelbin`...) | missing: the car loads for ever |
-| `scene\<MediaName>_skeleton.modelbin` + `.gr2` | bone tree and rest pose; both are required | either missing: the scene fails |
-| `Animations\<MediaName>.gsf` + `Animations\*.gr2` | part clips (doors, hood, boot, wipers, gauge needles) and their state machine (Granny 3D) | another car's: parts pivot wrongly |
-| `scene\Drivers\default\*.gr2` | the driver's body position and hands, baked per car | hands miss the wheel |
-| `Locators.xml` | shifter and handbrake, seat camera, camera anchors, exhaust flames, Forzavista pin frames | no locators |
-| `Lights.bin`, `LightPresets.bin` | lamp glows and beams | accepted, no lights |
-| `physicsdefinition.bin` | collision hull | collides as another shape |
-| `ManufacturerColors.bin` | factory paint choices (a Grub `MNCL` blob: u8 colour count; each entry a u16 zone mask, 3 f32 sRGB preview, paint material path; at most 28 colours seen) | another palette |
-| `LiveryMasks\Masks.xml` + `front/back/top/left/right/wing.swatchbin` | vinyl projections ([4.12](#412-liveries-and-vinyls)) | vinyls misplaced |
-| `<MediaName>.avpins` | Forzavista points of interest, as a delta on a template in `cars\_library\*.avpins` | pins misplaced |
-| `Textures\*.swatchbin`, `Textures\AO\*_AO.swatchbin`, `Textures\AO\ground_AO.swatchbin` | maps, per-part AO (R8, TEXCOORD2), ground shadow | drawn black ("DebugOpaqueBlack") |
-| `Materials\...\*.materialbin` | car-local materials (`Materials\CarColors\` own paints, badges) | missing: the car loads for ever |
-| `Shaders\` | car-local shaders | |
-| `UI\<MediaName>.xaml` + `UI\Textures\*` | the digital dash page (rendered at 1280 x 720; dash fonts have only digits and P R N D) | |
-| `Cinematics\HeroRear_subtitles_<LANG>.xml` | cinematic subtitles | |
-| `BuildNumber.txt`, `SizeReport.xml`, `*_debug` | build leftovers | |
+There are 354 car zips in `media\cars\`, named by `Data_Car.MediaName`, with shared materials, paints and shaders in
+`media\cars\_library\` and `media\_library\`. Physics and handling are in the database, not the zip. What each entry
+does, and what happens when it is missing or borrowed: [14.4 The car zip](14-cars.md#144-the-car-zip).
 
 ### File formats in brief
 
-- **Grub bundles.** Models, textures and materials share one container: header `burG`, u8 1, u8 0, u16 blob count,
-  u32 header size, u32 total size; then 24-byte blob entries (tag stored reversed, version, metadata count and
-  offset, data offset, size, unpacked size); metadata tags `Id  `, `Name`, `BBox`, `TRef`. The reader checks no magic
-  or version.
-- **modelbin** blobs: `Modl` 1.1 (counts of meshes, buffers, layouts and MatIs; the counts are trusted, so wrong ones
-  crash or hang), `Mesh` 1.7, `VLay`, `VerB`, `IndB`, `MBuf` (damage morph), `Skin`, `Mrph`, `Skel`, `MatI`. A missing
-  `Modl` or `Skel` crashes; MatI Ids must be exactly 0..n-1 or the car loads for ever. Stock maxima: 10 VLay, 16 VerB,
-  8 MBuf, 74 MatIs.
-- **Vertex data:** POSITION R32G32B32_FLOAT in its own stream; NORMAL and TANGENT R16G16B16A16_FLOAT; TEXCOORD0-3
-  R16G16_UNORM with per-mesh UV transforms. TEXCOORD2 is AO, TEXCOORD3 the livery UV. **Glass needs TEXCOORD4 and
-  TANGENT4** or it is invisible.
-- **carbin:** parts carry database row Ids (car Id x 1000 + n for the rear wing; body Ids for bumpers, skirts, hood,
-  roll cage). **A model whose part Id matches no database row isn't drawn.** Draw groups: 1 exterior, 2 cockpit,
-  4 shadow, 8 hood, 16 windscreen reflection.
-- **swatchbin:** a Grub bundle with one `TXCB` 2.0 block. In the `TXCH` metadata: GUID, width and height as u16 at
-  +16 and +18, mip count at +28, format = `(u16 at +31 >> 5) & 31` (0 BC1, 1 BC2, 2 BC3, 3 BC4, 5 BC5, 7/8 BC6H,
-  9 BC7, 13 RGBA8, 19 R8...), tiling in the low bits of +31 (2 = 2D thin, 1 = 1D thin), and +33 = `0x12` for sRGB.
-  **The data is Xbox One tiled** (8x8 micro tiles, 2D thin, 4 pipes P4_16x16, 8 banks, 256-byte interleave) and copied
-  raw with no size check, so a wrong header draws garbage. The exact swizzle is in the platform's
-  [`docs/game-notes.md`](https://github.com/Trinculo54/fh2-mod-platform/blob/main/docs/game-notes.md) (Thumbnails).
-- **Thumbnails:** `Data_Car.Thumbnail` says `game:\Media\Stripped\RC<n>\Thumbnail_<Id>.png`, but the game actually
-  reads `RC<n>.zip`'s `Thumbnail_<Id>_Big.swatchbin` (816 x 459) and `Thumbnail_<Id>_Small.swatchbin` (192 x 108),
-  BC7, one mip, transparent background. Loose files at that path in an override folder work too. Keep the top-left of
-  `_Big` empty: the Autoshow writes the make and model there.
+Models, textures and materials are Grub bundles whose counts and Ids the game trusts; textures are Xbox One tiled and
+copied with no size check, so a wrong header draws garbage; glass needs TEXCOORD4 and TANGENT4. The car-specific
+rules are in [14.5 Models and the carbin](14-cars.md#145-models-and-the-carbin) and
+[14.6 Materials and textures](14-cars.md#146-materials-and-textures) (texture tiling under
+[Textures](14-cars.md#textures)); the byte layouts in [chapter 10](10-file-formats.md).
 
 ### How a car loads (proved in code)
 
-1. `CarScene::Scene` (`game+0x117DC10`, `0x14117DC10`) queues the carbin, `Lights.bin`, `LightPresets.bin` and the
-   `.gsf`.
-2. The scene state machine (`game+0x11A1910`, `0x1411A1910`) waits for the carbin, then the skeleton modelbin and
-   `.gr2`, then builds the parts.
-3. Each part polls until its models and every material instance are ready.
-
-Nothing ever marks a car model as failed. **Any missing or unreadable modelbin or materialbin means an endless load**;
-textures and AO maps count a failure as done.
+A scene state machine waits for the carbin, the skeleton and every model and material instance, and never marks one
+failed: **a missing or unreadable modelbin or materialbin means an endless load**, while textures and AO maps count a
+failure as done. Step by step: [14.2](14-cars.md#142-how-the-game-loads-a-car).
 
 ### Ways to add a car
 
-- **Platform car packs (2.9.0 and later; the recommended way).** A pack is a folder `<Azimuth>\fh2-cars\<pack>\`:
+- **Platform car packs** (2.9.0 and later, the recommended way): [Car packs](02-platform.md#car-packs).
+- **Extra Options car mods:** [Add-on cars](03-extra-options.md#add-on-cars-with-and-without-eo).
+- **Cloning or converting a car** by hand: the checklist in
+  [14.1 Adding a car: the short path](14-cars.md#141-adding-a-car-the-short-path).
 
-  | File | What |
-  |---|---|
-  | `pack.ini` | `[pack] name=, version=, author=` and one `[car <MediaName>]` section per car with `name=` and `id=` (3000-8999) |
-  | `*.sql` | the car's rows, with `{car:<MediaName>}` placeholders for its Id |
-  | `media\cars\<car>.zip` | the car zip |
-  | `media\Stripped\RC1\Thumbnail_<car>_Big.swatchbin`, `_Small.swatchbin` | thumbnails |
-  | `<car>.part-ids.txt` | where the carbin's rear-wing Ids sit (`zip cars\<car>.zip`, `entry <offset>`, `at <offset> <n>`; the carbin must be stored uncompressed) |
-
-  The platform gives each car a permanent Id (kept in `fh2-mods\platform-car-ids.txt`), merges the manifest lines,
-  turns text names into string keys, links the pack's media under `T:\fh2-platform\packs\<pack>\` and mounts it.
-  Needs Azimuth 1.0 or later. **Car packs do work with Extra Options 0.6.0**, whatever older docs say. Details in
-  [chapter 2](02-platform.md) and the platform's `docs/car-packs.md`.
-- **Extra Options car mods (EO 0.3+ on Azimuth 1.0.1+).** An EO mod `mods\<name>\mod.json` (`format_version`, `id`,
-  `name`, `author`, `version`, `description`, `dependencies`, `media` = folder path) can load add-on car zips without a
-  manifest line, with `database.json` rows (Id renumbering, `id_conflicts`) and `strings.json` names.
-  `mods\loadorder.txt` sets the order. See [chapter 3](03-extra-options.md).
-- **Cloning a stock car.** Copy its zip and rename the media name to one of exactly the same length, so every string
-  and offset stays put. Rewrite the name in entry names and in file contents (ASCII and UTF-16), but not inside
-  `_library` paths. Leave the compiled `.pso` shaders alone (they are checked when loaded). Write the zip in FH2's
-  layout (the `0x1123` extra field), and copy the database rows with renumbering
-  ([example 6](#459-example-sql)).
-- **Porting a car from a newer Forza.** Start from a stock FH2 "base" car chosen by geometry. The steering-wheel hub
-  position matters most, since the driver's hands are baked to it; never pick a car with the wheel on the other side.
-  Replace everything the new car can supply (carbin, models, locators, lights, hull, colours, livery masks, pins, the
-  camera row, the dash). Keep from the base what FH2 needs and an outside car can't give: the `.gsf` state machine, the
-  13 driver clips, and a stock engine sound name. A car may carry its own skeleton with more bones; the exe asks for
-  only `GrannyRootBone`, `root`, `body`, `driver`, `boneSteeringWheelSpindle`, `controlArm...`,
-  `rotorLF_center` / `rotor_center` and `spindle` by name.
-  - Check every build against all the rules above on a copy of the stock database with the car's SQL applied. A good
-    checker passes all 354 stock cars first.
-  - AO maps should be "sky visibility past an infinite ground plane and the whole car"; per-panel AO gives steps at
-    the seams. The border of `ground_AO` must be white.
-
-**Removing cars is the risky part.** A bought car is stored in the save by Id. Removing a pack, a car or its upgrade
-rows can crash the game or move the player into another car ([Ids are forever](#id-ranges-and-why-ids-are-forever)).
-Tell players to back up their saves before they remove one.
+**Removing cars is the risky part.** A bought car is stored in the save by Id
+([Ids are forever](#id-ranges-and-why-ids-are-forever)); tell players to back up their saves before they remove one.
 
 ### Car pitfalls
 
-| Symptom | Cause |
-|---|---|
-| crash loading a save at `game+0x105BEEC` | an upgrade row the save uses is gone |
-| the car loads for ever | a missing modelbin or materialbin; MatI Ids not 0..n-1; no stock aspiration part |
-| garbage physics | a missing database row reads as `INT_MAX` / `FLT_MAX` |
-| a part isn't drawn | carbin part or body Ids don't match database rows |
-| blank top-bar name | `DisplayName` as plain text (before platform 2.9.0) |
-| silent engine | the engine sound name isn't a stock one |
-| a second car with a copied bank is silent | one bank loaded under two file names |
-| paint stays grey, or rims turn blue and red | the paint MatI isn't where the carbin marks paint; a library paint with no colour set |
-| invisible windows | glass without TEXCOORD4 / TANGENT4 |
-| camera inside the dash | `CameraOverrides` and `Locators.xml` from different cars |
+Crashes, endless loads, garbage physics, parts not drawn, silent engines and the rest, each with its cause and fix:
+[14.16 Pitfalls](14-cars.md#1416-pitfalls).
 
 ## 4.9 Tracks and the world
 

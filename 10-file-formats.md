@@ -1161,31 +1161,14 @@ about 25 m draw as 3D models (one draw each), the rest as one sprite draw per gr
 
 ## 10.17 Car files
 
-A car is a `Data_Car` row, `media\cars\<MediaName>.zip` and a `zipmanifest.xml` line. Inside the zip, files refer to
-each other by full lower-case paths (`game:\media\cars\<medianame>\...`). How a car loads, which files are required
-and how to add one with car packs is in [chapter 4](04-game-data.md); this section is the byte layouts.
-
-| Entry | Format |
-|---|---|
-| `<MediaName>.carbin` | below |
-| `scene\<MediaName>_skeleton.modelbin` + `.gr2` | model (10.7) and Granny skeleton; both required |
-| `scene\...\*.modelbin` | models (10.7) |
-| `Materials\...\*.materialbin` | materials (10.9) |
-| `Textures\*.swatchbin`, `Textures\AO\*_AO.swatchbin` | textures (10.8) |
-| `Animations\<MediaName>.gsf` + `Animations\*.gr2` | part animation (10.16) |
-| `physicsdefinition.bin` | collision hull, below |
-| `Lights.bin`, `LightPresets.bin` | lamps, below |
-| `ManufacturerColors.bin` | factory paints, below |
-| `LiveryMasks\Masks.xml` + mask swatchbins | vinyl projection masks (BC4 1024 x 1024) |
-| `Locators.xml`, `<MediaName>.avpins`, `ThumbnailCamSettings.xml`, `AudioGlobals.xml` | XML |
-| `UI\<MediaName>.xaml` | digital dash, laid out at 1280 x 720 |
-| `<MediaName>.carbin_debug` | build GUID, machine and date; not read |
+A car is a `Data_Car` row, `media\cars\<MediaName>.zip` and a `zipmanifest.xml` line. What each entry in the zip
+does, how a car loads and how to add one are in [chapter 14](14-cars.md) (the entries:
+[14.4 The car zip](14-cars.md#144-the-car-zip)). This section keeps the full carbin layout; the car's other files are
+laid out in chapter 14, and its models, textures and materials use the formats in 10.7 to 10.9.
 
 Exe format strings: `game:\media\cars\%s\%s.carbin` at `game+0x1FFCC00` (`0x141FFCC00`), physicsdefinition at
-`game+0x20170C0`, `Lights.bin` at `game+0x221AB60`, `LightPresets.bin` at `game+0x221AB70`.
-
-When cloning a car, rename the media name to one of exactly the same length (every offset stays put), leave the
-compiled `.pso` files alone, and update the texture hashes inside the models. Proven in game.
+`game+0x20170C0` (`0x1420170C0`), `Lights.bin` at `game+0x221AB60` (`0x14221AB60`), `LightPresets.bin` at
+`game+0x221AB70` (`0x14221AB70`).
 
 ### `.carbin` (version 5, model version 15)
 
@@ -1230,47 +1213,23 @@ Draw groups are proven in game (cockpit and bonnet views). A paint MatI not list
 
 ### `physicsdefinition.bin` (car, v20)
 
-The car's collision hull, in the `PhysicsDefinitions.bin` family (10.12). **Status:** offline only; keeping a stock
-car's file is safe.
-
-```text
-0     u64 definition count (1)
-8     u32 version 20, i32 type 1 (vehicle), f32 mass (0), inertia and inverse inertia (NaN)
-92    Vector3 half extents          104   f32 radius, then Vector3 graphics offset, i32 child count
-124   Vector3 AABB centre           136   i32 shape count, then shapes
-shape type 5 = point cloud: size 48 + 16n, flags 0x05 | 0x100/0x200/0x400, n at +24, 16-byte points at +56
-end   u64 0 (MaxGlobalIndex)
-```
-
-A stock car has one vehicle definition with two 75-point clouds.
+The car's collision hull: convex point clouds in car space, in the `PhysicsDefinitions.bin` family (10.12). **Status:**
+offline only; keeping a stock car's file is safe. Layout and rules: [14.8 Collision hull](14-cars.md#148-collision-hull).
 
 ### `Lights.bin` and `LightPresets.bin`
 
-**Status:** offline only. `Lights.bin` (reader `game+0x11ADD20`, `0x1411ADD20`):
-
-```text
-u32 0xDEADBEEF, u32 version 1
-u32 n attachments x { string model path, i16 bone }
-u32 n lights x 76 bytes { u32 preset index, u16 light type, u16 sub-flags, u32 attachment,
-                          Vector4 position, Vector4 rotation (quaternion),
-                          Vector4 damaged position, Vector4 damaged rotation }
-u32 n LOD overrides x 72 bytes { u32 LOD, u32 array id, 4 x Vector4 }
-```
-
-The light type is the lamp code (brake, reverse, indicator and so on; 71 types are named). `LightPresets.bin` is
-`LDFB`: `u32` file size, `u32` version 1, `u32` count, then per preset `u32` size, `u32` parameter count and parameters
-`{u8 id, u8 length, bytes}` (colour, range, intensity, cone, glow, flare, streak, occlusion, distance fade).
+Lamp glows and beams on the car's lamp models (`0xDEADBEEF` v1) and their looks (`LDFB` v1), written as a pair.
+**Status:** offline only. Layouts, light types and tags: [14.7 Lights](14-cars.md#147-lights).
 
 ### `ManufacturerColors.bin` (`MNCL` 1.0)
 
-A Grub bundle with one `MNCL` section: `u8` colour count; per colour a `u8` entry count; an entry is `u16` zone mask,
-3 `f32` sRGB preview, then the paint material's path (7-bit length). At most 28 colours were seen. Read by
-`game+0x219270` (`0x140219270`). **Status:** offline only.
+The factory paint choices, a Grub bundle with one `MNCL` section. **Status:** offline only. Layout and how to add a
+paint: [ManufacturerColors.bin](14-cars.md#manufacturercolorsbin).
 
 ### `.avpins`
 
-Forzavista points of interest: XML `<PointsOfInterest Template="...">`, a delta on a template in
-`media\cars\_library\*.avpins`, CRLF, no declaration.
+Forzavista points of interest, XML, a delta on a template in `media\cars\_library\*.avpins`. Elements and rules:
+[Forzavista pins](14-cars.md#forzavista-pins).
 
 ## 10.18 Other formats
 
