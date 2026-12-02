@@ -204,6 +204,8 @@ Things to know:
 
 ## 5.7 Threads, timing and game calls
 
+The rules below are the short form; [chapter 16](16-game-loop.md) explains the threads and frame order behind them.
+
 - **Detours run on game threads**, often several at once, often every frame. Keep them short and lock-free where you
   can; never block on your own thread from a detour.
 - **Platform UI callbacks** (`on_change`, `on_slide`, page and title-entry callbacks) run on the game's UI thread.

@@ -284,12 +284,13 @@ mismatch turns off one feature, not the mod. See [chapter 5](05-hooking.md).
 
 No game log records a frame time, so add one before you blame anything.
 
-- **A frame-stall log.** Stamp each logic frame from the frame step (`game+0xFA78A0`): one `QueryPerformanceCounter`
+- **A frame-stall log.** Stamp each drawn frame from the frame step (`game+0xFA78A0`, on the render side: see
+  [16.2](16-game-loop.md#a-note-on-names-used-in-other-chapters)): one `QueryPerformanceCounter`
   and two interlocked writes. A watcher thread keeps a running average; when a frame runs longer than three usual
-  frames and at least 50 ms, it suspends the logic thread, reads RIP and the code addresses on the stack with only
+  frames and at least 50 ms, it suspends that thread, reads RIP and the code addresses on the stack with only
   `GetThreadContext` and `ReadProcessMemory` (the stopped thread may hold heap, loader or log locks), resumes it, and
   only then resolves names and writes a line such as
-  `frame stall N ms (usual frame M ms); at +X ms the logic thread was in A <- B ...`.
+  `frame stall N ms (usual frame M ms); at +X ms the frame thread was in A <- B ...`.
 - **A whole-process sampler.** Once a second, suspend every thread and record RIP plus stack code addresses; name
   modules with toolhelp. This found the free-roam lag below. It is not free: suspending about 150 threads per sample
   lengthened the frames it measured (median 79 ms against 64 ms), so keep it off in normal play.
@@ -350,7 +351,7 @@ Other findings:
 
 - **The gamma routine is a symptom.** `game+0x10EF300` (1,025 `pow` calls, then into Azimuth) showed up in about half
   of mid-race stall samples, but one call costs about 28 µs. It is where the frame was waiting, not the cause. The
-  cause of the remaining long frames is still unknown; candidates (a web request waited on by the logic thread, video
+  cause of the remaining long frames is still unknown; candidates (a web request waited on by a game thread, video
   memory spilling to shared memory, another car loading mid-race) are unproven.
 - **The game is GPU-bound** on a typical modern PC: CPU time is only about 0.1-0.2 ms over GPU time. On an RTX 3070
   at 1440p with 4x MSAA, GPU time fitted roughly 5-7 ms plus about 6 ms per million main-view triangles plus about

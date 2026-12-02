@@ -133,6 +133,8 @@ cmake --build build
 
 ## 1.7 Reverse-engineering the game
 
+This is the overview; [chapter 15](15-debugging.md) walks through it with commands and a worked example.
+
 The exe is a gift to modders: it isn't packed, and much of the C++ type information survives.
 
 - **RTTI is intact.** For any object, `vtable[-1]` points to an MSVC `CompleteObjectLocator`, which leads to a type

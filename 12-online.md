@@ -618,8 +618,8 @@ measurements are the best data we have; the details are in [chapter 13](13-troub
 - **Don't check "is this still mapped?" every frame.** A per-frame guard that queried one game address cost 0.5 ms a
   frame, with worst calls of 15 to 41 ms. Check rarely, or cache the answer.
 - **Sample before you guess.** A stall sampler that suspends threads once a second and records RIP and return
-  addresses found the `VirtualQuery` cost in minutes. A frame-stall log on the logic frame step (`game+0xFA78A0`) later
-  showed that most long frames were waiting in the game's gamma routine, `game+0x10EF300` (`0x1410EF300`), which
+  addresses found the `VirtualQuery` cost in minutes. A frame-stall log on the frame step `game+0xFA78A0` (render
+  side: see [16.2](16-game-loop.md#a-note-on-names-used-in-other-chapters)) later showed that most long frames were waiting in the game's gamma routine, `game+0x10EF300` (`0x1410EF300`), which
   costs about 28 µs a call. That is where the frame waits, not the cause; the long frames' real cause is still unknown.
 - **Measure A against B in one session**, in alternating turns, and count calls as well as time.
 - **Quit the launcher fully between A/B runs.** An environment kill switch set in a shell lived on in the launcher

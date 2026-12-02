@@ -32,8 +32,10 @@ Extra Options plugin has to do instead.
 | 12 | [Online play and FH2MP](12-online.md) | your mod might run online, or you work on multiplayer |
 | 13 | [Troubleshooting, fixes and lessons](13-troubleshooting.md) | something broke, or before you release |
 | 14 | [Cars in depth](14-cars.md) | you're adding or converting a car: the rules, files, materials, lights, animation, driver and sound |
+| 15 | [Debugging and finding your own hooks](15-debugging.md) | you need a hook this guide doesn't list, or one misbehaves |
+| 16 | [The game loop, threads and timing](16-game-loop.md) | you need to know what runs where and when: before calling game code from a hook |
 
-New to FH2 modding? Read 1, then 2 or 3, then 5. Use 6 to 11 and 14 as a reference, and 13 when things go wrong.
+New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11 and 14 as a reference, 15 to find what isn't listed, and 13 when things go wrong.
 
 ## The one game build
 
