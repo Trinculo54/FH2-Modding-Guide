@@ -1,8 +1,200 @@
 ; Library code matched byte for byte by libmatch.py: <RVA> <name>. Generated; edit names.txt instead.
 ; Element types are the test code's: ElemN, int, void* and the like stand for any type of that size and
 ; kind (the game's real type is unknown); "or N other" means N more names share the same code.
-0x01D9CF0 std::list<int>::splice (or 20 other)
-0x01DA340 std::list<int>::splice (or 20 other)
+0x0001000 deflate_stored
+0x00011E0 deflate_fast
+0x00015D4 deflate_slow
+0x0002408 deflateEnd
+0x00024DC deflateInit2_
+0x000273C deflateInit_
+0x0002834 deflateResetKeep
+0x00028D8 deflate_huff
+0x0002A8C deflate_rle
+0x0002DB8 fill_window
+0x000305C flush_pending
+0x00030D0 longest_match
+0x000487C inflateEnd
+0x00048CC inflateInit2_
+0x00049CC inflateReset2
+0x0004AD0 updatewindow
+0x0004EB0 crc32_little
+0x000584C build_tree
+0x0006248 scan_tree
+0x0006F0C inflate_fast
+0x0007350 compress2
+0x00073F0 uncompress
+0x000A300 sqlite3_soft_heap_limit
+0x000A380 softHeapLimitEnforcer
+0x000A440 sqlite3MemoryAlarm
+0x000A480 sqlite3_memory_alarm
+0x000A4C0 sqlite3_malloc
+0x000A4F0 sqlite3Malloc
+0x000A7C0 sqlite3MallocSize
+0x000A8C0 isLookaside
+0x000A930 sqlite3_realloc
+0x000C7A0 appendSpace
+0x000CEC0 sqlite3OsRandomness
+0x000D930 pcache1Init
+0x000D980 pcache1Shutdown
+0x000DAB0 pcache1EnforceMaxPage
+0x000F250 sqlite3OsWrite
+0x000F3E0 sqlite3OsFileSize
+0x0010000 sqlite3OsRead
+0x00100C0 pagerUnlockAndRollback
+0x00101E0 sqlite3OsClose
+0x00102A0 osUnlock
+0x00102E0 sqlite3OsUnlock
+0x0010360 sqlite3PcacheClear
+0x00105C0 sqlite3PagerUnref
+0x0010780 sqlite3OsSync
+0x0010BE0 sqlite3PcacheCleanAll
+0x0011130 sqlite3OsTruncate
+0x0011160 write32bits
+0x00129C0 sqlite3OsDelete
+0x0013190 sqlite3OsAccess
+0x0015040 sqlite3OsCheckReservedLock
+0x0015920 invalidateAllOverflowCache
+0x0018470 sqlite3BtreeIsInReadTrans
+0x00184B0 isFatalError
+0x0018730 backupTruncateFile
+0x0018E50 sqlite3BtreeKey
+0x00196A0 sqlite3BackupRestart
+0x0019740 sqlite3ValueSetStr
+0x0019DD0 sqlite3DbMallocSize
+0x0019E20 sqlite3DbReallocOrFree
+0x001A460 sqlite3_sql
+0x001AC40 sqlite3VdbeFinalize
+0x001BC50 sqlite3OsCloseFree
+0x001BE00 sqlite3BtreeIsInTrans
+0x001CA50 freeEphemeralFunction
+0x001D410 sqlite3_value_text (or 1 other)
+0x001D430 sqlite3ValueBytes
+0x001D5D0 sqlite3VdbeChangeEncoding
+0x001E2D0 sqlite3_value_text16 (or 1 other)
+0x001E760 sqlite3_value_text (or 1 other)
+0x001E780 sqlite3_value_text16 (or 1 other)
+0x001E7C0 sqlite3_value_text16be
+0x001E7E0 sqlite3_value_text16le
+0x001E820 sqlite3_result_blob
+0x001EB10 sqlite3_result_text
+0x001EB60 sqlite3_result_text16
+0x001EBD0 sqlite3_result_text16be
+0x001EC20 sqlite3_result_text16le
+0x00203F0 sqlite3_data_count
+0x0020600 sqlite3_column_double
+0x0020840 sqlite3_column_name (or 1 other)
+0x0020930 sqlite3_column_name (or 1 other)
+0x0020960 sqlite3_column_decltype (or 1 other)
+0x00209A0 sqlite3_column_decltype (or 1 other)
+0x00209E0 sqlite3_bind_blob
+0x0020D70 sqlite3_bind_text
+0x0020DC0 sqlite3_bind_text16
+0x0021330 sqlite3_db_handle
+0x0021370 sqlite3_next_stmt
+0x00214C0 _storeTypeInfo
+0x002A250 sqlite3BtreeData
+0x002A480 sqlite3BtreeKeyFetch
+0x002A5F0 sqlite3BtreeDataFetch
+0x002A640 sqlite3BtreeFirst
+0x002B3D0 sqlite3BtreeEof
+0x00303C0 sqlite3BtreeCreateTable
+0x00309B0 sqlite3BtreeDropTable
+0x0034060 sqlite3ExpirePreparedStatements
+0x0035550 sqlite3_blob_read (or 1 other)
+0x00356D0 sqlite3_blob_read (or 1 other)
+0x0036780 sqlite3BtreeIsInBackup
+0x0038030 sqlite3HashInit
+0x0038E50 last_insert_rowid
+0x0038EA0 changes (or 1 other)
+0x0038EF0 changes (or 1 other)
+0x00397C0 versionFunc
+0x0039800 sourceidFunc
+0x003A850 countFinalize
+0x003A9B0 minMaxFinalize
+0x003AB60 groupConcatFinalize
+0x003B260 sqlite3_load_extension
+0x003B630 sqlite3OsDlOpen
+0x003B660 sqlite3OsDlError
+0x003B6A0 sqlite3OsDlSym
+0x003B6E0 sqlite3OsDlClose
+0x003B860 sqlite3_reset_auto_extension
+0x003C700 sqlite3BtreeCommit
+0x003CD80 sqlite3SafetyCheckOk
+0x003D350 sqlite3BtreeSchemaLocked
+0x003D6B0 sqlite3_prepare (or 1 other)
+0x003D710 sqlite3_prepare_v2 (or 1 other)
+0x003D770 sqlite3_prepare (or 1 other)
+0x003DC10 sqlite3_prepare_v2 (or 1 other)
+0x003DC70 sqlite3SelectDelete
+0x003EED0 sqlite3BtreeCopyFile
+0x003EF90 execSql
+0x003F000 execExecSql
+0x003F0A0 sqlite3_create_module
+0x003F250 sqlite3_create_module_v2
+0x0040910 sqlite3ParserAlloc
+0x0040950 sqlite3ParserFree
+0x0045C50 sqlite3VdbeAddOp4
+0x0045E20 whereOrName
+0x0046910 sqlite3ValueApplyAffinity
+0x0046A60 sqlite3VdbeAddOp2
+0x0046AB0 sqlite3VdbeJumpHere
+0x0047C60 sqlite3VdbeAddOp1
+0x0047DF0 loadAnalysis
+0x0047F00 sqlite3Detach
+0x0049AC0 sqlite3VdbeAddOp0
+0x0049E20 sqlite3CompareAffinity
+0x004A0B0 sqlite3BinaryCompareCollSeq
+0x004A150 sqlite3ExprIsConstant
+0x004A180 exprIsConst
+0x004A350 sqlite3WalkSelect
+0x004B470 dup8bytes
+0x004BD50 codeAlias
+0x004EE30 resolveOutOfRangeError
+0x004F140 sqlite3ResolveSelectNames
+0x004F1A0 sqlite3ExprDup
+0x004F5C0 dupedExprStructSize
+0x0050000 sqlite3IsRowid
+0x0050330 sqlite3Attach
+0x0051060 sqlite3FindDb
+0x00511D0 sqlite3CheckObjectName
+0x0052380 sqlite3ExprAnd
+0x0056B20 sqlite3CommitTransaction
+0x0056BA0 sqlite3RollbackTransaction
+0x0056F40 sqlite3HaltConstraint
+0x005AA90 sqlite3FkActions
+0x005F570 xferCompatibleCollation
+0x0062940 getLockingMode
+0x0063FC0 sqlite3SelectExpand (or 1 other)
+0x0065180 sqlite3SelectExpand (or 1 other)
+0x0066D40 sqlite3SelectExprHeight
+0x0066EC0 sqlite3ExprAnalyzeAggregates
+0x0067680 checkForMultiColumnSelectError
+0x0070640 sqlite3Vacuum
+0x00721F0 sqlite3ExprCodeConstants
+0x00723B0 isAppropriateForFactoring
+0x00735E0 allowedOp
+0x0074B80 estLog
+0x00761C0 whereRangeScanEst
+0x0077E30 codeApplyAffinity
+0x007A350 sqlite3OsInit
+0x007A770 sqlite3_shutdown
+0x007A7F0 sqlite3MallocEnd
+0x007B360 sqlite3SafetyCheckSickOrOk
+0x007B430 sqlite3VtabRollback
+0x007B820 sqlite3OsSleep
+0x007BB90 sqlite3_create_function
+0x007BC20 sqlite3_create_function16
+0x007BFE0 sqlite3TempInMemory
+0x007C930 sqlite3OsFullPathname
+0x007D3A0 pageReinit
+0x007D5D0 sqlite3_extended_errcode
+0x007D6C0 sqlite3_open
+0x007DCB0 sqlite3AlterFunctions
+0x007E770 sqlite3_open_v2
+0x007E8F0 sqlite3_create_collation
+0x007E970 sqlite3_create_collation_v2
+0x007E9F0 sqlite3_create_collation16
+0x007ED20 sqlite3OsFileControl
 0x0211EA0 std::operator+<char>
 0x0213000 std::_Tree_buy<std::pair<std::string const ,std::string>>::_Buynode<std::pair<std::string const ,std::string> &>
 0x0214E90 std::_Sort<void * *,__int64>
@@ -13,11 +205,10 @@
 0x0217390 std::wstring::~basic_string<wchar_t>
 0x0218DE0 std::string::assign (or 1 other)
 0x0218E30 std::string::operator= (or 1 other)
-0x0218E60 std::string::append (or 3 other)
+0x0218E60 std::string::assign (or 3 other)
 0x0218E80 std::wstring::assign (or 1 other)
 0x02293E0 std::vector<int>::_Construct_n (or 2 other)
 0x0229740 std::_Ref_count_base::_Decref
-0x0229A80 std::string::_Eos
 0x022AC10 std::string::_Tidy
 0x022AD00 std::vector<std::string>::_Tidy
 0x022B1A0 Platform::Details::WeakReferenceSource::[Platform::Details::IWeakReference]::__abi_Platform_Details_IWeakReference____abi_Resolve
@@ -31,9 +222,9 @@
 0x0267EE0 std::_Uninit_copy<std::_Vector_iterator<std::_Vector_val<std::_Simple_types<std::string>>>,std::string *> (or 1 other)
 0x0267F70 std::_Uninit_fill_n<Elem24 *,unsigned __int64,Elem24,Elem24>
 0x026AC50 std::vector<int>::operator= (or 32 other)
-0x026BB20 std::deque<Elem16>::operator[] (or 8 other)
+0x026BB20 std::deque<Elem12>::operator[] (or 8 other)
 0x027CA00 std::deque<Elem64>::back (or 8 other)
-0x027D070 std::deque<Elem32>::front (or 8 other)
+0x027D070 std::deque<Elem12>::front (or 8 other)
 0x02810F0 std::_Make_heap<unsigned int *,__int64,unsigned int>
 0x02811E0 std::_Median<unsigned int *>
 0x02813A0 std::_Sort<int *,__int64> (or 2 other)
@@ -42,21 +233,18 @@
 0x02B12F0 std::vector<Elem48>::push_back
 0x02BA570 std::_Rotate<char *,__int64,char> (or 1 other)
 0x02C7920 std::vector<Elem12>::operator=
-0x02C7AE0 std::vector<std::string>::operator= (or 1 other)
+0x02C7AE0 std::vector<std::shared_ptr<int>>::operator= (or 2 other)
 0x02C8040 std::map<unsigned int,unsigned int>::operator[]
 0x02C80E0 std::map<unsigned int,void *>::operator[]
 0x0302D60 std::vector<std::wstring>::_Destroy
 0x03066D0 std::vector<std::wstring>::_Tidy
-0x0308710 std::string::insert
 0x03090C0 std::wstring::reserve
 0x0309330 std::wstring::substr
 0x030CF90 std::_Copy_impl<std::string *,std::string *> (or 1 other)
-0x0333240 Platform::WriteOnlyArray<unsigned char,1>::[Platform::Object]::__abi_AddRef (or 1 other)
 0x0335F20 std::vector<std::string>::push_back
 0x0337330 std::_List_buy<std::string>::_Buynode<std::string const &>
 0x03373A0 std::_Tree_buy<std::string>::_Buynode<std::string &> (or 1 other)
 0x0338B50 std::_Uninit_copy<std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<std::wstring>>>,std::wstring *>
-0x033D550 std::basic_ostream<char>::_Sentry_base::~_Sentry_base
 0x0353730 std::wstring::_Chassign
 0x0357F60 std::_Tree_buy<std::pair<unsigned int const ,Elem16>>::_Buynode<std::pair<unsigned int,Elem16>> (or 2 other)
 0x0358050 std::_List_buy<std::pair<int const ,int>>::_Buynode<std::pair<int,int>> (or 5 other)
@@ -67,10 +255,8 @@
 0x0391A40 std::vector<Elem64>::operator=
 0x0399FF0 std::deque<int>::back (or 3 other)
 0x039F530 std::_Median<std::string *>
-0x03A9750 std::vector<Elem12>::size
 0x03F34D0 std::shared_ptr<int>::`scalar deleting destructor'
 0x0448E90 std::deque<int>::_Tidy (or 17 other)
-0x048D2D0 std::deque<int>::end (or 20 other)
 0x048DF50 std::deque<std::shared_ptr<int>>::pop_back
 0x04A1590 std::_Uninit_fill_n<Elem16 *,unsigned __int64,Elem16,Elem16>
 0x04AABF0 std::shared_ptr<int>::operator=
@@ -81,7 +267,6 @@
 0x05B8380 std::deque<std::string>::pop_back
 0x0601AC0 std::_Hash<std::_Uset_traits<void *,std::_Uhash_compare<void *>,0>>::_Insert<void * const &,std::_List_unchecked_const_iterator<std::_List_val<std::_List_simple_types<void *>>,std::_Iterator_base0>> (or 2 other)
 0x06331C0 std::list<std::shared_ptr<int>>::erase
-0x06335D0 std::vector<Elem24>::size
 0x0645140 std::_Find<std::string *,std::string>
 0x0645AC0 std::_Tree<std::_Tmap_traits<int,std::string,0>>::_Insert_nohint<std::pair<int const ,std::string> &,std::_Tree_node<std::pair<int const ,std::string>,void *> *>
 0x0646800 std::_Sort<void * *,__int64>
@@ -113,7 +298,7 @@
 0x08B2C90 std::string::_Swap_bx
 0x099A180 std::rotate<Elem32 *> (or 2 other)
 0x09D9B70 std::_Ptr_base<int>::_Reset0
-0x09DA4E0 std::list<int>::clear (or 51 other)
+0x09DA4E0 std::list<int>::_Tidy (or 51 other)
 0x09DBF60 std::vector<std::wstring>::push_back
 0x09F7EC0 std::string::rfind (or 1 other)
 0x09F8200 std::string::rfind
@@ -157,13 +342,9 @@
 0x0ED8D68 Platform::Array<unsigned char,1>::[Platform::IDisposable]::<Dispose>
 0x0ED8DD4 Platform::WriteOnlyArray<unsigned char,1>::[Platform::IDisposable]::<Dispose>
 0x0ED8E1C Platform::Details::__abi_array_copy_to_and_release<unsigned char,1> (or 1 other)
-0x0ED8F04 Platform::WriteOnlyArray<unsigned char,1>::WriteOnlyArray<unsigned char,1> (or 1 other)
-0x0ED8FB4 Microsoft::WRL::Module<1,Platform::Details::InProcModule>::`scalar deleting destructor' (or 1 other)
-0x0ED8FFC Platform::Details::InProcModule::`scalar deleting destructor'
 0x0ED9058 Platform::WriteOnlyArray<unsigned char,1>::AllocateAndCopyElements
 0x0ED90DC Platform::WriteOnlyArray<unsigned char,1>::AllocateAndZeroInitialize
 0x0ED9138 Platform::Array<unsigned char,1>::CopyToOrDetach (or 1 other)
-0x0ED91D8 Microsoft::WRL::Module<1,Platform::Details::InProcModule>::Create
 0x0ED9304 Microsoft::WRL::Wrappers::SRWLock::LockExclusive
 0x0ED9330 Microsoft::WRL::Details::TerminateMap
 0x0ED9490 Platform::Array<unsigned char,1>::[Platform::Object]::__abi_GetIids
@@ -172,8 +353,8 @@
 0x0ED97B8 Platform::Array<unsigned char,1>::[Platform::Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference (or 1 other)
 0x0ED9850 Platform::WriteOnlyArray<unsigned char,1>::[Platform::Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference (or 1 other)
 0x0ED98A4 Platform::Array<unsigned char,1>::[Platform::IDisposable]::__abi_Platform_IDisposable____abi_<Dispose>
-0x0ED995C Platform::Array<unsigned char,1>::[Platform::Object]::__abi_QueryInterface (or 1 other)
-0x0ED9D18 Platform::WriteOnlyArray<unsigned char,1>::[Platform::Object]::__abi_QueryInterface (or 1 other)
+0x0ED995C Platform::Array<unsigned char,1>::[Platform::Object]::__abi_QueryInterface
+0x0ED9D18 Platform::WriteOnlyArray<unsigned char,1>::[Platform::Object]::__abi_QueryInterface
 0x0ED9F8C Platform::Array<unsigned char,1>::[Platform::Object]::__abi_Release (or 1 other)
 0x0EDA05C Platform::WriteOnlyArray<unsigned char,1>::[Platform::Object]::__abi_Release (or 1 other)
 0x0EDA0E4 __abi_winrt_ptrto_array_ctor<unsigned char,1> (or 3 other)
@@ -183,7 +364,7 @@
 0x0EF6310 std::deque<Elem8>::back (or 4 other)
 0x0EF7D70 std::shared_ptr<int>::operator=
 0x0EFAE20 std::_Destroy<std::string> (or 5 other)
-0x0EFEBC0 std::_Deque_iterator<std::_Deque_val<std::_Deque_simple_types<Elem32>>>::operator* (or 26 other)
+0x0EFEBC0 std::_Deque_iterator<std::_Deque_val<std::_Deque_simple_types<Elem64>>>::operator* (or 26 other)
 0x0F17B14 `eh vector constructor iterator'
 0x0F17B78 `eh vector destructor iterator'
 0x0F17BD8 __ArrayUnwind
@@ -195,9 +376,7 @@
 0x0F17F34 pre_c_init
 0x0F18000 pre_cpp_init
 0x0F1806C __tmainCRTStartup
-0x0F18244 __GSHandlerCheck
 0x0F18264 __GSHandlerCheckCommon
-0x0F182E0 __security_check_cookie
 0x0F18308 __GSHandlerCheck_EH
 0x0F183D0 _FindPESection
 0x0F18420 _IsNonwritableInCurrentImage
@@ -211,7 +390,6 @@
 0x0F80D80 std::vector<int>::_Construct_n (or 2 other)
 0x0F810B0 std::list<std::string>::_Unchecked_erase (or 2 other)
 0x0F84260 std::_Hash<std::_Umap_traits<int,int,std::_Uhash_compare<int>,0>>::lower_bound (or 6 other)
-0x0F84940 std::string::find (or 5 other)
 0x0F85C50 std::_Copy_backward<std::shared_ptr<int> *,std::shared_ptr<int> *>
 0x0F87A90 std::_Uninit_fill_n<std::shared_ptr<int> *,unsigned __int64,std::shared_ptr<int>,std::shared_ptr<int>>
 0x0FB72E0 std::list<std::pair<std::string const ,std::string>>::clear
@@ -232,7 +410,6 @@
 0x10A3510 std::_List_buy<std::pair<std::string const ,void *>>::_Buynode<std::pair<std::string const ,void *>> (or 1 other)
 0x10AC150 std::_Uninit_def_fill_n<Elem4 *,unsigned __int64,Elem4>
 0x10AC180 std::_Uninit_def_fill_n<Elem64 *,unsigned __int64,Elem64>
-0x10B0AB0 std::_Deque_val<std::_Deque_simple_types<int>>::_Deque_val<std::_Deque_simple_types<int>> (or 20 other)
 0x10FE1D0 std::list<std::string>::clear (or 2 other)
 0x10FFAF0 std::list<std::string>::erase (or 2 other)
 0x1119DA0 std::_Rotate<Elem4 *,__int64,Elem4>
@@ -246,7 +423,6 @@
 0x11C3230 std::_List_buy<int>::_Buynode (or 2 other)
 0x11C3260 std::_List_buy<Elem16>::_Buynode (or 1 other)
 0x11C33C0 std::vector<int>::_Construct_n (or 2 other)
-0x11C7B20 std::list<int>::_Splice (or 32 other)
 0x11C7C40 std::deque<std::shared_ptr<int>>::_Tidy
 0x11CA0C0 std::_Hash<std::_Umap_traits<std::string,int,std::_Uhash_compare<std::string>,0>>::lower_bound (or 2 other)
 0x11CA280 std::list<int>::pop_back (or 17 other)
@@ -266,7 +442,6 @@
 0x1263570 std::_Deque_iterator<std::_Deque_val<std::_Deque_simple_types<int>>>::operator* (or 11 other)
 0x1268440 std::_Tree<std::_Tset_traits<int,0>>::_Erase (or 10 other)
 0x126BDA0 std::vector<std::wstring>::push_back
-0x126CE90 std::deque<int>::begin (or 20 other)
 0x1271650 std::_Move<std::shared_ptr<int> *,std::shared_ptr<int> *>
 0x12A51A0 std::_Hash<std::_Umap_traits<int,std::string,std::_Uhash_compare<int>,0>>::clear (or 3 other)
 0x12A89D0 std::_Uninit_def_fill_n<Elem64 *,unsigned __int64,Elem64>
@@ -277,7 +452,6 @@
 0x131B1E0 std::_Uninit_copy<Elem12 *,Elem12 *> (or 1 other)
 0x131C010 std::_Uninit_copy<Elem12 *,Elem12 *> (or 1 other)
 0x1321A40 std::_Hash<std::_Uset_traits<int,std::_Uhash_compare<int>,0>>::~_Hash<std::_Uset_traits<int,std::_Uhash_compare<int>,0>> (or 10 other)
-0x1321D50 std::_Deque_alloc<0,std::_Deque_base_types<int>>::_Free_proxy (or 41 other)
 0x1323EE0 std::vector<Elem12>::operator=
 0x135D720 std::_Hash<std::_Uset_traits<int,std::_Uhash_compare<int>,0>>::_Copy (or 10 other)
 0x135DA60 std::_Tree<std::_Tmap_traits<std::string,std::string,0>>::_Erase
@@ -293,7 +467,6 @@
 0x13F7670 std::_Hash<std::_Umap_traits<int,std::string,std::_Uhash_compare<int>,0>>::clear (or 3 other)
 0x13F78B0 std::_Hash<std::_Umap_traits<void *,void *,std::_Uhash_compare<void *>,0>>::lower_bound (or 1 other)
 0x1402C60 std::_Ptr_base<int>::_Decref (or 1 other)
-0x144FF70 std::set<int>::set<int> (or 19 other)
 0x16F0A40 std::list<std::wstring>::_Unchecked_erase
 0x16F1400 std::list<std::wstring>::clear
 0x16F1480 std::wstring::find_last_of
@@ -314,7 +487,6 @@
 0x1786A00 std::_Hash<std::_Umap_traits<int,std::string,std::_Uhash_compare<int>,0>>::_Hash<std::_Umap_traits<int,std::string,std::_Uhash_compare<int>,0>> (or 3 other)
 0x17BBDF0 std::vector<Elem8>::_Construct_n
 0x17C5460 std::list<std::shared_ptr<int>>::_Unchecked_erase
-0x17C5540 Platform::Array<unsigned char,1>::[Platform::Object]::__abi_AddRef (or 1 other)
 0x17CEF70 std::_Hash<std::_Umap_traits<int,std::string,std::_Uhash_compare<int>,0>>::swap (or 2 other)
 0x182A580 std::_Rotate<short *,__int64,short>
 0x184CBD0 std::_Move<Elem48 *,Elem48 *> (or 1 other)
@@ -325,19 +497,17 @@
 0x18777C0 std::_Tree<std::_Tset_traits<std::string,0>>::_Erase (or 2 other)
 0x1887BC0 std::vector<char>::shrink_to_fit (or 1 other)
 0x1894280 std::_List_buy<std::pair<int const ,void *>>::_Buynode<std::pair<int,void *>> (or 3 other)
-0x1895680 std::allocator<std::_List_node<std::pair<int const ,std::string>,void *>>::destroy<std::pair<int const ,std::string>> (or 5 other)
+0x1895680 std::allocator<std::_Tree_node<std::pair<int const ,std::string>,void *>>::destroy<std::pair<int const ,std::string>> (or 5 other)
 0x18A6060 std::_Tree_buy<std::pair<std::string const ,void *>>::_Buynode<std::pair<std::string const ,void *>> (or 1 other)
 0x18AA6D0 std::_Uninit_def_fill_n<Elem24 *,unsigned __int64,Elem24>
-0x18AAB60 std::allocator<std::_List_node<std::pair<std::string const ,std::string>,void *>>::destroy<std::pair<std::string const ,std::string>> (or 5 other)
+0x18AAB60 std::allocator<std::_Tree_node<std::pair<std::string const ,std::string>,void *>>::destroy<std::pair<std::string const ,std::string>> (or 5 other)
 0x18AD100 std::pair<std::string,std::string>::~pair<std::string,std::string> (or 1 other)
 0x192CBE0 std::allocator<std::shared_ptr<int>>::destroy<std::shared_ptr<int>> (or 5 other)
 0x19468E0 std::_List_buy<std::pair<int const ,void *>>::_Buynode<std::pair<int,void *>> (or 3 other)
 0x1961A20 std::_List_buy<std::string>::_Buynode<std::string>
-0x1986BB0 Platform::WriteOnlyArray<Platform::String ^,1>::WriteOnlyArray<Platform::String ^,1>
 0x1986C8C _main
 0x1992910 __sse2_powf4
 0x1992D70 __common_spow_cout_rare
-0x19AB978 XAudio2Create
 0x1B7ACD0 std::_Tree<std::_Tset_traits<int,0>>::_Erase (or 10 other)
 0x1B7AD20 std::_Tree<std::_Tset_traits<int,0>>::clear (or 10 other)
 0x1B7B570 std::wstring::~basic_string<wchar_t>
@@ -346,27 +516,9 @@
 0x1B808E0 __sse4_cosf4
 0x1B81190 __sse2_sinf4
 0x1B81A50 __sse4_sinf4
-0x1BB3A41 `_main'::`1'::dtor$3
-0x1BB5FE0 `std::allocator<std::string>::construct'::`1'::dtor$0 (or 69 other)
-0x1BC0510 `std::allocator<std::string>::construct'::`1'::dtor$0 (or 69 other)
-0x1C14870 `Platform::String::ToString'::`1'::dtor$0
-0x1C378C0 `std::deque<std::string>::_Insert_n'::`1'::dtor$17 (or 1 other)
-0x1C38A00 `std::allocator<std::string>::construct'::`1'::dtor$0 (or 69 other)
 0x1C55EC8 ``eh vector constructor iterator''::`1'::fin$0 (or 1 other)
 0x1C55EF4 ``eh vector destructor iterator''::`1'::fin$0
 0x1C55F20 `__ArrayUnwind'::`1'::filt$0
-0x1C55F61 _onexit$fin$0
 0x1C55F7C ``eh vector copy constructor iterator''::`1'::fin$0 (or 1 other)
-0x1C55FAB __tmainCRTStartup$filt$0
-0x1C55FD0 _IsNonwritableInCurrentImage$filt$0
-0x1C5E4FC `std::deque<std::string>::_Insert_n'::`1'::dtor$17 (or 1 other)
-0x1C610B0 `Platform::String::ToString'::`1'::dtor$0
-0x1C8AE5D `Platform::String::ToString'::`1'::dtor$0
-0x1CA034C `std::deque<std::string>::_Insert_n'::`1'::dtor$17 (or 1 other)
 0x1CEFCA0 `Platform::Array<unsigned char,1>::Array<unsigned char,1>'::`1'::dtor$0 (or 1 other)
-0x1CF5DB3 `std::deque<std::string>::_Insert_n'::`1'::dtor$26 (or 1 other)
-0x1CFF4EC `_main'::`1'::dtor$3
-0x1D16227 `_main'::`1'::dtor$3
-0x1D17910 `std::deque<std::string>::_Insert_n'::`1'::dtor$17 (or 1 other)
-0x1D63618 `Microsoft::WRL::Module<1,Platform::Details::InProcModule>::Create'::`2'::`dynamic atexit destructor for 'module''
 0x1D63CEC std::_Fac_tidy_reg_t::~_Fac_tidy_reg_t (or 1 other)

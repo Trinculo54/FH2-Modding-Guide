@@ -14,7 +14,7 @@
 0x12B2500 CollisionInstance::LoadTemplateHolder
 0x1874600 ProceduralModels::DecodeInstance
 0x12CC730 CollisionWorld::GetPolys
-0x1377B50 TrackPresentation11::~TrackPresentation11
+0x1377B50 Presentation11::TrackPresentation11::~TrackPresentation11
 0x037A7D0 CWorldCollObjMan::RecycleFarthestPiece
 
 ; Universal Radio (include/fh2/offsets.hpp)
@@ -26,3 +26,10 @@
 ; Achievements
 0x0323310 MakeDisplayString
 0x0755330 HudNotification::Show
+
+; CRT stack-cookie checks (/GS), read from the disassembly: too short for libmatch to name safely
+0x0F182E0 __security_check_cookie
+0x0F18244 __GSHandlerCheck
+0x0F18264 __GSHandlerCheckCommon
+0x0F18564 __report_gsfailure
+0x2E68520 __security_cookie
