@@ -248,8 +248,10 @@ string to grow past its limit, which points at a bad length passed in from furth
 The game ships without a PDB, so this guide's [`symbols`](symbols/) folder builds one: `gen.py` writes a PDB with the
 exe's own GUID and age (`{F535A6BF-9F04-4208-8C98-F60AC12E04A9}`, age 1), so tools accept it as the real one. It
 holds names and function sizes only, no types or source lines. The names come from the exe's exports, RTTI, the
-strings the game logs, the addresses in this guide and in open mods, and `names.txt`; every other function in
-`.pdata` is `sub_<address>`, and the pieces split off a function are `Function$chunkN`.
+methods and properties the game registers with its own reflection system, constructors and destructors told by
+the vtables they store, the strings the game logs, the addresses in this guide and in open mods, and `names.txt`.
+A virtual function named in one class gives its name to the same slot of every related class. Every other
+function is `sub_<address>`, and the pieces split off a function are `Function$chunkN`.
 
 Because the game isn't a module, give it one, then look addresses up. In lldb, with the exe and the PDB in the
 current folder:

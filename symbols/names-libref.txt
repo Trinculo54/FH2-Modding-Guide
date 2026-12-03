@@ -1,0 +1,562 @@
+; Library functions and data named by libref.py from what byte-matched functions refer to and call:
+; <RVA> <name> ; <why>. Generated; edit names.txt instead.
+0x0001AD8 deflate ; compress2 refers to it
+0x0002768 deflateReset ; deflateInit2_ refers to it
+0x0003268 inflate ; uncompress refers to it
+0x0004998 inflateInit_ ; uncompress refers to it
+0x00049A8 inflateReset ; inflateReset2 refers to it
+0x0004BCC adler32 ; deflateResetKeep refers to it
+0x0004EA0 crc32 ; deflateResetKeep refers to it
+0x00051C0 zcalloc ; deflateInit2_ refers to it
+0x00051D0 zcfree ; deflateInit2_ refers to it
+0x00052E4 _tr_flush_bits ; flush_pending refers to it
+0x00052EC _tr_flush_block ; deflate_stored refers to it
+0x0005600 _tr_init ; deflateResetKeep refers to it
+0x0005668 _tr_stored_block ; call 6 of _tr_flush_block, same size and calls
+0x0005AE4 compress_block ; call 8 of _tr_flush_block, same size and calls
+0x0005F24 gen_bitlen ; build_tree refers to it
+0x0006198 pqdownheap ; build_tree refers to it
+0x0006338 send_all_trees ; call 7 of _tr_flush_block, same size and calls
+0x0009F40 sqlite3OsCurrentTime ; call 1 of sqlite3Step, same size and calls
+0x0009F70 sqlite3_vfs_find ; call 7 of openDatabase, same size and calls
+0x0009FF0 sqlite3_vfs_register ; call 1 of sqlite3_os_init, same size and calls
+0x000A090 vfsUnlink ; call 2 of sqlite3_vfs_register, same size and calls
+0x000A3B0 sqlite3_release_memory ; sqlite3_soft_heap_limit refers to it
+0x000A3C0 sqlite3_memory_used ; sqlite3_soft_heap_limit refers to it
+0x000A550 mallocWithAlarm ; sqlite3Malloc refers to it
+0x000A740 sqlite3MallocAlarm ; call 3 of mallocWithAlarm, same size and calls
+0x000A7E0 sqlite3_free ; sqlite3OsCloseFree refers to it
+0x000A840 sqlite3DbFree ; sqlite3DbReallocOrFree refers to it
+0x000A970 sqlite3Realloc ; sqlite3_realloc refers to it
+0x000AAD0 sqlite3DbMallocRaw ; dup8bytes refers to it
+0x000ABE0 sqlite3_vmprintf ; call 2 of sqlite3_mprintf, same size and calls
+0x000AC80 sqlite3VXPrintf ; call 2 of sqlite3_snprintf, same size and calls
+0x000C710 et_getdigit ; call 5 of sqlite3VXPrintf, same size and calls
+0x000C810 sqlite3StrAccumAppend ; appendSpace refers to it
+0x000C9D0 sqlite3StrAccumFinish ; groupConcatFinalize refers to it
+0x000CAA0 sqlite3StrAccumReset ; call 2 of sqlite3StrAccumAppend, same size and calls
+0x000CB80 sqlite3_mprintf ; call 1 of sqlite3LoadExtension, same size and calls
+0x000CBE0 sqlite3_snprintf ; call 4 of sqlite3LoadExtension, same size and calls
+0x000CC70 sqlite3_randomness ; call 10 of vdbeCommit, same size and calls
+0x000CF00 sqlite3IsNaN ; call 3 of sqlite3VXPrintf, same size and calls
+0x000CF60 sqlite3Strlen30 ; call 1 of sqlite3StrAccumAppend, same size and calls
+0x000CFC0 sqlite3StrICmp ; sqlite3IsRowid refers to it
+0x000D070 sqlite3_strnicmp ; sqlite3CheckObjectName refers to it
+0x000D150 sqlite3IsNumber ; call 2 of applyNumericAffinity, same size and calls
+0x000D390 sqlite3AtoF ; call 3 of sqlite3VdbeRealValue, same size and calls
+0x000DB10 pcache1FreePage ; pcache1EnforceMaxPage refers to it
+0x000DB70 pcache1Free ; call 1 of pcache1FreePage, same size and calls
+0x000DC10 pcache1PinPage ; pcache1EnforceMaxPage refers to it
+0x000DD00 pcache1RemoveFromHash ; pcache1EnforceMaxPage refers to it
+0x000E0E0 sqlite3BeginBenignMalloc ; pagerUnlockAndRollback refers to it
+0x000E100 sqlite3EndBenignMalloc ; pagerUnlockAndRollback refers to it
+0x000E8A0 sqlite3Error ; call 6 of sqlite3VdbeReset, same size and calls
+0x000E9A0 sqlite3VMPrintf ; call 1 of sqlite3MPrintf, same size and calls
+0x000EB90 sqlite3DbMallocZero ; call 3 of sqlite3LoadExtension, same size and calls
+0x000EBE0 sqlite3ErrorClear ; call 3 of resolveOrderByTermToExprList, same size and calls
+0x000EC30 sqlite3_backup_step ; sqlite3BtreeCopyFile refers to it
+0x000F2A0 sqlite3PagerPagecount ; call 9 of sqlite3_backup_step, same size and calls
+0x000F410 pager_error ; call 6 of sqlite3PagerRollback, same size and calls
+0x000F470 sqlite3PagerAcquire ; call 6 of accessPayload, same size and calls
+0x000F670 sqlite3BitvecSet ; call 4 of sqlite3PagerAcquire, same size and calls
+0x000F960 sqlite3BitvecCreate ; call 1 of sqlite3BitvecSet, same size and calls
+0x000F9A0 sqlite3MallocZero ; call 4 of accessPayload, same size and calls
+0x000F9E0 sqlite3PcacheFetch ; call 1 of sqlite3PagerAcquire, same size and calls
+0x000FCE0 sqlite3PcacheDrop ; call 9 of sqlite3PagerAcquire, same size and calls
+0x000FD70 pcacheRemoveFromDirtyList ; call 2 of sqlite3PcacheRelease, same size and calls
+0x000FE70 addToSavepointBitvecs ; call 5 of sqlite3PagerAcquire, same size and calls
+0x000FF00 readDbPage ; call 8 of sqlite3PagerAcquire, same size and calls
+0x0010050 pagerUnlockIfUnused ; sqlite3PagerUnref refers to it
+0x0010110 pager_unlock ; pagerUnlockAndRollback refers to it
+0x0010230 sqlite3BitvecDestroy ; call 2 of pager_unlock, same size and calls
+0x0010310 pager_reset ; call 5 of pager_unlock, same size and calls
+0x0010380 sqlite3PcacheTruncate ; sqlite3PcacheClear refers to it
+0x0010440 sqlite3PcacheMakeClean ; sqlite3PcacheCleanAll refers to it
+0x00104A0 pcacheUnpin ; call 1 of sqlite3PcacheRelease, same size and calls
+0x0010500 releaseAllSavepoints ; call 3 of pager_unlock, same size and calls
+0x0010600 sqlite3PcacheRelease ; sqlite3PagerUnref refers to it
+0x0010690 pcacheAddToDirtyList ; call 3 of sqlite3PcacheRelease, same size and calls
+0x0010730 sqlite3PagerSync ; call 23 of sqlite3_backup_step, same size and calls
+0x00107B0 sqlite3PagerCommitPhaseOne ; call 3 of sqlite3BtreeCommitPhaseOne, same size and calls
+0x0010A80 sqlite3BitvecTest ; call 2 of sqlite3PagerWrite, same size and calls
+0x0010C20 sqlite3PcacheDirtyList ; call 9 of sqlite3PagerCommitPhaseOne, same size and calls
+0x0010EC0 writeMasterJournal ; call 7 of sqlite3PagerCommitPhaseOne, same size and calls
+0x00111B0 sqlite3Put4byte ; write32bits refers to it
+0x0011270 pager_truncate ; call 5 of pager_playback, same size and calls
+0x0011360 syncJournal ; call 8 of sqlite3PagerCommitPhaseOne, same size and calls
+0x0011590 sqlite3OsDeviceCharacteristics ; call 24 of vdbeCommit, same size and calls
+0x00115C0 sqlite3PcacheClearSyncFlags ; call 11 of syncJournal, same size and calls
+0x0011620 pager_write_pagelist ; call 10 of sqlite3PagerCommitPhaseOne, same size and calls
+0x00117B0 pagerOpentemp ; call 2 of pager_write_pagelist, same size and calls
+0x0011810 sqlite3OsOpen ; call 2 of pager_delmaster, same size and calls
+0x0011870 pager_wait_on_lock ; call 1 of pager_write_pagelist, same size and calls
+0x0011900 sqlite3OsLock ; call 1 of sqlite3PagerBegin, same size and calls
+0x0011930 sqlite3PagerWrite ; call 12 of btreeCreateTable, same size and calls
+0x0011BC0 pager_lookup ; call 6 of sqlite3PagerWrite, same size and calls
+0x0011C00 pager_write ; call 4 of sqlite3PagerWrite, same size and calls
+0x0011F30 sqlite3PcacheMakeDirty ; call 11 of pager_playback_one_page, same size and calls
+0x0011F90 subjRequiresPage ; call 1 of sqlite3PagerMovepage, same size and calls
+0x0012030 pageInJournal ; call 2 of pager_write, same size and calls
+0x0012060 pager_cksum ; call 5 of pager_playback_one_page, same size and calls
+0x00120D0 subjournalPage ; call 2 of sqlite3PagerMovepage, same size and calls
+0x00121D0 pager_open_journal ; call 5 of pager_write, same size and calls
+0x00125E0 openSubJournal ; call 4 of sqlite3PagerOpenSavepoint, same size and calls
+0x0012670 sqlite3PagerBegin ; call 5 of sqlite3BtreeBeginTrans, same size and calls
+0x0012760 pager_end_transaction ; call 1 of sqlite3PagerRollback, same size and calls
+0x0012A00 zeroJournalHdr ; call 5 of pager_end_transaction, same size and calls
+0x0012B10 pager_incr_changecounter ; call 2 of sqlite3PagerCommitPhaseOne, same size and calls
+0x0012C70 sqlite3PagerRollback ; pagerUnlockAndRollback refers to it
+0x0012D90 pager_playback ; call 2 of sqlite3PagerRollback, same size and calls
+0x00131D0 readMasterJournal ; call 2 of pager_playback, same size and calls
+0x0013370 read32bits ; call 2 of readMasterJournal, same size and calls
+0x00133D0 readJournalHdr ; call 4 of pager_playback, same size and calls
+0x0013660 pager_playback_one_page ; call 7 of pager_playback, same size and calls
+0x0013A40 pager_delmaster ; call 10 of pager_playback, same size and calls
+0x0013D40 setSectorSize ; call 11 of pager_playback, same size and calls
+0x0013E10 sqlite3PagerSetPagesize ; call 9 of readJournalHdr, same size and calls
+0x0013F60 sqlite3PcacheSetPageSize ; call 5 of sqlite3PagerSetPagesize, same size and calls
+0x0013FB0 sqlite3PageMalloc ; call 2 of sqlite3PagerSetPagesize, same size and calls
+0x0013FE0 sqlite3PageFree ; call 4 of sqlite3PagerSetPagesize, same size and calls
+0x0014040 sqlite3BtreeEnter ; sqlite3BtreeCreateTable refers to it
+0x0014090 sqlite3BtreeBeginTrans ; call 5 of sqlite3_backup_step, same size and calls
+0x00143D0 sqlite3PagerOpenSavepoint ; call 9 of sqlite3BtreeBeginTrans, same size and calls
+0x00145A0 querySharedCacheTableLock ; sqlite3BtreeSchemaLocked refers to it
+0x0014680 btreeInvokeBusyHandler ; call 8 of sqlite3BtreeBeginTrans, same size and calls
+0x0015070 btreeGetPage ; call 6 of btreeCreateTable, same size and calls
+0x00150E0 btreePageFromDbPage ; call 2 of btreeGetPage, same size and calls
+0x0015180 sqlite3PagerGetExtra ; pageReinit refers to it
+0x00151A0 releasePage ; call 2 of moveToRoot, same size and calls
+0x00151D0 freeTempSpace ; call 7 of sqlite3BtreeClose, same size and calls
+0x0015210 unlockBtreeIfUnused ; call 7 of sqlite3BtreeBeginTrans, same size and calls
+0x00153D0 zeroPage ; call 19 of btreeCreateTable, same size and calls
+0x0015540 decodeFlags ; call 1 of btreeInitPage, same size and calls
+0x0015630 sqlite3BtreeCommitPhaseOne ; sqlite3BtreeCommit refers to it
+0x0015970 invalidateOverflowCache ; invalidateAllOverflowCache refers to it
+0x00159A0 ptrmapPageno ; call 3 of btreeCreateTable, same size and calls
+0x0015A20 pagerPagecount ; call 2 of getOverflowPage, same size and calls
+0x0015A60 incrVacuumStep ; call 4 of sqlite3BtreeIncrVacuum, same size and calls
+0x0015DB0 ptrmapGet ; call 7 of btreeCreateTable, same size and calls
+0x0015EA0 relocatePage ; call 9 of btreeCreateTable, same size and calls
+0x0016070 sqlite3PagerMovepage ; call 1 of relocatePage, same size and calls
+0x0016270 sqlite3BitvecClear ; call 8 of sqlite3PagerMovepage, same size and calls
+0x0016470 sqlite3PcacheMove ; call 5 of sqlite3PagerMovepage, same size and calls
+0x0016500 ptrmapPut ; call 14 of btreeCreateTable, same size and calls
+0x0016660 setChildPtrmaps ; call 2 of relocatePage, same size and calls
+0x0016810 ptrmapPutOvflPtr ; call 2 of setChildPtrmaps, same size and calls
+0x00168A0 btreeParseCellPtr ; call 4 of modifyPagePointer, same size and calls
+0x0016B30 sqlite3GetVarint ; call 2 of btreeParseCellPtr, same size and calls
+0x0016F90 sqlite3GetVarint32 ; call 81 of sqlite3VdbeExec, same size and calls
+0x00170D0 btreeInitPage ; pageReinit refers to it
+0x00173D0 modifyPagePointer ; call 8 of relocatePage, same size and calls
+0x00175F0 sqlite3BtreeCommitPhaseTwo ; sqlite3BtreeCommit refers to it
+0x0017660 sqlite3PagerCommitPhaseTwo ; call 2 of sqlite3BtreeCommitPhaseTwo, same size and calls
+0x0017700 btreeEndTransaction ; call 3 of sqlite3BtreeCommitPhaseTwo, same size and calls
+0x00177E0 clearAllSharedCacheTableLocks ; call 3 of btreeEndTransaction, same size and calls
+0x00178C0 downgradeAllSharedCacheTableLocks ; call 2 of btreeEndTransaction, same size and calls
+0x0017940 btreeClearHasContent ; call 1 of btreeEndTransaction, same size and calls
+0x0018280 sqlite3PagerPageRefcount ; pageReinit refers to it
+0x0018350 sqlite3BtreeGetMeta ; call 2 of btreeCreateTable, same size and calls
+0x00183B0 sqlite3BtreeUpdateMeta ; call 16 of btreeCreateTable, same size and calls
+0x0018790 attachBackupObject ; call 14 of sqlite3_backup_step, same size and calls
+0x0018810 sqlite3_backup_finish ; sqlite3BtreeCopyFile refers to it
+0x0018950 sqlite3BtreeRollback ; call 4 of sqlite3_backup_finish, same size and calls
+0x0018A10 saveAllCursors ; call 3 of sqlite3BtreeClearTable, same size and calls
+0x0018BE0 sqlite3BtreeTripAllCursors ; call 3 of sqlite3BtreeRollback, same size and calls
+0x0018CB0 sqlite3BtreeClearCursor ; call 1 of moveToRoot, same size and calls
+0x0018CF0 sqlite3BtreeKeySize ; call 77 of sqlite3VdbeExec, same size and calls
+0x0018EA0 accessPayload ; sqlite3BtreeKey refers to it
+0x00193E0 getOverflowPage ; call 5 of accessPayload, same size and calls
+0x0019550 copyPayload ; call 2 of accessPayload, same size and calls
+0x0019610 sqlite3BackupUpdate ; call 9 of pager_playback_one_page, same size and calls
+0x00196E0 sqlite3ValueNew ; call 1 of sqlite3Error, same size and calls
+0x0019790 sqlite3VdbeMemSetStr ; sqlite3ValueSetStr refers to it
+0x0019BF0 sqlite3VdbeMemGrow ; call 2 of sqlite3VdbeMemSetStr, same size and calls
+0x0019E80 sqlite3DbRealloc ; sqlite3DbReallocOrFree refers to it
+0x0019F70 sqlite3VdbeMemMakeWriteable ; call 3 of sqlite3ValueText, same size and calls
+0x001A050 sqlite3VdbeMemExpandBlob ; call 1 of sqlite3ValueText, same size and calls
+0x001A110 sqlite3VdbeMemRelease ; minMaxFinalize refers to it
+0x001A170 sqlite3VdbeMemReleaseExternal ; call 1 of sqlite3_aggregate_context, same size and calls
+0x001A250 sqlite3RowSetClear ; call 3 of sqlite3VdbeMemReleaseExternal, same size and calls
+0x001A2F0 sqlite3VdbeMemFinalize ; call 1 of sqlite3VdbeMemReleaseExternal, same size and calls
+0x001A3E0 sqlite3VdbeMemSetNull ; call 1 of sqlite3VdbeMemSetStr, same size and calls
+0x001A4B0 sqlite3VdbeFrameDelete ; call 1 of sqlite3VdbeMemSetNull, same size and calls
+0x001A560 releaseMemArray ; call 1 of sqlite3VdbeDelete, same size and calls
+0x001A650 sqlite3VdbeFreeCursor ; call 2 of closeAllCursors, same size and calls
+0x001A700 sqlite3BtreeClose ; call 8 of sqlite3_close, same size and calls
+0x001A850 sqlite3PagerClose ; call 20 of sqlite3BtreeOpen, same size and calls
+0x001A900 sqlite3PcacheClose ; call 8 of sqlite3PagerClose, same size and calls
+0x001A930 removeFromSharingList ; call 4 of sqlite3BtreeClose, same size and calls
+0x001A9F0 sqlite3BtreeCloseCursor ; call 2 of sqlite3BtreeClose, same size and calls
+0x001AB40 sqlite3_finalize ; execSql refers to it
+0x001ABB0 sqlite3ApiExit ; sqlite3_load_extension refers to it
+0x001ACA0 sqlite3VdbeReset ; sqlite3VdbeFinalize refers to it
+0x001AE60 Cleanup ; call 11 of sqlite3VdbeReset, same size and calls
+0x001AEC0 sqlite3VdbeHalt ; call 1 of sqlite3VdbeReset, same size and calls
+0x001B340 closeAllCursors ; call 1 of sqlite3VdbeHalt, same size and calls
+0x001B470 sqlite3VdbeFrameRestore ; call 1 of closeAllCursors, same size and calls
+0x001B530 vdbeCommit ; call 8 of sqlite3VdbeHalt, same size and calls
+0x001BBC0 sqlite3OsOpenMalloc ; call 13 of vdbeCommit, same size and calls
+0x001BC90 sqlite3MPrintf ; whereOrName refers to it
+0x001BCF0 sqlite3BtreeSyncDisabled ; call 17 of vdbeCommit, same size and calls
+0x001BD60 sqlite3BtreeGetFilename ; call 3 of vdbeCommit, same size and calls
+0x001BDB0 sqlite3BtreeGetJournalname ; call 16 of vdbeCommit, same size and calls
+0x001BE40 invalidateCursorsOnModifiedBtrees ; call 3 of sqlite3VdbeHalt, same size and calls
+0x001BEC0 sqlite3VdbeCloseStatement ; call 15 of sqlite3VdbeHalt, same size and calls
+0x001C010 sqlite3BtreeSavepoint ; call 118 of sqlite3VdbeExec, same size and calls
+0x001C0A0 sqlite3PagerSavepoint ; call 2 of sqlite3BtreeSavepoint, same size and calls
+0x001C1F0 pagerPlaybackSavepoint ; call 2 of sqlite3PagerSavepoint, same size and calls
+0x001C550 sqlite3VdbeMutexArrayEnter ; call 2 of sqlite3VdbeHalt, same size and calls
+0x001C580 sqlite3BtreeEnterAll ; call 2 of sqlite3LockAndPrepare, same size and calls
+0x001C5F0 sqlite3VdbeCheckFk ; call 6 of sqlite3VdbeHalt, same size and calls
+0x001C680 sqlite3SetString ; call 3 of sqlite3VdbeList, same size and calls
+0x001C6F0 sqlite3VdbeDelete ; sqlite3VdbeFinalize refers to it
+0x001C840 vdbeFreeOpArray ; call 3 of sqlite3VdbeDelete, same size and calls
+0x001C8D0 freeP4 ; call 1 of sqlite3VdbeChangeP4, same size and calls
+0x001CA10 sqlite3ValueFree ; call 6 of freeP4, same size and calls
+0x001CA90 sqlite3VdbeProgramDelete ; call 8 of freeP4, same size and calls
+0x001CB40 sqlite3VdbeDeleteAuxData ; call 3 of freeP4, same size and calls
+0x001CC20 sqlite3_reset ; call 3 of sqlite3_step, same size and calls
+0x001CCB0 sqlite3VdbeMakeReady ; call 2 of sqlite3_reset, same size and calls
+0x001D0C0 resolveP2Values ; call 1 of sqlite3VdbeMakeReady, same size and calls
+0x001D4B0 sqlite3ValueText ; sqlite3ValueBytes refers to it
+0x001D630 sqlite3VdbeMemTranslate ; sqlite3VdbeChangeEncoding refers to it
+0x001E120 sqlite3VdbeMemNulTerminate ; call 4 of sqlite3ValueText, same size and calls
+0x001E1D0 sqlite3VdbeMemStringify ; call 5 of sqlite3ValueText, same size and calls
+0x001E310 sqlite3_value_double ; sqlite3_column_double refers to it
+0x001E330 sqlite3VdbeRealValue ; call 1 of sqlite3_value_double, same size and calls
+0x001E430 sqlite3VdbeIntValue ; call 49 of sqlite3VdbeExec, same size and calls
+0x001E4F0 sqlite3Atoi64 ; call 4 of applyNumericAffinity, same size and calls
+0x001E760 sqlite3_value_text ; call 4 of sqlite3_step, same size and calls
+0x001E870 setResultStrOrError ; sqlite3_result_blob refers to it
+0x001EA60 sqlite3VdbeMemSetInt64 ; call 1 of sqlite3_result_int64, same size and calls
+0x001EAB0 sqlite3_result_int64 ; last_insert_rowid refers to it
+0x001EC70 sqlite3_result_value ; minMaxFinalize refers to it
+0x001ECA0 sqlite3VdbeMemCopy ; call 1 of sqlite3_result_value, same size and calls
+0x001EE50 sqlite3_result_error_toobig ; groupConcatFinalize refers to it
+0x001EEA0 sqlite3_result_error_nomem ; groupConcatFinalize refers to it
+0x001EEE0 sqlite3_step ; execSql refers to it
+0x001F040 sqlite3DbStrDup ; call 6 of sqlite3LoadExtension, same size and calls
+0x001F0B0 sqlite3Step ; call 1 of sqlite3_step, same size and calls
+0x001F460 sqlite3VdbeList ; call 2 of sqlite3Step, same size and calls
+0x001FB80 displayP4 ; call 8 of sqlite3VdbeList, same size and calls
+0x00200C0 sqlite3_context_db_handle ; last_insert_rowid refers to it
+0x00200E0 sqlite3_aggregate_context ; countFinalize refers to it
+0x00203B0 sqlite3_column_count ; call 3 of sqlite3_exec, same size and calls
+0x0020480 columnMem ; sqlite3_column_double refers to it
+0x0020530 columnMallocFailure ; sqlite3_column_double refers to it
+0x00206E0 sqlite3_column_text ; execExecSql refers to it
+0x0020800 sqlite3_column_type ; call 8 of sqlite3_exec, same size and calls
+0x0020840 sqlite3_column_name ; call 6 of sqlite3_exec, same size and calls
+0x0020A30 bindText ; sqlite3_bind_blob refers to it
+0x0020B30 vdbeUnbind ; call 1 of bindText, same size and calls
+0x0021240 sqlite3TransferBindings ; call 5 of sqlite3Reprepare, same size and calls
+0x00212C0 sqlite3VdbeMemMove ; call 15 of sqlite3VdbeExec, same size and calls
+0x0021430 sqlite3VdbeOpcodeHasProperty ; call 1 of resolveP2Values, same size and calls
+0x0021540 applyNumericAffinity ; call 2 of applyAffinity, same size and calls
+0x0021610 sqlite3VdbeMemRealify ; call 5 of applyNumericAffinity, same size and calls
+0x0021660 sqlite3VdbeExec ; call 3 of sqlite3Step, same size and calls
+0x0029580 sqlite3PutVarint ; call 1 of fillInCell, same size and calls
+0x00296E0 sqlite3VarintLen ; call 100 of sqlite3VdbeExec, same size and calls
+0x0029730 sqlite3RowSetInsert ; call 223 of sqlite3VdbeExec, same size and calls
+0x0029880 sqlite3RowSetNext ; call 224 of sqlite3VdbeExec, same size and calls
+0x0029900 rowSetToList ; call 1 of sqlite3RowSetNext, same size and calls
+0x0029C90 sqlite3RowSetTest ; call 228 of sqlite3VdbeExec, same size and calls
+0x0029D80 rowSetListToTree ; call 2 of sqlite3RowSetTest, same size and calls
+0x0029F30 sqlite3BtreeIncrVacuum ; call 246 of sqlite3VdbeExec, same size and calls
+0x0029FA0 sqlite3BtreeBeginStmt ; call 131 of sqlite3VdbeExec, same size and calls
+0x002A010 sqlite3BtreeCursor ; call 143 of sqlite3VdbeExec, same size and calls
+0x002A070 btreeCursor ; call 2 of sqlite3BtreeCursor, same size and calls
+0x002A190 sqlite3BtreeSetCachedRowid ; call 173 of sqlite3VdbeExec, same size and calls
+0x002A210 sqlite3BtreeDataSize ; call 78 of sqlite3VdbeExec, same size and calls
+0x002A2F0 btreeRestoreCursorPosition ; sqlite3BtreeData refers to it
+0x002A380 btreeMoveto ; call 1 of btreeRestoreCursorPosition, same size and calls
+0x002A4D0 fetchPayload ; sqlite3BtreeKeyFetch refers to it
+0x002A6B0 moveToRoot ; sqlite3BtreeFirst refers to it
+0x002A8E0 getAndInitPage ; call 3 of moveToRoot, same size and calls
+0x002A950 moveToChild ; call 5 of moveToRoot, same size and calls
+0x002AA70 moveToLeftmost ; sqlite3BtreeFirst refers to it
+0x002AB80 sqlite3BtreeLast ; call 155 of sqlite3VdbeExec, same size and calls
+0x002AC30 moveToRightmost ; call 2 of sqlite3BtreeLast, same size and calls
+0x002AD30 sqlite3BtreeMovetoUnpacked ; call 156 of sqlite3VdbeExec, same size and calls
+0x002B410 sqlite3BtreeNext ; call 158 of sqlite3VdbeExec, same size and calls
+0x002B6B0 moveToParent ; call 2 of sqlite3BtreeCount, same size and calls
+0x002B720 sqlite3BtreePrevious ; call 159 of sqlite3VdbeExec, same size and calls
+0x002B9D0 sqlite3BtreeInsert ; call 177 of sqlite3VdbeExec, same size and calls
+0x002BDF0 invalidateIncrblobCursors ; call 2 of sqlite3BtreeClearTable, same size and calls
+0x002BE70 cellSizePtr ; call 8 of sqlite3BtreeInsert, same size and calls
+0x002C040 allocateTempSpace ; call 4 of sqlite3BtreeInsert, same size and calls
+0x002C080 clearCell ; call 5 of clearDatabasePage, same size and calls
+0x002C1F0 freePage2 ; call 5 of clearCell, same size and calls
+0x002C4D0 sqlite3PagerRef ; call 1 of freePage2, same size and calls
+0x002C520 sqlite3PagerDontWrite ; call 13 of freePage2, same size and calls
+0x002C570 btreeSetHasContent ; call 14 of freePage2, same size and calls
+0x002C620 btreePageLookup ; call 2 of freePage2, same size and calls
+0x002C670 sqlite3PagerLookup ; call 1 of btreePageLookup, same size and calls
+0x002C6C0 fillInCell ; call 5 of sqlite3BtreeInsert, same size and calls
+0x002DB00 balance ; call 12 of sqlite3BtreeInsert, same size and calls
+0x002FC00 freePage ; call 5 of btreeDropTable, same size and calls
+0x002FDB0 balance_deeper ; call 1 of balance, same size and calls
+0x002FF20 sqlite3BtreeDelete ; call 180 of sqlite3VdbeExec, same size and calls
+0x0030410 btreeCreateTable ; sqlite3BtreeCreateTable refers to it
+0x0030710 sqlite3BtreeClearTable ; call 2 of btreeDropTable, same size and calls
+0x00307A0 clearDatabasePage ; call 4 of sqlite3BtreeClearTable, same size and calls
+0x0030A00 btreeDropTable ; sqlite3BtreeDropTable refers to it
+0x0030C90 sqlite3BtreeCount ; call 108 of sqlite3VdbeExec, same size and calls
+0x0030ED0 sqlite3BtreeIntegrityCheck ; call 217 of sqlite3VdbeExec, same size and calls
+0x0031330 sqlite3PagerRefcount ; call 2 of sqlite3BtreeIntegrityCheck, same size and calls
+0x0031360 checkAppendMsg ; call 12 of sqlite3BtreeIntegrityCheck, same size and calls
+0x0031450 checkPtrmap ; call 9 of sqlite3BtreeIntegrityCheck, same size and calls
+0x0031530 checkList ; call 8 of sqlite3BtreeIntegrityCheck, same size and calls
+0x0031810 checkRef ; call 2 of checkList, same size and calls
+0x0031900 checkTreePage ; call 10 of sqlite3BtreeIntegrityCheck, same size and calls
+0x00322A0 sqlite3BtreeLockTable ; call 248 of sqlite3VdbeExec, same size and calls
+0x0032330 setSharedCacheTableLock ; call 3 of sqlite3BtreeLockTable, same size and calls
+0x0032440 sqlite3VdbeIntegerAffinity ; call 3 of applyAffinity, same size and calls
+0x00324D0 sqlite3VdbeMemIntegerify ; call 51 of sqlite3VdbeExec, same size and calls
+0x0032520 sqlite3VdbeMemNumerify ; call 57 of sqlite3VdbeExec, same size and calls
+0x00325B0 sqlite3VdbeMemSetRowSet ; call 222 of sqlite3VdbeExec, same size and calls
+0x0032660 sqlite3RowSetInit ; call 4 of sqlite3VdbeMemSetRowSet, same size and calls
+0x0032790 sqlite3VdbeMemShallowCopy ; call 14 of sqlite3VdbeExec, same size and calls
+0x0032830 sqlite3MemCompare ; call 64 of sqlite3VdbeExec, same size and calls
+0x0032C80 sqlite3VdbeMemFromBtree ; call 82 of sqlite3VdbeExec, same size and calls
+0x0032E10 sqlite3VdbeCursorMoveto ; call 76 of sqlite3VdbeExec, same size and calls
+0x0032F40 sqlite3BtreeCursorHasMoved ; call 3 of sqlite3VdbeCursorMoveto, same size and calls
+0x0032FE0 sqlite3VdbeSerialType ; call 98 of sqlite3VdbeExec, same size and calls
+0x0033190 sqlite3VdbeSerialPut ; call 107 of sqlite3VdbeExec, same size and calls
+0x00336C0 sqlite3VdbeRecordUnpack ; call 163 of sqlite3VdbeExec, same size and calls
+0x0033960 sqlite3VdbeDeleteUnpackedRecord ; call 165 of sqlite3VdbeExec, same size and calls
+0x0033A00 sqlite3VdbeRecordCompare ; call 4 of sqlite3BtreeMovetoUnpacked, same size and calls
+0x0033D60 sqlite3VdbeIdxRowid ; call 201 of sqlite3VdbeExec, same size and calls
+0x0033F60 sqlite3VdbeIdxKeyCompare ; call 202 of sqlite3VdbeExec, same size and calls
+0x00340B0 allocateCursor ; call 142 of sqlite3VdbeExec, same size and calls
+0x0034250 applyAffinity ; sqlite3ValueApplyAffinity refers to it
+0x0034C50 sqlite3ErrorMsg ; resolveOutOfRangeError refers to it
+0x0034D10 sqlite3VdbeCreate ; call 1 of sqlite3GetVdbe, same size and calls
+0x0034F40 growOpArray ; call 1 of sqlite3VdbeAddOp3, same size and calls
+0x0035050 sqlite3VdbeChangeP2 ; sqlite3VdbeJumpHere refers to it
+0x0035180 sqlite3VdbeChangeP4 ; sqlite3VdbeAddOp4 refers to it
+0x0035410 sqlite3DbStrNDup ; call 8 of sqlite3VdbeChangeP4, same size and calls
+0x0035C30 sqlite3MemJournalOpen ; call 3 of pager_open_journal, same size and calls
+0x0035C80 sqlite3IsMemJournal ; call 2 of pager_end_transaction, same size and calls
+0x0035CD0 sqlite3AnalysisLoad ; call 211 of sqlite3VdbeExec, same size and calls
+0x0036810 sqlite3FindTable ; call 3 of sqlite3AnalysisLoad, same size and calls
+0x0036910 sqlite3HashFind ; call 2 of sqlite3FkReferences, same size and calls
+0x00369B0 strHash ; call 1 of sqlite3HashInsert, same size and calls
+0x0036A20 findElementGivenHash ; call 2 of sqlite3HashInsert, same size and calls
+0x0036CE0 sqlite3UnlinkAndDeleteIndex ; call 213 of sqlite3VdbeExec, same size and calls
+0x0036E00 sqlite3HashInsert ; call 4 of createModule, same size and calls
+0x0036FD0 insertElement ; call 7 of sqlite3HashInsert, same size and calls
+0x0037100 rehash ; call 5 of sqlite3HashInsert, same size and calls
+0x0037250 removeElementGivenHash ; call 3 of sqlite3HashInsert, same size and calls
+0x0037350 sqlite3HashClear ; call 12 of sqlite3_close, same size and calls
+0x00373E0 freeIndex ; call 3 of sqlite3DeleteIndex, same size and calls
+0x00376D0 sqlite3UnlinkAndDeleteTable ; call 212 of sqlite3VdbeExec, same size and calls
+0x0037750 sqlite3DeleteTable ; call 5 of sqlite3SrcListDelete, same size and calls
+0x0037860 sqlite3ExprDelete ; call 3 of clearSelect, same size and calls
+0x00378C0 sqlite3ExprClear ; call 1 of sqlite3ExprDelete, same size and calls
+0x0037990 sqlite3ExprListDelete ; call 1 of clearSelect, same size and calls
+0x0037A50 sqlite3DeleteIndex ; call 1 of sqlite3DeleteTable, same size and calls
+0x0037AB0 sqliteResetColumnNames ; call 3 of sqlite3DeleteTable, same size and calls
+0x0037BB0 sqlite3FindDbName ; sqlite3FindDb refers to it
+0x0037C70 sqlite3RootPageMoved ; call 204 of sqlite3VdbeExec, same size and calls
+0x0037D50 sqlite3DefaultRowEst ; call 1 of sqlite3AnalysisLoad, same size and calls
+0x0038070 sqlite3SchemaGet ; call 17 of openDatabase, same size and calls
+0x0038130 sqlite3BtreeSchema ; call 3 of sqlite3BtreeFactory, same size and calls
+0x003ABF0 sqlite3FkDelete ; call 2 of sqlite3DeleteTable, same size and calls
+0x003AD30 fkTriggerDelete ; call 43 of fkActionTrigger, same size and calls
+0x003ADC0 sqlite3_exec ; call 209 of sqlite3VdbeExec, same size and calls
+0x003B2C0 sqlite3LoadExtension ; sqlite3_load_extension refers to it
+0x003BB40 sqlite3GetInt32 ; call 1 of sqlite3ExprAlloc, same size and calls
+0x003C630 sqlite3BtreeSetCacheSize ; call 4 of sqlite3BtreeFactory, same size and calls
+0x003C680 sqlite3PagerSetCachesize ; call 2 of sqlite3BtreeSetCacheSize, same size and calls
+0x003C750 sqlite3FindCollSeq ; call 1 of sqlite3ExprCollSeq, same size and calls
+0x003C9C0 sqlite3SchemaToIndex ; call 3 of sqlite3FindInIndex, same size and calls
+0x003CA30 sqlite3Reprepare ; call 2 of sqlite3_step, same size and calls
+0x003CC90 sqlite3VdbeDb ; dup8bytes refers to it
+0x003CCB0 sqlite3LockAndPrepare ; call 1 of sqlite3_prepare, same size and calls
+0x003CDC0 sqlite3Prepare ; call 3 of sqlite3LockAndPrepare, same size and calls
+0x003D390 sqlite3VdbeSetSql ; call 16 of sqlite3Prepare, same size and calls
+0x003D410 sqlite3VdbeSetNumCols ; call 13 of sqlite3Prepare, same size and calls
+0x003D500 sqlite3VdbeSetColName ; call 15 of sqlite3Prepare, same size and calls
+0x003D590 schemaIsValid ; call 11 of sqlite3Prepare, same size and calls
+0x003D6B0 sqlite3_prepare ; execSql refers to it
+0x003D900 sqlite3Utf16to8 ; sqlite3_create_function16 refers to it
+0x003DCB0 clearSelect ; sqlite3SelectDelete refers to it
+0x003DD80 sqlite3SrcListDelete ; call 2 of clearSelect, same size and calls
+0x003DE90 sqlite3IdListDelete ; call 8 of sqlite3SrcListDelete, same size and calls
+0x003E4C0 sqlite3DeleteTrigger ; call 16 of sqlite3RunParser, same size and calls
+0x003E550 sqlite3DeleteTriggerStep ; call 7 of yy_destructor, same size and calls
+0x003E5F0 sqlite3UnlinkAndDeleteTrigger ; call 214 of sqlite3VdbeExec, same size and calls
+0x003E6F0 tableOfTrigger ; call 3 of sqlite3UnlinkAndDeleteTrigger, same size and calls
+0x003E740 sqlite3RunVacuum ; call 245 of sqlite3VdbeExec, same size and calls
+0x003EC20 sqlite3BtreeSetPageSize ; call 7 of sqlite3RunVacuum, same size and calls
+0x003ED30 sqlite3BtreeGetReserve ; call 5 of sqlite3RunVacuum, same size and calls
+0x003ED80 sqlite3BtreeSetAutoVacuum ; call 11 of sqlite3RunVacuum, same size and calls
+0x003EE60 sqlite3BtreeGetAutoVacuum ; call 10 of sqlite3RunVacuum, same size and calls
+0x003F0F0 createModule ; sqlite3_create_module refers to it
+0x003F2C0 sqlite3VtabUnlock ; call 1 of callFinaliser, same size and calls
+0x003F340 sqlite3VtabUnlockList ; call 4 of sqlite3Prepare, same size and calls
+0x003F3C0 sqlite3VtabClear ; call 8 of sqlite3DeleteTable, same size and calls
+0x003F450 vtabDisconnectAll ; call 1 of sqlite3VtabClear, same size and calls
+0x003F520 sqlite3VtabCallCreate ; call 252 of sqlite3VdbeExec, same size and calls
+0x003F650 sqlite3GetVTable ; call 1 of sqlite3VtabOverloadFunction, same size and calls
+0x003F6A0 vtabCallConstructor ; call 5 of sqlite3VtabCallCreate, same size and calls
+0x003FB90 addToVTrans ; call 8 of sqlite3VtabCallCreate, same size and calls
+0x003FE90 sqlite3VtabCallDestroy ; call 253 of sqlite3VdbeExec, same size and calls
+0x003FF60 sqlite3VtabSync ; call 1 of vdbeCommit, same size and calls
+0x0040090 sqlite3VtabCommit ; call 7 of vdbeCommit, same size and calls
+0x00400C0 callFinaliser ; sqlite3VtabRollback refers to it
+0x00401B0 sqlite3VtabBegin ; call 250 of sqlite3VdbeExec, same size and calls
+0x00402A0 sqlite3RunParser ; call 8 of sqlite3Prepare, same size and calls
+0x00409A0 yy_pop_parser_stack ; sqlite3ParserFree refers to it
+0x0040A20 yy_destructor ; call 1 of yy_pop_parser_stack, same size and calls
+0x0040BD0 sqlite3Parser ; call 6 of sqlite3RunParser, same size and calls
+0x0040D80 yy_find_shift_action ; call 1 of sqlite3Parser, same size and calls
+0x0044860 exprSetHeight ; call 3 of sqlite3ExprAttachSubtrees, same size and calls
+0x0044930 heightOfExprList ; call 5 of heightOfSelect, same size and calls
+0x00449A0 heightOfSelect ; sqlite3SelectExprHeight refers to it
+0x0044A60 sqlite3Expr ; call 28 of fkActionTrigger, same size and calls
+0x0044AD0 sqlite3ExprAlloc ; sqlite3ExprAnd refers to it
+0x0044C80 sqlite3Dequote ; call 2 of sqlite3NameFromToken, same size and calls
+0x0044DC0 sqlite3PExpr ; call 4 of fkActionTrigger, same size and calls
+0x0044E30 sqlite3ExprAttachSubtrees ; sqlite3ExprAnd refers to it
+0x0045290 sqlite3ExprListAppend ; call 24 of fkActionTrigger, same size and calls
+0x00453F0 sqlite3ExprListSetName ; call 25 of fkActionTrigger, same size and calls
+0x0045CC0 sqlite3VdbeAddOp3 ; sqlite3VdbeAddOp4 refers to it
+0x0046520 sqlite3ValueFromExpr ; call 3 of sqlite3ColumnDefault, same size and calls
+0x0046800 sqlite3HexToBlob ; call 9 of sqlite3ExprCodeTarget, same size and calls
+0x0046B40 sqlite3ReleaseTempReg ; call 90 of sqlite3ExprCodeTarget, same size and calls
+0x0047CA0 sqlite3VdbeMakeLabel ; call 99 of sqlite3ExprCodeTarget, same size and calls
+0x0047D80 sqlite3VdbeResolveLabel ; call 107 of sqlite3ExprCodeTarget, same size and calls
+0x0047F50 codeAttach ; sqlite3Detach refers to it
+0x00481F0 sqlite3ExprCode ; call 8 of codeAttach, same size and calls
+0x0048260 sqlite3ExprCodeTarget ; codeAlias refers to it
+0x0049B60 sqlite3ExprCollSeq ; sqlite3BinaryCompareCollSeq refers to it
+0x0049CC0 comparisonAffinity ; call 59 of sqlite3ExprCodeTarget, same size and calls
+0x0049D60 sqlite3ExprAffinity ; sqlite3CompareAffinity refers to it
+0x0049EA0 codeCompareOperands ; call 20 of sqlite3ExprCodeTarget, same size and calls
+0x0049F70 codeCompare ; call 21 of sqlite3ExprCodeTarget, same size and calls
+0x004A060 binaryCompareP5 ; call 2 of codeCompare, same size and calls
+0x004A1D0 sqlite3WalkExpr ; exprIsConst refers to it
+0x004A2D0 sqlite3WalkExprList ; call 4 of sqlite3WalkExpr, same size and calls
+0x004A400 sqlite3WalkSelectExpr ; sqlite3WalkSelect refers to it
+0x004A500 sqlite3WalkSelectFrom ; sqlite3WalkSelect refers to it
+0x004A590 exprNodeIsConstant ; exprIsConst refers to it
+0x004A620 selectNodeIsConstant ; exprIsConst refers to it
+0x004A650 sqlite3FindInIndex ; call 58 of sqlite3ExprCodeTarget, same size and calls
+0x004B3D0 codeReal ; call 4 of sqlite3ExprCodeTarget, same size and calls
+0x004B4D0 codeInteger ; call 3 of sqlite3ExprCodeTarget, same size and calls
+0x004B600 sqlite3FitsIn64Bits ; call 2 of codeInteger, same size and calls
+0x004B6E0 sqlite3ExprCachePop ; call 47 of sqlite3ExprCodeTarget, same size and calls
+0x004B800 sqlite3ExprCodeGetColumn ; call 2 of sqlite3ExprCodeTarget, same size and calls
+0x004B9B0 sqlite3ExprCacheStore ; call 5 of sqlite3ExprCodeGetColumn, same size and calls
+0x004BC50 sqlite3ExprCachePinRegister ; call 1 of sqlite3ExprCodeGetColumn, same size and calls
+0x004BCC0 sqlite3ExprCacheAffinityChange ; codeApplyAffinity refers to it
+0x004BD90 sqlite3ExprCodeTemp ; call 24 of sqlite3ExprCodeTarget, same size and calls
+0x004BE10 sqlite3ExprCodeExprList ; call 46 of sqlite3ExprCodeTarget, same size and calls
+0x004BF50 sqlite3ExprHardCopy ; call 5 of sqlite3ExprCodeExprList, same size and calls
+0x004BFD0 sqlite3ExprIfFalse ; call 103 of sqlite3ExprCodeTarget, same size and calls
+0x004CB70 sqlite3GetTempRange ; call 7 of codeAttach, same size and calls
+0x004CCE0 resolveAttachExpr ; call 2 of codeAttach, same size and calls
+0x004CD70 sqlite3ResolveExprNames ; call 3 of resolveSelectStep, same size and calls
+0x004CF00 resolveExprStep ; sqlite3ResolveSelectNames refers to it
+0x004D570 lookupName ; call 1 of resolveExprStep, same size and calls
+0x004E0C0 resolveAlias ; call 14 of lookupName, same size and calls
+0x004E330 resolveSelectStep ; sqlite3ResolveSelectNames refers to it
+0x004E8D0 resolveCompoundOrderBy ; call 13 of resolveSelectStep, same size and calls
+0x004EC90 resolveAsName ; call 1 of resolveOrderGroupBy, same size and calls
+0x004ED30 resolveOrderByTermToExprList ; call 6 of resolveCompoundOrderBy, same size and calls
+0x004EE80 resolveOrderGroupBy ; call 10 of resolveSelectStep, same size and calls
+0x004EFF0 sqlite3ResolveOrderGroupBy ; call 5 of resolveOrderGroupBy, same size and calls
+0x004F1E0 exprDup ; sqlite3ExprDup refers to it
+0x004F630 dupedExprNodeSize ; call 12 of exprDup, same size and calls
+0x004F6B0 dupedExprSize ; call 1 of exprDup, same size and calls
+0x004F730 sqlite3ExprListDup ; call 11 of exprDup, same size and calls
+0x004F900 sqlite3SelectDup ; call 10 of exprDup, same size and calls
+0x004FB10 sqlite3SrcListDup ; call 3 of sqlite3SelectDup, same size and calls
+0x004FDB0 sqlite3IdListDup ; call 8 of sqlite3SrcListDup, same size and calls
+0x004FEF0 sqlite3ExprIsInteger ; call 2 of resolveOrderGroupBy, same size and calls
+0x0050070 sqlite3ExprCompare ; call 2 of analyzeAggregate, same size and calls
+0x0050390 sqlite3AuthRead ; call 20 of lookupName, same size and calls
+0x0050520 sqlite3AuthReadCol ; call 2 of sqlite3AuthRead, same size and calls
+0x0050640 sqliteAuthBadReturnCode ; call 2 of sqlite3AuthCheck, same size and calls
+0x0050680 sqlite3AuthCheck ; sqlite3CommitTransaction refers to it
+0x00507B0 sqlite3TableLock ; call 5 of sqlite3FindInIndex, same size and calls
+0x0051000 sqlite3NameFromToken ; sqlite3FindDb refers to it
+0x0051CB0 sqlite3AffinityType ; call 2 of sqlite3ExprAffinity, same size and calls
+0x0052520 sqlite3LocateCollSeq ; call 2 of sqlite3IndexKeyinfo, same size and calls
+0x0056370 sqlite3SrcListAppend ; call 29 of fkActionTrigger, same size and calls
+0x0056CF0 sqlite3CodeVerifySchema ; call 4 of sqlite3FindInIndex, same size and calls
+0x0056EE0 sqlite3MayAbort ; sqlite3HaltConstraint refers to it
+0x00573F0 sqlite3IndexKeyinfo ; call 13 of sqlite3FindInIndex, same size and calls
+0x0057540 sqlite3GetCollSeq ; call 1 of sqlite3CheckCollSeq, same size and calls
+0x0057610 callCollNeeded ; call 2 of sqlite3GetCollSeq, same size and calls
+0x0057750 synthCollSeq ; call 4 of sqlite3GetCollSeq, same size and calls
+0x0057800 sqlite3CheckCollSeq ; call 2 of sqlite3ExprCollSeq, same size and calls
+0x00578A0 sqlite3FindFunction ; call 42 of sqlite3ExprCodeTarget, same size and calls
+0x0057AF0 matchQuality ; call 2 of sqlite3FindFunction, same size and calls
+0x0057BD0 functionSearch ; call 1 of sqlite3FindFunction, same size and calls
+0x0057C60 sqlite3FuncDefInsert ; call 7 of sqlite3FindFunction, same size and calls
+0x0059040 sqlite3FkReferences ; sqlite3FkActions refers to it
+0x00598D0 locateFkeyIndex ; call 1 of fkActionTrigger, same size and calls
+0x005AB40 fkActionTrigger ; sqlite3FkActions refers to it
+0x005B5A0 sqlite3OpenTable ; call 8 of sqlite3FindInIndex, same size and calls
+0x0063DC0 sqlite3GetVdbe ; loadAnalysis refers to it
+0x0063F00 sqlite3SelectPrep ; call 1 of resolveSelectStep, same size and calls
+0x0063FC0 sqlite3SelectExpand ; call 1 of sqlite3SelectPrep, same size and calls
+0x0065180 sqlite3SelectAddTypeInfo ; call 3 of sqlite3SelectPrep, same size and calls
+0x0066F10 analyzeAggregate ; sqlite3ExprAnalyzeAggregates refers to it
+0x00674A0 addAggInfoColumn ; call 1 of analyzeAggregate, same size and calls
+0x0067510 addAggInfoFunc ; call 3 of analyzeAggregate, same size and calls
+0x0067580 analyzeAggregatesInSelect ; sqlite3ExprAnalyzeAggregates refers to it
+0x006DED0 sqlite3CodeRowTriggerDirect ; sqlite3FkActions refers to it
+0x006DFE0 getRowTrigger ; call 2 of sqlite3CodeRowTriggerDirect, same size and calls
+0x006EA40 sqlite3ColumnDefault ; call 4 of sqlite3ExprCodeGetColumn, same size and calls
+0x0070F00 sqlite3VtabOverloadFunction ; call 48 of sqlite3ExprCodeTarget, same size and calls
+0x00721C0 sqlite3ExprIsConstantNotJoin ; isAppropriateForFactoring refers to it
+0x0072240 evalConstExpr ; sqlite3ExprCodeConstants refers to it
+0x0078DE0 yy_syntax_error ; call 4 of sqlite3Parser, same size and calls
+0x0078FD0 sqlite3GetToken ; call 4 of renameTableFunc, same size and calls
+0x007A1B0 sqlite3_initialize ; sqlite3_soft_heap_limit refers to it
+0x007A390 sqlite3MallocInit ; call 1 of sqlite3_initialize, same size and calls
+0x007A580 sqlite3MemSetDefault ; call 1 of sqlite3MallocInit, same size and calls
+0x007A5A0 sqlite3PcacheInitialize ; call 4 of sqlite3_initialize, same size and calls
+0x007A5D0 sqlite3PCacheBufferSetup ; call 6 of sqlite3_initialize, same size and calls
+0x007A6A0 sqlite3RegisterGlobalFunctions ; call 3 of sqlite3_initialize, same size and calls
+0x007A710 sqlite3RegisterDateTimeFunctions ; call 2 of sqlite3RegisterGlobalFunctions, same size and calls
+0x007A830 sqlite3PcacheShutdown ; sqlite3_shutdown refers to it
+0x007AC30 setupLookaside ; call 24 of openDatabase, same size and calls
+0x007AE30 sqlite3_last_insert_rowid ; last_insert_rowid refers to it
+0x007AE90 sqlite3CloseSavepoints ; call 5 of sqlite3VdbeHalt, same size and calls
+0x007AF20 sqlite3_close ; call 26 of openDatabase, same size and calls
+0x007B3B0 sqlite3CloseExtensions ; call 17 of sqlite3_close, same size and calls
+0x007B460 sqlite3RollbackAll ; call 4 of sqlite3VdbeHalt, same size and calls
+0x007B870 sqlite3CreateFunc ; sqlite3_create_function refers to it
+0x007BCE0 sqlite3_overload_function ; call 2 of sqlite3RegisterBuiltinFunctions, same size and calls
+0x007C020 sqlite3BtreeFactory ; call 15 of openDatabase, same size and calls
+0x007C130 sqlite3BtreeOpen ; call 2 of sqlite3BtreeFactory, same size and calls
+0x007C9B0 sqlite3PagerReadFileheader ; call 14 of sqlite3BtreeOpen, same size and calls
+0x007CA30 sqlite3PagerOpen ; call 13 of sqlite3BtreeOpen, same size and calls
+0x007D190 sqlite3PcacheOpen ; call 20 of sqlite3PagerOpen, same size and calls
+0x007D3F0 sqlite3_errmsg ; call 17 of sqlite3_exec, same size and calls
+0x007D570 sqlite3_errcode ; execSql refers to it
+0x007D700 openDatabase ; sqlite3_open refers to it
+0x007DC50 sqlite3RegisterBuiltinFunctions ; call 20 of openDatabase, same size and calls
+0x007DD90 renameTableFunc ; sqlite3AlterFunctions refers to it
+0x007DED0 renameParentFunc ; sqlite3AlterFunctions refers to it
+0x007E130 renameTriggerFunc ; sqlite3AlterFunctions refers to it
+0x007E2B0 sqlite3AutoLoadExtensions ; call 21 of openDatabase, same size and calls
+0x007E530 createCollation ; sqlite3_create_collation refers to it
+0x01DB430 sqlite3_os_end ; sqlite3_shutdown refers to it
+0x0F17D5E memcpy ; fill_window refers to it
+0x0F17D64 memset ; fill_window refers to it
+0x10960B0 sqlite3_os_init ; sqlite3OsInit refers to it
+0x1FEE710 crc_table ; data crc32_little refers to
+0x23123C0 sqlite3_version ; data versionFunc refers to
+0x23123C8 sqlite3one ; data sqlite3_result_text16 refers to
+0x23126D0 ?zSpaces@?1??appendSpace@@9@9 ; data appendSpace refers to
+0x23635C8 __real@3ff0000000000000 ; data estLog refers to
+0x23635F0 __real@4024000000000000 ; data estLog refers to
+0x2F663B0 sqlite3Config ; data sqlite3Malloc refers to
+0x2F683F0 ?detach_func@?1??sqlite3Detach@@9@9 ; data sqlite3Detach refers to
+0x2F68440 ?attach_func@?1??sqlite3Attach@@9@9 ; data sqlite3Attach refers to

@@ -1,9 +1,13 @@
 """Make a PDB for forza_durango_release_final.exe (24 Nov 2015 build) that debuggers load as its own.
 
-Names come from, best first: names.txt, the exe's exports and imports, RTTI vtables, names-found.txt
-(from mod source and notes), names-lib.txt (library code matched by its bytes), "Class::Method" strings,
-destructors (from vtable slot 0), RTTI virtual functions, and finally every .pdata
-function as sub_<address>, so an address never shows as a far-off named function plus a big offset.
+Names come from, best first: names.txt, the exe's exports and imports, RTTI vtables, names-reflect.txt
+(what the game's own reflection code registers), names-found.txt (from mod source and notes), names-lib.txt
+and names-libref.txt (library code matched by its bytes, and what that code calls), names-code.txt
+(constructors, destructors and thunks, from what the
+code does), "Class::Method" strings, destructors (from vtable slot 0), virtual functions whose name is known
+for another class of the same hierarchy (slots.txt, slots-reflect.txt and the names above), the remaining
+RTTI virtual functions as Class::vfN, and finally every other function as sub_<address>, so an address
+never shows as a far-off named function plus a big offset.
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
 Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
@@ -84,8 +88,13 @@ def read_names(fn):  # "<RVA> <name>" lines, the name is the rest of the line (t
 counts = {}
 
 
+origin = {}  # rva -> the stage that named it
+
+
 def done(label):  # how many names a stage added, for the summary line
     counts[label] = len(names) - sum(counts.values())
+    for rva in names:
+        origin.setdefault(rva, label)
 
 
 read_names("names.txt")
@@ -146,6 +155,7 @@ def vft_mangled(col):
 
 
 vtables = []  # (class name, slot targets)
+vt_info = []  # (class TypeDescriptor name, offset in the object, ClassHierarchyDescriptor rva, class name, slot targets)
 vt_cls = {}  # vtable rva -> class name
 for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build keeps vtables in .data
     v0, v1 = vs[3], vs[3] + vs[4]
@@ -161,13 +171,19 @@ for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build ke
             add(p + 8 - vs[3] + vs[1], vft_mangled(c))
             cls = undecorate(f"??_7{cols[c][0][4:]}6B@").removeprefix("const ").removesuffix("::`vftable'")
             vtables.append((cls, slots))
+            vt_info.append((*cols[c], cls, slots))
             vt_cls[p + 8 - vs[3] + vs[1]] = cls
 
 done("RTTI vtables")
+read_names("names-reflect.txt")  # derive.py: methods and properties the game's reflection code registers
+done("reflection")
 read_names("names-found.txt")  # harvest.py: names from mod source code and notes
 done("mod sources")
 read_names("names-lib.txt")  # libmatch.py: CRT and STL code matched byte for byte
+read_names("names-libref.txt")  # libref.py: what those matched functions refer to and call
 done("library code")
+read_names("names-code.txt")  # derive.py: constructors, destructors and thunks, from what the code does
+done("constructors, destructors and thunks")
 
 # ---- 3b. "Class::Method" strings the game logs: a function that alone uses one gets its name -----
 pdata = [struct.unpack_from("<3I", d, off(dirs[3][0]) + 12 * k) for k in range(dirs[3][1] // 12)]
@@ -275,19 +291,159 @@ for tgt in dtors:
         add(tgt, f"{cls}::~{last_part(cls)}")
 done("destructors")
 
-occ = {}  # function rva -> [(slot count, class, slot)]
-for cls, slots in vtables:
+# ---- 3d. virtual functions: a name known for one class's slot holds for every class of its hierarchy ----
+# A derived class's vtable starts with its base's slots in the same order, so slot N means the same virtual
+# function in both. Where a name is known for one of them (slots.txt, slots-reflect.txt, or a name above for a
+# function that sits in that slot), every other class's function in that slot is its override of it.
+def class_bases(chd):  # the class itself, then each non-virtual base: (TypeDescriptor name, offset in the object)
+    n, arr = u32(off(chd) + 8), u32(off(chd) + 12)
+    out = []
+    for k in range(n):
+        bcd = off(u32(off(arr) + 4 * k))
+        if i32(bcd + 12) == -1:
+            out.append((cstr(u32(bcd) + 16), i32(bcd + 8)))
+    return out
+
+
+def split_name(name):  # "A::B<C::D>::f" -> ("A::B<C::D>", "f")
+    depth = 0
+    for i in range(len(name) - 1, 0, -1):
+        depth += {">": 1, "<": -1}.get(name[i], 0)
+        if depth == 0 and name[i - 1:i + 1] == "::":
+            return name[:i - 1], name[i + 1:]
+    return "", name
+
+
+assert split_name("A::B<C::D>::f") == ("A::B<C::D>", "f")
+td_names = {}
+
+
+def td_name(td):  # ".?AVFoo@Bar@@" -> "Bar::Foo"
+    if td not in td_names:
+        td_names[td] = undecorate(f"??_7{td[4:]}6B@").removeprefix("const ").removesuffix("::`vftable'")
+    return td_names[td]
+
+
+vt_at = {}  # (class, offset in the object) -> (slots, its bases); the longest if a class has several
+for td, offset, chd, cls, slots in vt_info:
+    if len(slots) > len(vt_at.get((td, offset), ((),))[0]):
+        vt_at[(td, offset)] = (slots, class_bases(chd))
+group = {}  # union-find over (class, offset, slot)
+
+
+def find(a):
+    while group.setdefault(a, a) != a:
+        group[a] = group[group[a]]
+        a = group[a]
+    return a
+
+
+for (td, offset), (slots, bases) in vt_at.items():
+    for btd, at in bases[1:]:
+        b = vt_at.get((btd, offset - at))  # the base's own vtable for the same part of the object
+        if b:
+            for n in range(min(len(b[0]), len(slots))):
+                group[find((td, offset, n))] = find((btd, offset - at, n))
+slot_names = {}  # group -> {rank: {method names}}; rank 0 is best
+
+
+def vote(key, rank, method):
+    slot_names.setdefault(find(key), {}).setdefault(rank, set()).add(method)
+
+
+exact, prefixes = {}, []  # class name -> [(rank, slot, method)]; and the same for "Name<*>" patterns
+for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt")):  # "<slot> <Class>::<Method>" lines
+    path = os.path.join(HERE, fn)
+    for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+        line = line.split(";")[0].split(None, 1)
+        if len(line) == 2:
+            cls, method = split_name(line[1].strip())
+            if cls.endswith("<*>"):
+                prefixes.append((cls[:-2], rank, int(line[0]), method))
+            else:
+                exact.setdefault(cls, []).append((rank, int(line[0]), method))
+for (td, offset), (slots, bases) in vt_at.items():
+    for btd, at in bases:
+        if at == offset:  # this vtable is (also) that base's
+            cls = td_name(btd)
+            for rank, n, method in exact.get(cls, []) + [q[1:] for q in prefixes if cls.startswith(q[0])]:
+                if n < len(slots):
+                    vote((td, offset, n), rank, method)
+occ = {}  # function rva -> [(slot count, class, slot, class TypeDescriptor name, offset)]
+for td, offset, chd, cls, slots in vt_info:
     for k, f in enumerate(slots):
-        occ.setdefault(f, []).append((len(slots), cls, k))
+        occ.setdefault(f, []).append((len(slots), cls, k, td, offset))
+size_of = {b: e - b for b, e, _ in pdata}
+RANK = {"names.txt": 1, "reflection": 2}
+NOT_A_METHOD = re.compile(r"^(vf|vfunc|vfn|slot|fn|func|sub|unk|method)_?\d*$|_x\d+$|[`~<$?@ ]", re.I)
+SDD = "`scalar deleting destructor'"
 for f, uses in occ.items():
-    if len({k for _, _, k in uses}) > 1:  # shared by different slots: a folded stub, no one owner
+    name = names.get(f)
+    if not name or len({u[2] for u in uses}) != 1:
+        continue
+    cls, method = split_name(name.split("_x")[0] if SDD in name else name)
+    if method == SDD:  # the destructor's slot is the destructor's slot in every class
+        for _, _, k, td, offset in uses:
+            vote((td, offset, k), 2, SDD)
+    elif cls and not NOT_A_METHOD.search(method) and size_of.get(f, 0) >= 12:  # tiny bodies get folded together
+        for _, _, k, td, offset in uses:  # the name must be for this class or one of its bases
+            related = [td_name(b) for b, _ in vt_at[(td, offset)][1]]
+            if any(r == cls or r.endswith("::" + cls) for r in related):
+                vote((td, offset, k), RANK.get(origin[f], 3), method)
+
+
+def slot_name(td, offset, k):
+    ranks = slot_names.get(find((td, offset, k)))
+    best = ranks[min(ranks)] if ranks else ()
+    return next(iter(best)) if len(best) == 1 else None  # two names of the same rank: leave it alone
+
+
+def adjustor(f):  # "sub rcx,N; jmp F": what a base's vtable further into the object holds for a function F
+    o = off(f)       # of the whole class. Returns (F, N).
+    if d[o:o + 3] == b"\x48\x83\xE9" and d[o + 4] == 0xE9:
+        return f + 9 + i32(o + 5), d[o + 3]
+    if d[o:o + 3] == b"\x48\x81\xE9" and d[o + 7] == 0xE9:
+        return f + 12 + i32(o + 8), u32(o + 3)
+    return None
+
+
+thunks = []
+for f, uses in sorted(occ.items()):
+    if f in names:
+        continue
+    found = [slot_name(td, offset, k) for _, _, k, td, offset in uses]
+    if None in found:
+        continue
+    cls = min(uses)[1]
+    methods = list(dict.fromkeys(m for _, m in sorted(zip((u[2] for u in uses), found))))  # in slot order
+    if len(methods) == 1 and adjustor(f):
+        thunks.append((f, cls, methods[0]))
+    elif len(methods) == 1 and len({u[2] for u in uses}) == 1:
+        add(f, f"{cls}::{methods[0]}" + (f"_x{len(uses)}" if len(uses) > 1 else ""))
+    elif len(methods) == 2 and SDD not in methods:  # one body the linker folded for two slots
+        add(f, f"{cls}::{methods[0]} (or {methods[1]})")
+for f, cls, method in thunks:  # the function a thunk jumps to is the class's override, in no vtable itself
+    target, n = adjustor(f)
+    if target not in occ and is_code(target) and method != SDD:
+        add(target, f"{cls}::{method}")
+    add(f, f"{names.get(target, f'{cls}::{method}')}`adjustor{{{n}}}'")
+done("virtual functions named through their hierarchy")
+
+for f, uses in occ.items():
+    if len({u[2] for u in uses}) > 1:  # shared by different slots: a folded stub, no one owner
         add(f, f"vfshared_{BASE + f:X}")
     else:  # same slot everywhere: inherited, so name it after the most-base class (shortest vtable)
-        _, cls, k = min(uses)
+        _, cls, k = min(uses)[:3]
         add(f, f"{cls}::vf{k}" + (f"_x{len(uses)}" if len(uses) > 1 else ""))
 done("RTTI virtual functions")
 
-# ---- 4. every remaining .pdata function --------------------------------------------------------
+# ---- 4. every remaining function: the ones in .pdata, and those derive.py found without unwind data ----
+path = os.path.join(HERE, "functions-found.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    line = line.split(";")[0].strip()
+    if line and is_code(int(line, 16)):
+        add(int(line, 16), f"sub_{BASE + int(line, 16):X}")
+done("functions without unwind data")
 for begin, _, _ in pdata:
     if owner_of[begin] == begin:
         add(begin, f"sub_{BASE + begin:X}")

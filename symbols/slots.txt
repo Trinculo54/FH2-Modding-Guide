@@ -1,0 +1,25 @@
+; Known vtable layouts, hand-kept: <slot> <Class>::<Method>. Slot 0 is the first virtual function.
+; gen.py gives the name to that slot of the class and of every class derived from it. "Name<*>" stands for
+; every instance of a template. Only list what a header or the code proves; destructors need no line, gen.py
+; and derive.py find those themselves.
+
+; std::function's holder for the callable, Visual C++ 2012 <functional>
+0 std::_Func_base<*>::_Copy
+1 std::_Func_base<*>::_Move
+2 std::_Func_base<*>::_Do_call
+3 std::_Func_base<*>::_Target_type
+4 std::_Func_base<*>::_Delete_this
+6 std::_Func_base<*>::_Get
+
+; shared_ptr's control block, Visual C++ 2012 <memory>
+0 std::_Ref_count_base::_Destroy
+1 std::_Ref_count_base::_Delete_this
+3 std::_Ref_count_base::_Get_deleter
+
+; <exception>
+1 std::exception::what
+
+; C++/CX (WinRT) objects, vccorlib.h
+0 __abi_IUnknown::__abi_QueryInterface
+1 __abi_IUnknown::__abi_AddRef
+2 __abi_IUnknown::__abi_Release
