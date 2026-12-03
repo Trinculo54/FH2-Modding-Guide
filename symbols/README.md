@@ -49,23 +49,54 @@ At each address the first of these wins:
 1. **`names.txt`:** names people have worked out by hand. Add yours here (see below).
 2. **The exe's exports and imports:** mostly FMOD's API, plus `__imp_...` for every imported function's slot.
 3. **RTTI vtables:** every class's vtable, as `Class::`vftable'`.
-4. **`names-found.txt`:** names gathered from FH2 mods' source code and research notes by `harvest.py`. A name
+4. **`names-reflect.txt`:** the game has its own reflection system (the `RTTI` namespace), and about 1,000
+   classes register their methods and properties with it by name, each with a pointer to its code. `derive.py`
+   reads those registrations, so these are the developers' own names: `Class::Method`, and
+   `Class::get_Property` and `Class::set_Property` for a property's two accessors, with the property's type
+   in the list as a note. An accessor is often a three-instruction function that reads or writes one field, so
+   it also tells you where that field sits in the object. `_xN` means N members share one piece of code.
+   ``Class::`reflection registration'`` is the function that does the registering.
+5. **`names-found.txt`:** names gathered from FH2 mods' source code and research notes by `harvest.py`. A name
    only counts at a function's first byte or in a data section, never at a call site inside a function.
-5. **`names-lib.txt`:** standard library and C runtime functions found by matching their bytes (see below).
-   Element types in these names are the test code's: `std::vector<Elem16>` is a vector of some 16-byte type.
-6. **"Class::Method" strings the game logs:** a function gets the name when it is the only one that uses that
+6. **`names-lib.txt` and `names-libref.txt`:** standard library and C runtime functions found by matching
+   their bytes, and what those functions call (see below). Element types in these names are the test code's:
+   `std::vector<Elem16>` is a vector of some 16-byte type.
+7. **`names-code.txt`:** names `derive.py` works out from what the code does.
+   - **Constructors**, `Class::Class`: a function that stores vtables into its own object, base classes
+     first, and returns the object. The last vtable it stores at the object's start is its class. A class
+     with several constructors has several functions of that name. Of the 768 constructors the reflection
+     code calls (so their class is known for certain), this finds 767, all with the right class.
+   - **Deleting destructors**, ``Class::`scalar deleting destructor'``: the virtual function `delete` goes
+     through. It calls the destructor, then frees the object if asked to. It's usually slot 0, but not in
+     every class.
+   - **Destructors**, `Class::~Class`: the function a deleting destructor calls first is that class's
+     destructor. Where only the vtable it stores is known, it's named after that, and only when no other
+     function fits the same class, because a destructor may leave out the store of its own vtable and then
+     looks like its base class's.
+   - **Thunks:** `` `vcall'{N}`` jumps to the virtual function at offset N in the vtable; a function named
+     after an import (`memcpy`) is the jump to that import.
+8. **"Class::Method" strings the game logs:** a function gets the name when it is the only one that uses that
    string. A few of these (`PartyManager::State`, `...::RouteType`) name an enum the function prints, not the
    function itself.
-7. **Destructors:** slot 0 of a vtable is usually the class's scalar deleting destructor, which calls the
-   destructor, then frees the object if asked to. Where slot 0 has that shape it is named
-   ``Class::`scalar deleting destructor'``, and the destructor it calls `Class::~Class`, after the vtable that
-   destructor stores first. That isn't always the calling class: when a class's own destructor does nothing, its
-   deleting destructor calls its base class's.
-8. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
-   `_xN` means N vtables share it. `vfshared_...` means it sits in different slots, usually a tiny function
-   the linker merged (`return 0;` and the like), so it has no owner.
-9. **Everything else in `.pdata`:** `sub_<address>`. Without these, an address in an unnamed function would
-   show as the nearest name plus a big, misleading offset.
+9. **Destructors `gen.py` finds itself:** the same shapes as above, for slot 0 only, when `names-code.txt` is
+   missing.
+10. **Virtual functions named through their hierarchy:** a derived class's vtable starts with its base's
+    slots in the same order, so when slot N has a name in one class, the function in slot N of every related
+    class is its version of the same method. The names come from three places: `slots.txt`, hand-kept vtable
+    layouts taken from headers (`std::function`'s holder, `shared_ptr`'s control block, C++/CX objects);
+    `slots-reflect.txt`, the virtual methods the reflection code registers; and any name above that belongs to
+    a function sitting in a vtable. So one known `Update` names the `Update` of every class derived from the
+    same base. `A (or B)` is one body the linker merged for two slots. ``Name`adjustor{N}'`` is the small
+    thunk a second base class's vtable holds, which moves the object pointer back by N and jumps to `Name`.
+11. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
+    `_xN` means N vtables share it. `vfshared_...` means it sits in different slots, usually a tiny function
+    the linker merged (`return 0;` and the like), so it has no owner.
+12. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
+    data that `derive.py` saw called, jumped to or pointed at (`functions-found.txt`, about 10,500 small leaf
+    functions). Without these, an address in an unnamed function would show as the nearest name plus a big,
+    misleading offset.
+
+Of about 235,000 names, some 72,000 are real names and not `vfN` or `sub_` placeholders.
 
 Pieces split off a function (about 22,500) are named after it: `Parent$chunk1`, `$chunk2` and so on, by
 address. Most continue the same function's code, split where its unwind state changes.
@@ -90,9 +121,19 @@ Then rebuild. Names in `names.txt` beat every other source, so they also fix a w
 python gen.py "C:\path\to\forza_durango_release_final.exe"
 ```
 
-It writes `out\forza_durango_release_final.pdb` in about 25 seconds. It needs Python 3, Windows (for
+It writes `out\forza_durango_release_final.pdb` in about 40 seconds. It needs Python 3, Windows (for
 dbghelp.dll) and `llvm-pdbutil` from LLVM or llvm-mingw, on PATH or named by the `LLVM_PDBUTIL` environment
 variable.
+
+To read the names out of the game's code again (after changing `derive.py` or `slots.txt`):
+
+```powershell
+python derive.py "C:\path\to\forza_durango_release_final.exe"
+```
+
+That rewrites `names-reflect.txt`, `slots-reflect.txt`, `names-code.txt` and `functions-found.txt` in about
+half a minute. It needs the capstone disassembler (`pip install capstone`). To add a vtable layout you know,
+add lines to `slots.txt`: the slot number, then `Class::Method`.
 
 To gather names from source code and notes on your own disk:
 
@@ -134,6 +175,20 @@ Third-party C libraries the game links were built with their own flags. These ma
 |---|---|---|
 | zlib | 1.2.7 | `/O1` (one function more with `/GS-`) |
 | SQLite | 3.6.19 | `/Od`, `SQLITE_THREADSAFE=0`, built for the console (`/D_DURANGO /DWINAPI_FAMILY=WINAPI_FAMILY_TV_TITLE /DWIN32_LEAN_AND_MEAN`) |
+
+Much of a library still doesn't match by its bytes, but the calls give it away. `libref.py` starts from the
+matched functions of a C library. A matched function has its relocations in the same places in the game, so
+what each one points at in the game is the symbol the object names there. From those it follows the calls
+down: when a named function makes the same number of calls as the object's version, call N in the game is
+call N in the object. A name found that way is kept only if the two functions are the same size (within a
+tenth) with the same number of calls, and no other address got the same name.
+
+```powershell
+python libref.py "C:\path\to\forza_durango_release_final.exe" sqlite3.obj deflate.obj trees.obj ...
+```
+
+That writes `names-libref.txt`: about 560 more SQLite and zlib names. Give it several builds of a library to
+cover more. It's for C libraries only, where every symbol in the object is the library's own.
 
 ## How the PDB is made
 
