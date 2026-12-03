@@ -1,0 +1,71 @@
+; Best guesses at what a virtual function slot is, from reading the code: <slot> <Class>::<Method> ; why.
+; Same layout as slots.txt, and every class derived from <Class> gets the name for that slot, but these are
+; guesses, not names the game gives. gen.py only uses one where nothing better is known for the slot, and marks
+; the name with a trailing "?" (Class::GetType?). Move a line to slots.txt once the name is confirmed.
+
+; ---- the game's reflection system (RTTI::) ----
+1 RTTI::Constructor::Construct            ; CConstructorN<T>: operator new(sizeof T), calls T::T, wraps the result
+1 RTTI::Destructor::Destroy               ; DestructorImpl<T>: takes the object out of its wrapper and calls its deleting destructor
+1 RTTI::Property::GetValue                ; SimplePropertyImpl: calls the getter (a std::function at +0x80) and wraps what it returns
+2 RTTI::Property::SetValue                ; SimplePropertyImpl: unwraps the value and calls the setter (a std::function at +0xA0)
+4 RTTI::Method::Invoke                    ; MethodImpl: unwraps the object and arguments, calls the bound std::function
+12 RTTI::Private::ObjectContainer::ToString ; turns the held value into text: looks up the type's "ToString" method, or formats a number
+13 RTTI::Private::ObjectContainer::Equals ; compares the held value with the one passed in
+1 RTTI::Method::GetParameterType          ; for index 0 returns the static type record of the method's first parameter, else null
+
+; ---- reference counting ----
+2 IRefCountedObject::AddRef               ; inc dword [this+8]
+3 IRefCountedObject::Release              ; dec dword [this+8], and deletes at zero
+4 IRefCountedObject::GetRefCount          ; returns the count
+
+; ---- the UI library (AVUI), which follows WPF ----
+1 AVUI::Object::Equals                    ; the base compares the two pointers; boxed values compare what they hold
+3 AVUI::Object::GetType                   ; returns the class's AVUI::Type object (Class::`AVUI type')
+6 AVUI::DispatcherObject::IsType          ; compares the class's AVUI::Type with the one passed in
+6 AVUI::EventArgs::IsType                 ; the same shape as DispatcherObject's
+6 AVUI::RoutedEventArgs::IsType
+6 AVUI::ObjectCollectionBase::IsType
+6 AVUI::ReferenceTypeObservableCollection<*>::IsType
+6 AVUI::DataTemplateSelector::IsType
+6 AVUI::ObjectRef::IsType
+6 AVUI::ItemContainerGenerator::ItemBlock::IsType
+6 Record::IsType
+21 AVUI::Freezable::CreateInstanceCore    ; pure in Freezable; each class allocates and constructs a new one of itself, as WPF's does
+19 AVUI::Freezable::CloneCore             ; collections call the base, then walk their items; which of 19 and 23 is which follows WPF's order
+23 AVUI::Freezable::CloneCurrentValueCore ; the same shape as slot 19
+27 AVUI::Timeline::GetNaturalDurationCore ; returns a Duration: {1, a time}
+109 AVUI::FrameworkElement::MeasureOverride ; panels and shapes: takes a size, returns a size; WPF declares it before ArrangeOverride
+111 AVUI::FrameworkElement::ArrangeOverride ; the same signature as slot 109
+0 AVUI::InterfaceInfo::GetOwnerType       ; InterfaceInfoInstance<Interface,Class> returns Class's AVUI::Type
+4 AVUI::EnumClass::GetEnumTable           ; returns the address of a constant table, one per enum
+145 UIPage::OnInitialized                 ; the base raises an event with a static key; pages call the base, then look up their named parts
+0 SceneTransitionBase::GetSceneType       ; SceneTransition<Scene> returns Scene's AVUI::Type
+0 AVUI::INotifyPropertyChanged::add_PropertyChanged     ; adds the handler under a static event key
+1 AVUI::INotifyPropertyChanged::remove_PropertyChanged  ; the same shape as slot 0, calling the other list function
+
+; ---- state machines (stateflow) ----
+4 StateMachine::Behavior::Enter           ; the game's own strings disagree: Enter (3 classes), OnEnter (2), Execute (1)
+5 StateMachine::Parameter::ToString       ; builds a std::string from the value at +0x38
+1 StateMachine::Parameter::GetType        ; returns a static type record, built on first use
+3 StateMachine::InstanceData::GetType     ; returns a static type record, built on first use
+
+; ---- the renderer's dynamic quality controls ----
+0 CDynamicRenderControlBase::GetId        ; returns a constant number, different for each control
+2 CDynamicRenderControlBase::GetName      ; returns a constant string: "AnimationRewind", ...
+
+; ---- the entity model ----
+1 EntityModel::Connectable::Connect       ; modules call the base, then bind "OnEntityAdded" and "OnEntityRemoved"
+1 EntityModel::ConnectableRef::Connect    ; ComponentRef and ModuleRef look the component or module up and keep it
+1 EntityModel::PropertyBase::SetValue     ; takes the value out of what is passed in and stores it at +0x18
+
+; ---- network game state (Nerd::) ----
+1 Nerd::SyncedVar::IsDefault              ; compares the value at +0x18 with a constant
+5 Nerd::SyncedVar::Write                  ; passes the value and its bit count to a stream function
+6 Nerd::SyncedVar::Read                   ; stores what the stream function returns for that bit count
+
+; ---- other ----
+1 IAsyncWrapper::Execute                  ; AsyncFunctionWrapperN calls the stored function with the stored arguments
+0 IOSys::ISerializable::Serialize         ; passes the stream it is given and its own data to one function
+14 gstate::tokenized::GetTypeName         ; returns a constant string: "state_machine", ...
+15 gstate::tokenized::Tokenize            ; once only (a flag at +0x19): calls the base, then registers "<name>Token" strings
+1 FxStudio::ComponentFactory::GetName     ; returns a constant string

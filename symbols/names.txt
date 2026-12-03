@@ -36,3 +36,10 @@
 
 ; CRT start-up, read from the disassembly: return _onexit(f) ? 0 : -1
 0x0F17D28 atexit
+
+; Small constructors and a destructor without unwind data, read from the disassembly: each stores its class's vtable
+0x18981F0 RTTI::Private::ObjectContainer::ObjectContainer
+0x143EDF0 AVUI::StaticCleanupNotified::StaticCleanupNotified
+0x1441F60 AVUI::StaticCleanupNotified::~StaticCleanupNotified
+0x191FEC0 StateMachine::Parameter::Parameter
+0x1789EA0 Nerd::SyncedVar::SyncedVar

@@ -22,7 +22,7 @@ For a debugger that has consequences:
 | a process called `forza_durango_release_final.exe` | `azimuth.exe`, holding Azimuth, the game, Extra Options, the platform and every mod |
 | the game in the module list | it isn't there. `GetModuleHandle(NULL)` is `azimuth.exe`, and debuggers list only real DLLs and `azimuth.exe` |
 | `azimuth.exe` at `0x140000000` | it prefers that base too, so it is loaded elsewhere to make room (a minidump showed it at `0x7FF73D150000`) |
-| symbols for the game | none shipped. The exe exports about 700 names, almost all FMOD's. This guide's [`symbols`](symbols/) folder builds a PDB with about 220,000 names and every function's size (15.3) |
+| symbols for the game | none shipped. The exe exports about 700 names, almost all FMOD's. This guide's [`symbols`](symbols/) folder builds a PDB with about 417,000 names and every function's size (15.3) |
 | the game mapped when the process starts | it is mapped only when the player presses Play (or picks FH2 in a multi-game Azimuth folder) |
 
 The game's code bytes are the same as on disk, apart from Extra Options' patches and other mods' hooks. Its unwind
@@ -253,6 +253,16 @@ the vtables they store, the strings the game logs, the addresses in this guide a
 A virtual function named in one class gives its name to the same slot of every related class. Every other
 function is `sub_<address>`. The pieces split off a function are `Function$chunkN`, and its catch blocks and
 unwind actions, which the linker puts far away from it, are `Function$catch$N` and `Function$dtor$N`.
+
+Two kinds of name need reading with care:
+
+- **A name ending in `?` is a guess** (`AVUI::Object::IsType?`, `States::AdvanceIE::Enter?`). Nothing in the exe
+  gives that name; it comes from reading what the code does, and each one has its reason beside it in the folder's
+  `names-guess.txt` or `slots-guess.txt`. Treat it as a hint about what the function is for, and check the code
+  before you build on it.
+- **A name starting with `stub_` says what a shared one-line function does**, not whose it is: `stub_do_nothing`,
+  `stub_return_0`, `stub_get_qword_at_18`. The linker folded thousands of identical functions into one address, so
+  no class name would be right for it.
 
 Because the game isn't a module, give it one, then look addresses up. In lldb, with the exe and the PDB in the
 current folder:
@@ -749,7 +759,7 @@ What the code shows about the flags:
 | `/GS` | about 1,800 functions (those with local arrays) load `__security_cookie` in the prologue and call `__security_check_cookie` (`game+0xF182E0`) before returning |
 | `/O2` | standard library code compiled with `/O2 /arch:AVX` matches the game byte for byte (below) |
 | Per-library flags | the C libraries linked in kept their own: zlib 1.2.7 matches built with `/O1`, and SQLite 3.6.19 built with `/Od` (no optimisation) and `SQLITE_THREADSAFE=0` |
-| `/OPT:ICF` | identical functions were folded into one, so one body often answers to many names: the `vfshared_...` and "or N other" names in the [game symbols](#symbols-for-the-game-tried-on-a-platform-dump) |
+| `/OPT:ICF` | identical functions were folded into one, so one body often answers to many names: the `stub_...`, `vfshared_...` and "or N other" names in the [game symbols](#symbols-for-the-game-tried-on-a-platform-dump) |
 
 What follows from it:
 

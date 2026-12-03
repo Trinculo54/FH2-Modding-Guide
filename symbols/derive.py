@@ -699,6 +699,8 @@ for t in sorted(targets):
     o = off(t)
     if d[o:o + 2] == b"\xff\x25" and t + 6 + i32(o + 2) in imports:  # jmp [__imp_X]
         code_names[t] = (imports[t + 6 + i32(o + 2)], "import thunk")
+    elif d[o:o + 3] == b"\x48\xff\x25" and t + 7 + i32(o + 3) in imports:  # the same with a REX.W prefix
+        code_names[t] = (imports[t + 7 + i32(o + 3)], "import thunk")
     elif vcall_slot(t) is not None:
         code_names[t] = (f"`vcall'{{{vcall_slot(t) * 8}}}", f"calls virtual function {vcall_slot(t)}")
     elif not in_pdata(t) and t not in virtual:
@@ -706,7 +708,9 @@ for t in sorted(targets):
 for m in re.finditer(rb"\xff\x25", d[text[3]:text[3] + text[4]]):  # import thunks nothing calls directly
     t = text[1] + m.start()
     if not in_pdata(t) and t + 6 + i32(text[3] + m.start() + 2) in imports:
-        code_names.setdefault(t, (imports[t + 6 + i32(text[3] + m.start() + 2)], "import thunk"))
+        start = t - 1 if d[text[3] + m.start() - 1] == 0x48 else t  # a REX.W prefix is the thunk's first byte
+        if start % 16 == 0 or d[off(start) - 1] == 0xCC:  # a function's start, not the tail call that ends one
+            code_names.setdefault(start, (imports[t + 6 + i32(text[3] + m.start() + 2)], "import thunk"))
 for t, v in avui.items():
     code_names[t] = v
 for t, ns in runner.items():

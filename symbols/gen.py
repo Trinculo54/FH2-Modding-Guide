@@ -4,8 +4,10 @@ Names come from, best first: names.txt, the exe's exports and imports, RTTI vtab
 (what the game's own reflection code registers), names-found.txt (from mod source and notes), names-lib.txt
 and names-libref.txt (library code matched by its bytes, and what that code calls), names-code.txt
 (constructors, destructors and thunks, from what the
-code does), "Class::Method" strings, destructors (from vtable slot 0), virtual functions whose name is known
-for another class of the same hierarchy (slots.txt, slots-reflect.txt and the names above), the remaining
+code does), "Class::Method" strings, destructors (from vtable slot 0), one-line functions the linker folded
+(stub_return_0: named after what they do, whatever an earlier source said), virtual functions whose name is
+known for another class of the same hierarchy (slots.txt, slots-reflect.txt, slots-code.txt and the names
+above), best guesses marked with a trailing "?" (slots-guess.txt and names-guess.txt), the remaining
 RTTI virtual functions as Class::vfN, catch blocks and unwind actions as Function$catch$N and
 Function$dtor$N (from the C++ exception data), and finally every other function as sub_<address>, so an
 address never shows as a far-off named function plus a big offset.
@@ -77,12 +79,15 @@ def add(rva, name):
         names[rva] = name
 
 
-def read_names(fn):  # "<RVA> <name>" lines, the name is the rest of the line (templates have spaces); ; starts a comment
+GUESS = "?"  # ends a name that is a best guess from reading the code (names-guess.txt, slots-guess.txt)
+
+
+def read_names(fn, mark=""):  # "<RVA> <name>" lines, the name is the rest of the line (templates have spaces); ; starts a comment
     path = os.path.join(HERE, fn)
     for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         line = line.split(";")[0].split(None, 1)
         if len(line) == 2:
-            add(int(line[0], 16), line[1].strip())
+            add(int(line[0], 16), line[1].strip() + mark)
 
 
 # ---- 1. names.txt: hand-kept, beats everything -------------------------------------------------
@@ -370,6 +375,57 @@ def td_name(td):  # ".?AVFoo@Bar@@" -> "Bar::Foo"
     return td_names[td]
 
 
+# One-line functions are folded by the linker: every "return 0" in the game is one function, sitting in
+# thousands of unrelated vtables. A name from one of its uses (an export, a reflection getter) would be wrong
+# for all the others, so one that sits in different slots of different vtables is named after what it does.
+STUBS = [(rb"\xC3|\xC2\x00\x00", "do_nothing"), (rb"\x33\xC0\xC3", "return_0"), (rb"\x32\xC0\xC3", "return_false"),
+         (rb"\xB0\x01\xC3", "return_true"), (rb"\x83\xC8\xFF\xC3", "return_minus_1"),
+         (rb"\xB8(....)\xC3", "return_{}"), (rb"\x48\x8B\xC1\xC3", "return_arg1"),
+         (rb"\x48\x3B\xCA\x0F\x94\xC0\xC3", "return_arg1_is_arg2"), (rb"\xC5\xF8\x57\xC0\xC3", "return_0_float"),
+         (rb"\x48\x8D\x41([\x00-\x7F])\xC3", "return_arg1_plus_{:X}"), (rb"\x48\x8D\x81(....)\xC3", "return_arg1_plus_{:X}"),
+         (rb"\x48\x8B\x41([\x00-\x7F])\xC3", "get_qword_at_{:X}"), (rb"\x48\x8B\x81(....)\xC3", "get_qword_at_{:X}"),
+         (rb"\x8B\x41([\x00-\x7F])\xC3", "get_dword_at_{:X}"), (rb"\x8B\x81(....)\xC3", "get_dword_at_{:X}"),
+         (rb"\x0F\xB6\x41([\x00-\x7F])\xC3", "get_byte_at_{:X}"), (rb"\x0F\xB6\x81(....)\xC3", "get_byte_at_{:X}"),
+         (rb"\x48\x8B\x01\x48\xFF\x60([\x00-\x7F])", "call_virtual_at_{:X}"),  # mov rax,[rcx]; jmp [rax+N]
+         (rb"\x48\x8B\x01\x48\xFF\xA0(....)", "call_virtual_at_{:X}")]
+STUBS = [(re.compile(pat, re.S), name) for pat, name in STUBS]
+
+
+def stub_shape(f, hops=2):  # what a one-line function does, or None
+    o = off(f)
+    if o is None:
+        return None
+    if d[o] == 0xE9 and hops:  # jmp to another function: the same as that one
+        return stub_shape(f + 5 + i32(o + 1), hops - 1)
+    if d[o:o + 4] == b"\xC5\xFA\x10\x05" and d[o + 8] == 0xC3:  # vmovss xmm0,[rip+x]; ret
+        k = off(f + 8 + i32(o + 4))
+        return f"return_float_{struct.unpack_from('<f', d, k)[0]:g}" if k is not None else None
+    for pat, name in STUBS:
+        m = pat.match(d, o, o + 12)
+        if m:
+            value = [int.from_bytes(g, "little") for g in m.groups()]
+            return f"return_0x{value[0]:X}" if name == "return_{}" and value[0] > 0xFFFF else name.format(*value)
+    return None
+
+
+in_slots = {}  # function -> the slot numbers it sits in
+for td, offset, chd, cls, slots in vt_info:
+    for k, f in enumerate(slots):
+        in_slots.setdefault(f, []).append(k)
+stub_names = set()
+for f, ks in sorted(in_slots.items(), key=lambda kv: -len(kv[1])):  # the most used one of a kind gets the plain name
+    shape = stub_shape(f) if len(set(ks)) > 1 and origin.get(f) != "names.txt" else None
+    if shape:
+        name = "stub_" + shape
+        if name in stub_names:  # the same thing at a second address: tell them apart
+            name += f"_{BASE + f:X}"
+        stub_names.add(name)
+        if f in names:  # take it from the stage that named it after one of its uses
+            counts[origin.pop(f)] -= 1
+            del names[f]
+        add(f, name)
+done("shared stubs")
+
 vt_at = {}  # (class, offset in the object) -> (slots, its bases); the longest if a class has several
 for td, offset, chd, cls, slots in vt_info:
     if len(slots) > len(vt_at.get((td, offset), ((),))[0]):
@@ -398,7 +454,7 @@ def vote(key, rank, method):
 
 
 exact, prefixes = {}, []  # class name -> [(rank, slot, method)]; and the same for "Name<*>" patterns
-for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt"), (2, "slots-code.txt")):  # "<slot> <Class>::<Method>" lines
+for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt"), (2, "slots-code.txt"), (4, "slots-guess.txt")):  # "<slot> <Class>::<Method>" lines
     path = os.path.join(HERE, fn)
     for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         line = line.split(";")[0].split(None, 1)
@@ -439,9 +495,13 @@ for f, uses in occ.items():
 
 
 def slot_name(td, offset, k):
-    ranks = slot_names.get(find((td, offset, k)))
-    best = ranks[min(ranks)] if ranks else ()
-    return next(iter(best)) if len(best) == 1 else None  # two names of the same rank: leave it alone
+    ranks = slot_names.get(find((td, offset, k))) or {}
+    sure = [r for r in ranks if r < 4]
+    best = ranks[min(sure)] if sure else ()
+    if len(best) == 1:
+        return next(iter(best))
+    guess = ranks.get(4, ())  # no name, or two of the same rank: a guess from slots-guess.txt, marked as one
+    return next(iter(guess)) + GUESS if len(guess) == 1 else None
 
 
 def adjustor(f):  # "sub rcx,N; jmp F": what a base's vtable further into the object holds for a function F
@@ -474,6 +534,17 @@ for f, cls, method in thunks:  # the function a thunk jumps to is the class's ov
         add(target, f"{cls}::{method}")
     add(f, f"{names.get(target, f'{cls}::{method}')}`adjustor{{{n}}}'")
 done("virtual functions named through their hierarchy")
+read_names("names-guess.txt", GUESS)
+# a function that does nothing but return a class's AVUI::Type object (lea rax,[type]; ret)
+path = os.path.join(HERE, "functions-found.txt")
+found = [int(line.split(";")[0], 16) for line in open(path, encoding="utf-8") if line.split(";")[0].strip()] if os.path.exists(path) else []
+for f in found:
+    o = off(f)
+    if o is not None and is_code(f) and d[o:o + 3] == b"\x48\x8D\x05" and d[o + 7] == 0xC3:
+        owner = names.get(f + 7 + i32(o + 3), "")
+        if owner.endswith("::`AVUI type'"):
+            add(f, owner[:-len("`AVUI type'")] + "GetStaticType" + GUESS)
+done("guessed names")
 
 for f, uses in occ.items():
     if len({u[2] for u in uses}) > 1:  # shared by different slots: a folded stub, no one owner
@@ -513,6 +584,8 @@ for begin in sorted(b for b in owner_of if owner_of[b] != b):
 done(".pdata")
 
 print("names: " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f"; {len(names)} in all, {len(vtables)} vtables")
+guessed = re.compile(r"^(?!\?|__imp_)[^@]*" + re.escape(GUESS) + r"($|_x\d|`adjustor|\$| \(or )")  # not mangled names
+print(f"{sum(1 for n in names.values() if guessed.search(n))} of them are guesses, marked {GUESS}")
 
 # ---- write the PDB: yaml2pdb for the symbols, then add the section headers it leaves out -------
 dbg = off(dirs[6][0])

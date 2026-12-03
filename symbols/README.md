@@ -96,31 +96,73 @@ At each address the first of these wins:
    function itself.
 9. **Destructors `gen.py` finds itself:** the same shapes as above, for slot 0 only, when `names-code.txt` is
    missing.
-10. **Virtual functions named through their hierarchy:** a derived class's vtable starts with its base's
+10. **Shared one-line functions:** the linker keeps one copy of identical functions, so every `return 0;` in
+    the game is a single function that sits in thousands of unrelated vtables. A name taken from one of its
+    uses would be wrong for all the others, so a one-line function found in different slots of different
+    vtables is named after what it does, whatever an earlier source called it: `stub_do_nothing` (in about
+    49,000 vtable slots), `stub_return_0`, `stub_return_true`, `stub_return_arg1`, `stub_get_qword_at_18`
+    (returns the 8 bytes at +0x18 of its first argument), `stub_call_virtual_at_98` (calls the virtual function
+    at offset 0x98 of its first argument's vtable), `stub_return_float_0.5`. About 215 of them. A second
+    function that does the same thing has its address on the end.
+11. **Virtual functions named through their hierarchy:** a derived class's vtable starts with its base's
     slots in the same order, so when slot N has a name in one class, the function in slot N of every related
     class is its version of the same method. The names come from four places: `slots.txt`, hand-kept vtable
     layouts taken from headers (`std::function`'s holder, `shared_ptr`'s control block, C++/CX objects);
     `slots-reflect.txt`, the virtual methods the reflection code registers; `slots-code.txt`, the interface
-    methods the deferred calls go to; and any name above that belongs to a function sitting in a vtable. So one known `Update` names the `Update` of every class derived from the
-    same base. `A (or B)` is one body the linker merged for two slots. ``Name`adjustor{N}'`` is the small
-    thunk a second base class's vtable holds, which moves the object pointer back by N and jumps to `Name`.
-11. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
-    `_xN` means N vtables share it. `vfshared_...` means it sits in different slots, usually a tiny function
-    the linker merged (`return 0;` and the like), so it has no owner.
-12. **Catch blocks and unwind actions:** a function with a `try` block, or with objects to destroy when an
+    methods the deferred calls go to; and any name above that belongs to a function sitting in a vtable. So
+    one known `Update` names the `Update` of every class derived from the same base. `A (or B)` is one body
+    the linker merged for two slots. ``Name`adjustor{N}'`` is the small thunk a second base class's vtable
+    holds, which moves the object pointer back by N and jumps to `Name`. Where none of those knows a slot,
+    a guess from `slots-guess.txt` is used and marked (see "Guessed names" below).
+12. **Guessed names:** `names-guess.txt`, best guesses for single functions (see "Guessed names" below).
+13. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
+    `_xN` means N vtables share it. `vfshared_...` means it sits in different slots and is not one of the
+    one-line shapes above, so it has no owner.
+14. **Catch blocks and unwind actions:** a function with a `try` block, or with objects to destroy when an
     exception passes through, has small pieces of code for that ("funclets") which the linker puts far away
     from it. The C++ exception data lists them for each function, so they are named after it:
     `Function$catch$0`, `Function$dtor$0`, `$dtor$1` and so on, numbered by address. About 89,000 of them, and
     72,000 had no symbol at all. One the linker merged for several functions has no single owner and reads
     `dtor$<address>_xN` or `catch$<address>_xN`, N being how many functions use it. A "Class::Method" string
     that only a catch block uses names the function the catch block belongs to.
-13. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
+15. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
     data that `derive.py` saw called, jumped to or pointed at (`functions-found.txt`, about 10,400 small leaf
     functions). Without these, an address in an unnamed function would show as the nearest name plus a big,
     misleading offset.
 
-Of about 418,000 names, some 108,000 are RTTI records, 89,000 are catch blocks and unwind actions, and
-some 79,000 are real names of code and vtables; the rest are `vfN` and `sub_` placeholders.
+Of about 417,000 names, some 108,000 are RTTI records, 89,000 are catch blocks and unwind actions, some
+79,000 are real names of code and vtables, and about 16,000 are guesses, marked `?` (12,000 functions and the
+catch blocks and chunks named after them); the rest are `vfN` and `sub_` placeholders.
+
+### Guessed names
+
+Every name above this point is one the game gives, or one that follows from what the code does. A name that
+ends in `?` is different: it is somebody's best guess from reading the code.
+
+```
+RTTI::Private::CConstructor0<class EntityModel::AICarUpgradeComponent>::Construct?
+States::AdvanceIE::Enter?
+AVUI::Object::operator new?
+```
+
+A guess is used only where no other source has a name, so a real name always wins. There are two files, and
+each line says why:
+
+- **`slots-guess.txt`:** what a virtual function slot of a base class is. One line names that slot in every
+  derived class, so about 50 guesses name about 11,700 functions that were `Class::vfN`. The class in such a
+  name is certain; only the method is the guess. Most are the reflection system's helpers (`Construct?`,
+  `Destroy?`, `GetValue?`, `SetValue?`, `Invoke?`, `ToString?`), the UI library's `GetType?` and `IsType?`,
+  and the state machine's `Enter?`. The UI library follows WPF closely, so WPF's names are used where a slot
+  behaves like WPF's method (`MeasureOverride?`, `CreateInstanceCore?`).
+- **`names-guess.txt`:** single functions, starting with the ones the rest of the game calls most. Here the
+  class can be a guess too, and two are made up because the exe has no name for them (`RTTI::Value`,
+  `RTTI::TypeHandle`); the file says so.
+- `gen.py` adds one kind itself: a function that only returns a class's `AVUI::Type` object is
+  `Class::GetStaticType?` (about 280).
+
+To add one, read the function (and for a slot, two or three classes' versions of it), then add a line with the
+reason after a `;`. To promote a guess you have confirmed, move its line to `names.txt` or `slots.txt`. To
+build a PDB without guesses, rename the two files away. To drop the mark, set `GUESS = ""` in `gen.py`.
 
 Pieces split off a function (about 22,500) are named after it: `Parent$chunk1`, `$chunk2` and so on, by
 address. Most continue the same function's code, split where its unwind state changes.
@@ -156,8 +198,9 @@ python derive.py "C:\path\to\forza_durango_release_final.exe"
 ```
 
 That rewrites `names-reflect.txt`, `slots-reflect.txt`, `slots-code.txt`, `names-code.txt` and
-`functions-found.txt` in about half a minute. It needs the capstone disassembler (`pip install capstone`). To add a vtable layout you know,
-add lines to `slots.txt`: the slot number, then `Class::Method`.
+`functions-found.txt` in about half a minute. It needs the capstone disassembler (`pip install capstone`). To
+add a vtable layout you know, add lines to `slots.txt`: the slot number, then `Class::Method`. A layout you
+have only worked out by reading the code goes in `slots-guess.txt`, in the same form.
 
 To gather names from source code and notes on your own disk:
 
