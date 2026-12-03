@@ -36,6 +36,10 @@ own: give the game a module entry first. Addresses below are as mapped at 0x1400
 - **Ghidra** (tried with 12.2, headless, through the same PDB analyser the menus use): import the exe, then put the PDB beside it before auto-analysis, or use
   **File > Load PDB File**. It creates all 170,286 functions with their names in about 20 seconds. Names show spaces
   as `_`, and a few dozen C++/CX vtable warnings are harmless.
+- **x64dbg** (tried), attached to `azimuth.exe` with the game running: in the command box,
+  `virtualmod forza_durango_release_final.exe, 140000000, 3A18000`, then
+  `symload forza_durango_release_final.exe, <path to the pdb>` (add `, 1` if it reports a mismatch). Leave with
+  Debug > Detach; stopping the debugger ends the game.
 - **IDA and other disassemblers** (untested): load the PDB onto the exe file; its GUID matches.
 
 ## Where the names come from

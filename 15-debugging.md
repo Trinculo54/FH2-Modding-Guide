@@ -280,10 +280,24 @@ Function bodies come from Ghidra's own disassembly. Where it follows the code, t
 example `0x4E0` for `CollisionWorld::GetPolys`. Ghidra writes spaces in names as `_` (`std::_Median<int_*>`), and
 warns about a few dozen C++/CX vtable names it can't parse; both are harmless.
 
+In x64dbg (tried, attached to `azimuth.exe` with the game running), give the game a module entry first, then load
+the PDB for it. In the command box:
+
+```text
+virtualmod forza_durango_release_final.exe, 140000000, 3A18000
+symload forza_durango_release_final.exe, C:\path\to\forza_durango_release_final.pdb
+```
+
+If `symload` reports a mismatch, add `, 1` to force it. The disassembly then labels functions
+(`CollisionWorld::GetPolys` at `1412CC730`), and the address bar reads
+`forza_durango_release_final.exe:$12CC730 <CollisionWorld::GetPolys>`. A function another mod has hooked keeps its
+name, but starts with that mod's `jmp`, and the bytes after it decode as nonsense, because the jump overwrote the
+start of the original code. Leave with **Debug > Detach**: stopping the debugger ends the game.
+
 The PDB is also offered ready-made as a [release download](https://github.com/Trinculo54/FH2-Modding-Guide/releases).
 
-`lookup.py` and lldb were tried on a platform dump, and Ghidra on the exe. WinDbg, Visual Studio, x64dbg and IDA are
-untested; WinDbg should work through the `.reload` line in 15.2.
+`lookup.py` and lldb were tried on a platform dump, Ghidra on the exe, and x64dbg on the running game. WinDbg,
+Visual Studio and IDA are untested; WinDbg should work through the `.reload` line in 15.2.
 
 ## 15.4 Probe mods
 
