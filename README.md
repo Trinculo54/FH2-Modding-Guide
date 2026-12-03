@@ -102,3 +102,17 @@ Reading their source next to this guide is the quickest way to see each techniqu
 - Hook only after Extra Options has finished patching; byte-check everything; turn a feature off rather than crash.
 - Make every feature switchable, and log what you change in plain sentences.
 - Mark mods that would be cheats online as offline-only.
+
+## Licence
+
+Copyright (c) 2026 Trinculo54.
+
+- **The text** (the chapters and the READMEs) is under
+  [Creative Commons Attribution 4.0](LICENSE). Copy it, translate it and build on it, as long as you credit
+  "The FH2 Modding Guide" by Trinculo54 and link back to this repository.
+- **The code** is under the [MIT licence](LICENSE-CODE): the code samples in the chapters, and everything in
+  [`symbols`](symbols/) (the scripts and the name lists). You can paste the samples into a mod under any licence.
+
+These licences cover only what was written for this guide. They don't cover Forza Horizon 2, which is Microsoft's,
+or the names in the PDB that come from the game's own exe (its RTTI, exports and strings). The projects referred to
+above keep their own licences.
