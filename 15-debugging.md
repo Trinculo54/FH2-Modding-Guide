@@ -271,8 +271,33 @@ $ python lookup.py <pdb folder> forza_durango_release_final.exe 0x1412CC7A0
 0x1412CC7A0: CollisionWorld::GetPolys+0x70 (size 0x4e0)
 ```
 
-`lookup.py` and lldb were tried on a platform dump. WinDbg, Visual Studio and x64dbg are untested; WinDbg should
-work through the `.reload` line in 15.2.
+In Ghidra (tried with 12.2, headless, through the same PDB analyser the menus use), the exe is an ordinary file,
+so no module trick is needed. Import
+`forza_durango_release_final.exe`, then either put the PDB beside the exe before the first auto-analysis, or use
+**File > Load PDB File** afterwards. The PDB Universal analyser takes about 20 seconds. It creates all 170,286
+functions, so every function start is known before Ghidra's own analysis runs, and names them from the PDB.
+Function bodies come from Ghidra's own disassembly. Where it follows the code, they match the PDB's sizes, for
+example `0x4E0` for `CollisionWorld::GetPolys`. Ghidra writes spaces in names as `_` (`std::_Median<int_*>`), and
+warns about a few dozen C++/CX vtable names it can't parse; both are harmless.
+
+In x64dbg (tried, attached to `azimuth.exe` with the game running), give the game a module entry first, then load
+the PDB for it. In the command box:
+
+```text
+virtualmod forza_durango_release_final.exe, 140000000, 3A18000
+symload forza_durango_release_final.exe, C:\path\to\forza_durango_release_final.pdb
+```
+
+If `symload` reports a mismatch, add `, 1` to force it. The disassembly then labels functions
+(`CollisionWorld::GetPolys` at `1412CC730`), and the address bar reads
+`forza_durango_release_final.exe:$12CC730 <CollisionWorld::GetPolys>`. A function another mod has hooked keeps its
+name, but starts with that mod's `jmp`, and the bytes after it decode as nonsense, because the jump overwrote the
+start of the original code. Leave with **Debug > Detach**: stopping the debugger ends the game.
+
+The PDB is also offered ready-made as a [release download](https://github.com/Trinculo54/FH2-Modding-Guide/releases).
+
+`lookup.py` and lldb were tried on a platform dump, Ghidra on the exe, and x64dbg on the running game. WinDbg,
+Visual Studio and IDA are untested; WinDbg should work through the `.reload` line in 15.2.
 
 ## 15.4 Probe mods
 
