@@ -1,0 +1,59 @@
+; Best guesses at what a function is, from reading its code: <RVA> <name> ; why.
+; These are not names the game gives. gen.py uses one only where nothing better is known, and marks it with a
+; trailing "?" (AVUI::Object::IsType?). Move a line to names.txt once the name is confirmed.
+; They are the functions the rest of the game calls most, so one name here shows up in thousands of places.
+
+; ---- the game's reflection system (RTTI::). A value is passed round as a pair: its type, and a ref-counted
+; ---- container holding it (RTTI::Private::ObjectContainer). "RTTI::Value" and "RTTI::TypeHandle" are made-up
+; ---- names for the pair and for the static per-type record; neither has a vtable, so the exe gives no name.
+0x18982F0 RTTI::TypeHandle::TypeHandle        ; zeroes three pointers and stores a kind at +0x18; run once for each static type record (19,593 calls)
+0x1898190 RTTI::Value::Value                  ; copies the type pointer and the container pointer, and calls the container's AddRef
+0x18A20A0 RTTI::Value::IsValid                ; type set, container set, and the container holds an object (its slot 7 returns non-null)
+0x18A3590 RTTI::Value::ToString               ; looks up the type's "ToString" method and calls it
+
+; ---- the UI library (AVUI), which follows WPF ----
+0x14424E0 AVUI::Object::operator new          ; calls the allocator hook at game+0x36ABC60 or malloc, then records the block against the type passed in
+0x144CA70 AVUI::Object::FreeMemory            ; jumps to the free hook at game+0x36ABC68
+0x1446F50 AVUI::Object::AllocateMemory        ; jumps to the allocator hook at game+0x36ABC60
+0x1477070 AVUI::Object::GetStaticType         ; builds the AVUI::Type named "Object" on first use and returns it
+0x1477110 AVUI::Object::GetObjectType         ; the type cached at +0x18, or else the virtual GetType
+0x040A730 AVUI::EventableObject::NotifyPropertyChanged ; builds a PropertyChangedEventArgs for the name passed in and raises the event
+0x0336AC0 AVUI::BoxValue<float>               ; beside the function mod sources call BOX_BOOL: wraps a float in an AVUI object
+0x0336A10 AVUI::BoxValue<int>                 ; the same for an int, with a shared object for 0
+0x15C8C00 AVUI::GetStaticType<float>          ; sets up AVUI::FloatTypeConverter on first use and returns the float type
+0x15C8B20 AVUI::GetStaticType<int>            ; the same with AVUI::IntTypeConverter
+0x15C9550 AVUI::GetStaticType<bool>           ; the same with AVUI::BoolTypeConverter
+0x14530E0 AVUI::Object::IsType                ; takes the object's type (cached at +0x18, or virtual GetType) and compares it with the one passed in
+0x154F960 AVUI::Type::IsTypeOrBase            ; walks from one AVUI::Type up its base types looking for the other
+0x15E0F10 AVUI::DependencyObject::GetValue    ; searches the object's value table (+0x58, sorted) for the property's index (property+0xB0)
+0x1619F10 AVUI::EventableObject::AddEventHandler     ; what INotifyPropertyChanged's slot 0 calls with a static event key and the handler
+0x1642BE0 AVUI::EventableObject::RemoveEventHandler  ; what INotifyPropertyChanged's slot 1 calls with the same key
+0x162D8F0 AVUI::EventableObject::InvokeEventHandler  ; called with a static event key, the sender and the event's arguments
+0x0AF8560 AVUI::TRefCountedPtr<class AVUI::Object>::~TRefCountedPtr ; lock dec [object+0x10], frees it at zero
+
+; ---- strings ----
+0x022C1D0 std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::assign    ; assign(const string&, pos, count): throws "invalid string position"; 16-byte small buffer
+0x022C430 std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >::assign ; the same for wide strings: 8-character small buffer
+0x0228ED0 std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::_Assign_rv ; takes over another string: copies the small buffer or steals the pointer
+0x1212820 std::weak_ptr<void>::lock           ; adds one to the use count at [control block+8] with lock cmpxchg unless it is zero
+0x12F86D0 std::_Tree<>::_Insert_at            ; throws "map/set<T> too long"; shared by maps whose nodes have the same layout
+0x1161B70 std::_Tree<>::erase                 ; erase(first, last): clears the whole tree when given begin and end
+0x123A570 CLocString::Create                  ; allocates a CLocString (0x18 bytes) and asks the string table (game+0x3662990) for the id of the name passed in
+
+; ---- other ----
+0x022B8F0 __abi_WinRTraiseException           ; a switch on an HRESULT that calls __abi_WinRTraiseNotImplementedException and its siblings
+0x1083D50 Core::CSystemEventManager::GetInstance ; builds a static Core::CSystemEventManager on first use and returns it
+0x1083D00 Core::CScheduler::GetInstance       ; builds a static Core::CScheduler on first use and returns it
+0x107CF40 Registry::Value::Value              ; stores the Registry::Value vtable and the pointer passed in, then registers itself
+0x107D880 CVariant::~CVariant                 ; stores the CVariant vtable, then jumps to the function that clears the value
+0x1898480 RTTI::Value::operator=              ; copies the type, AddRefs the new container and releases the old one
+0x0268210 TReference<class IRefCountedObject>::TReference ; copies the pointer and calls AddRef (slot 2)
+0x0F8BC20 TReference<class IRefCountedObject>::~TReference ; calls Release (slot 3) if the pointer is set
+
+; ---- FMOD's internals (names as in FMOD's own source where known) ----
+0x19AAF40 FMOD_OS_CriticalSection_Enter       ; EnterCriticalSection if the pointer is set, returns 0
+0x19AAFB0 FMOD_OS_CriticalSection_Leave       ; LeaveCriticalSection if the pointer is set, returns 0
+0x19AF220 FMOD::MemPool::alloc                ; what every FMOD allocation goes through: size, a file name and a line number
+0x19AF570 FMOD::MemPool::calloc               ; calls the function above with its clear flag set
+0x19AF6B0 FMOD::MemPool::free                 ; the matching free: pool, block, file name and line
+0x19BD880 FMOD::invokeErrorCallback           ; what each API function calls when it fails, with the function's own arguments

@@ -1,6 +1,4 @@
 ; Names found by derive.py from what the code does: <RVA> <name> ; <why>. Generated; edit names.txt instead.
-0x00051C7 malloc ; import thunk
-0x00051D4 free ; import thunk
 0x0096A50 AccelGraphRenderer::`AVUI type initializer' ; builds the class's AVUI::Type at start-up
 0x0096A90 FrictionCircleRenderer::`AVUI type initializer' ; builds the class's AVUI::Type at start-up
 0x0096AD0 MinimapRenderer::`AVUI type initializer' ; builds the class's AVUI::Type at start-up
@@ -1655,7 +1653,6 @@
 0x0216D00 Network::__NetworkStatusChangeActivationFactory::__NetworkStatusChangeActivationFactory ; constructor: stores its vtable last and returns this
 0x0216FD0 RTTI::Private::ObjectContainerPointer<class std::map<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,struct std::less<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > >,class std::allocator<struct std::pair<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > const ,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > > > > >::~ObjectContainerPointer<class std::map<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,struct std::less<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > >,class std::allocator<struct std::pair<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > const ,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > > > > > ; destructor: called by its deleting destructor, stores its vtable
 0x0217040 RTTI::Private::ObjectContainerRef<class std::map<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,struct std::less<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > >,class std::allocator<struct std::pair<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > const ,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > > > > >::~ObjectContainerRef<class std::map<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >,struct std::less<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > >,class std::allocator<struct std::pair<class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > const ,class std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> > > > > > ; destructor: called by its deleting destructor, stores its vtable
-0x02175BA LeaveCriticalSection ; import thunk
 0x02175D0 CForza::~CForza ; destructor: called by its deleting destructor, stores its vtable
 0x0217FD0 NetworkCarManager::~NetworkCarManager ; destructor: called by its deleting destructor, stores its vtable
 0x02185A0 Career::RaceInfo::~RaceInfo ; destructor: called by its deleting destructor, stores its vtable
@@ -2150,7 +2147,6 @@
 0x026C400 CCarThumbnailResource::`scalar deleting destructor' ; virtual function 0
 0x026C430 Cinematics::CinematicGame::`scalar deleting destructor' ; virtual function 0
 0x026C470 LocalPlayerChoices::`scalar deleting destructor'_x2 ; virtual function 67
-0x0276FA2 LeaveCriticalSection ; import thunk
 0x0282C70 AsyncLambdaFunctionWrapper<bool>::AsyncLambdaFunctionWrapper<bool> ; constructor: stores its vtable last and returns this
 0x0282D00 RTTI::Private::MethodImpl<enum ContentType::Enum,enum ContentType::Enum,void,void,void,void,void,void,void,void>::MethodImpl<enum ContentType::Enum,enum ContentType::Enum,void,void,void,void,void,void,void,void> ; constructor: stores its vtable last and returns this
 0x0282E10 RTTI::Private::MethodImpl<enum DestinationStats::DestinationStatTypes::Enum,enum DestinationStats::DestinationStatTypes::Enum,void,void,void,void,void,void,void,void>::MethodImpl<enum DestinationStats::DestinationStatTypes::Enum,enum DestinationStats::DestinationStatTypes::Enum,void,void,void,void,void,void,void,void> ; constructor: stores its vtable last and returns this
@@ -2210,10 +2206,6 @@
 0x028B470 Nerd::InstalledPartsSynced::`scalar deleting destructor' ; virtual function 0
 0x028B4F0 Nerd::PlayerChoices::`scalar deleting destructor' ; virtual function 0
 0x028B520 Concurrency::invalid_operation::`scalar deleting destructor'_x6 ; virtual function 0
-0x029C8C4 _itoa_s ; import thunk
-0x029C8E5 _itoa_s ; import thunk
-0x02ACB3E ?_Add_vtordisp1@?$basic_istream@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
-0x02ACB4F ?_Add_vtordisp2@?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
 0x02B2F20 std::_Ref_count_obj<class Network::CTitleServerCallTask>::_Ref_count_obj<class Network::CTitleServerCallTask> ; constructor: stores its vtable last and returns this
 0x02B31D0 Windows::Foundation::AsyncOperationWithProgressCompletedHandler<class Windows::Xbox::Media::Capture::ApplicationClip ^ __ptr64,class Windows::Xbox::Media::Capture::ApplicationClip ^ __ptr64>::AsyncOperationWithProgressCompletedHandler<class Windows::Xbox::Media::Capture::ApplicationClip ^ __ptr64,class Windows::Xbox::Media::Capture::ApplicationClip ^ __ptr64> ; constructor: stores its vtable last and returns this
 0x02B3350 Windows::Foundation::AsyncOperationCompletedHandler<class Windows::Xbox::Media::Capture::ApplicationClip ^ __ptr64>::AsyncOperationCompletedHandler<class Windows::Xbox::Media::Capture::ApplicationClip ^ __ptr64> ; constructor: stores its vtable last and returns this
@@ -2295,8 +2287,8 @@
 0x02C71D0 WaterReflectionEnabler::~WaterReflectionEnabler ; destructor: called by its deleting destructor, stores its vtable
 0x02C72D0 Weather::WeatherLocaliser::~WeatherLocaliser ; destructor: called by its deleting destructor, stores its vtable
 0x02C7490 Concurrency::details::_Task_impl_base::~_Task_impl_base ; destructor: called by its deleting destructor, stores its vtable
-0x02C75C1 ?__ExceptionPtrDestroy@@YAXPEAX@Z ; import thunk
-0x02C7671 ?Free@Concurrency@@YAXPEAX@Z ; import thunk
+0x02C75C0 ?__ExceptionPtrDestroy@@YAXPEAX@Z ; import thunk
+0x02C7670 ?Free@Concurrency@@YAXPEAX@Z ; import thunk
 0x02C9694 Forza2::CForzaProfile::`scalar deleting destructor' ; virtual function 0
 0x02C96A0 Forza2::CForzaProfileManager::`scalar deleting destructor' ; virtual function 0
 0x02C96AC CGameManager::`scalar deleting destructor' ; virtual function 0
@@ -2366,7 +2358,6 @@
 0x02CA920 Concurrency::details::_Chore::`scalar deleting destructor' ; virtual function 0
 0x02CA950 Concurrency::details::_ContinuationTaskHandleBase::`scalar deleting destructor' ; virtual function 0
 0x02CA9B0 Concurrency::details::_Task_impl_base::`scalar deleting destructor' ; virtual function 0
-0x0309257 ?_ScheduleTask@_CurrentScheduler@details@Concurrency@@SAXP6AXPEAX@Z0@Z ; import thunk
 0x0309BD0 Windows::Foundation::AsyncOperationCompletedHandler<class Microsoft::Xbox::Services::System::VerifyStringResult ^ __ptr64>::AsyncOperationCompletedHandler<class Microsoft::Xbox::Services::System::VerifyStringResult ^ __ptr64> ; constructor: stores its vtable last and returns this
 0x0309CC0 Windows::Foundation::AsyncOperationCompletedHandler<struct Windows::Foundation::Collections::IVectorView<class Microsoft::Xbox::Services::System::VerifyStringResult ^ __ptr64> ^ __ptr64>::AsyncOperationCompletedHandler<struct Windows::Foundation::Collections::IVectorView<class Microsoft::Xbox::Services::System::VerifyStringResult ^ __ptr64> ^ __ptr64> ; constructor: stores its vtable last and returns this
 0x0311AA0 Platform::Array<class Platform::String ^ __ptr64,1>::Array<class Platform::String ^ __ptr64,1> ; constructor: stores its vtable last and returns this
@@ -2582,9 +2573,6 @@
 0x033F550 CRenderThreadForzaLink::BeginRenderInternal`deferred call' ; calls the virtual function on the other thread
 0x033F560 CRenderThreadForzaLink::EndRenderInternal`deferred call' ; calls the virtual function on the other thread
 0x033F570 CRenderThreadForzaLink::IgnoreSwap`deferred call' ; calls the virtual function on the other thread
-0x0351C92 LeaveCriticalSection ; import thunk
-0x0351CB2 LeaveCriticalSection ; import thunk
-0x0351CD2 LeaveCriticalSection ; import thunk
 0x0356910 Windows::Foundation::AsyncActionCompletedHandler::AsyncActionCompletedHandler ; constructor: stores its vtable last and returns this
 0x0356A00 std::_Func_impl<struct std::_Callable_obj<class <lambda_1c6156aec0ef7d99b78398ce03d48234>,0>,class std::allocator<class std::_Func_class<void,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil> >,void,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil>::_Func_impl<struct std::_Callable_obj<class <lambda_1c6156aec0ef7d99b78398ce03d48234>,0>,class std::allocator<class std::_Func_class<void,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil> >,void,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil> ; constructor: stores its vtable last and returns this
 0x0356A70 Windows::Foundation::EventHandler<class Platform::Object ^ __ptr64>::EventHandler<class Platform::Object ^ __ptr64> ; constructor: stores its vtable last and returns this
@@ -2650,7 +2638,6 @@
 0x0365AC0 TransGraphRenderer::~TransGraphRenderer ; destructor: called by its deleting destructor, stores its vtable
 0x0365CD0 UserGeneratedContentHeader::~UserGeneratedContentHeader ; destructor: called by its deleting destructor, stores its vtable
 0x0365D60 XYGraphRenderer::~XYGraphRenderer ; destructor: called by its deleting destructor, stores its vtable
-0x0365F03 ?_Oversubscribe@_Context@details@Concurrency@@SAX_N@Z ; import thunk
 0x0367D68 CNetVoice::`scalar deleting destructor' ; virtual function 0
 0x0367D80 AsyncFunctionWrapper1<bool,struct UpgradeWizard::UpgradeWizardCallBack::SearchParams>::`scalar deleting destructor' ; virtual function 0
 0x0367DB0 Nerd::SyncedInt<unsigned char,class Nerd::Range<unsigned char,0,255,0>,8,0>::`scalar deleting destructor' ; virtual function 4
@@ -2692,11 +2679,8 @@
 0x0368B80 SystemEventChatMsg::`scalar deleting destructor' ; virtual function 0
 0x0368BE0 TransGraphRenderer::`scalar deleting destructor' ; virtual function 0
 0x0368C20 XYGraphRenderer::`scalar deleting destructor' ; virtual function 0
-0x037A4E5 _itoa_s ; import thunk
 0x037D4E0 TPending<bool>::TPending<bool> ; constructor: stores its vtable last and returns this
 0x037D7F0 TPending<bool>::TPending<bool> ; constructor: stores its vtable last and returns this
-0x0389318 ?_Cancel@_CancellationTokenState@details@Concurrency@@QEAAXXZ ; import thunk
-0x0389338 ?_Cancel@_CancellationTokenState@details@Concurrency@@QEAAXXZ ; import thunk
 0x0390680 std::_Ref_count_obj<class Camera::CCamPhotoMode>::_Ref_count_obj<class Camera::CCamPhotoMode> ; constructor: stores its vtable last and returns this
 0x0390C50 Camera::CTSCCamera::CTSCCamera ; constructor: stores its vtable last and returns this
 0x0391100 Camera::ForzaMultiCam::ForzaMultiCam ; constructor: stores its vtable last and returns this
@@ -4542,8 +4526,6 @@
 0x0548080 EntityModel::GameplayObjectModule::`scalar deleting destructor' ; virtual function 0
 0x05480B0 EntityModel::GamerPicCacheModule::`scalar deleting destructor' ; virtual function 0
 0x05480E0 TextureHandleImageSource::`scalar deleting destructor' ; virtual function 0
-0x0565B02 ?_Add_vtordisp1@?$basic_istream@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
-0x0565B13 ?_Add_vtordisp2@?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
 0x0583790 EntityModel::ComponentRef<class EntityModel::GameStateMachineComponent>::ComponentRef<class EntityModel::GameStateMachineComponent> ; constructor: stores its vtable last and returns this
 0x0583850 EntityModel::ComponentRef<class EntityModel::HUDSkillTokenComponent>::ComponentRef<class EntityModel::HUDSkillTokenComponent> ; constructor: stores its vtable last and returns this
 0x05838D0 EntityModel::ComponentRef<class EntityModel::HUDStatusARBucketListActivationProviderComponent>::ComponentRef<class EntityModel::HUDStatusARBucketListActivationProviderComponent> ; constructor: stores its vtable last and returns this
@@ -5653,7 +5635,6 @@
 0x0657E60 EntityModel::RouteEntityGroupLoaderComponent::`scalar deleting destructor' ; virtual function 0
 0x0657E90 EntityModel::RouteJoinComponent::`scalar deleting destructor' ; virtual function 0
 0x0657EC0 EntityModel::RoutePresentationComponent::`scalar deleting destructor' ; virtual function 0
-0x06683E2 SetEvent ; import thunk
 0x068DB40 AsyncFunctionWrapper2<bool,class std::shared_ptr<struct EntityModel::StockPartsBuilderComponent::AyncThreadingData>,class std::vector<int,class std::allocator<int> > >::AsyncFunctionWrapper2<bool,class std::shared_ptr<struct EntityModel::StockPartsBuilderComponent::AyncThreadingData>,class std::vector<int,class std::allocator<int> > > ; constructor: stores its vtable last and returns this
 0x068DC00 EntityModel::ComponentRef<class EntityModel::HUDSkillsComponent>::ComponentRef<class EntityModel::HUDSkillsComponent> ; constructor: stores its vtable last and returns this
 0x068DC80 EntityModel::ComponentRef<class EntityModel::HUDSpeedCameraComponent>::ComponentRef<class EntityModel::HUDSpeedCameraComponent> ; constructor: stores its vtable last and returns this
@@ -6162,7 +6143,6 @@
 0x06E7A60 EntityModel::UIContextModule::`scalar deleting destructor' ; virtual function 0
 0x06E7A90 EntityModel::WeatherModule::`scalar deleting destructor' ; virtual function 0
 0x06E7AC0 EntityModel::WeatherProgressTriggerComponent::`scalar deleting destructor' ; virtual function 0
-0x06F85BF ?_Add_vtordisp1@?$basic_istream@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
 0x06FE330 std::_Ref_count_obj<class AIOpenWorld::Routing::RandomRouteBuilder>::_Ref_count_obj<class AIOpenWorld::Routing::RandomRouteBuilder> ; constructor: stores its vtable last and returns this
 0x06FE3F0 std::_Ref_count_obj<class GameAI::InstantSpawn>::_Ref_count_obj<class GameAI::InstantSpawn> ; constructor: stores its vtable last and returns this
 0x070AAB0 EntityModel::ComponentRef<class EntityModel::ANNAVoiceComponent>::ComponentRef<class EntityModel::ANNAVoiceComponent> ; constructor: stores its vtable last and returns this
@@ -9288,7 +9268,6 @@
 0x097F000 ForzaScoringMetric::`scalar deleting destructor' ; virtual function 0
 0x097F040 ForzaTimeBasedScoringMetric::`scalar deleting destructor' ; virtual function 0
 0x097F0A0 CSoccerEndCondition::`scalar deleting destructor'_x3 ; virtual function 5
-0x099462C memcpy_s ; import thunk
 0x099A310 CKeepItCleanScoringMetric::CKeepItCleanScoringMetric ; constructor: stores its vtable last and returns this
 0x099A420 CMulliganComponent::CMulliganComponent ; constructor: stores its vtable last and returns this
 0x099A520 CNetworkGameComponent::CNetworkGameComponent ; constructor: stores its vtable last and returns this
@@ -9311,8 +9290,6 @@
 0x099B460 CSoccerComponent::`scalar deleting destructor' ; virtual function 0
 0x099B4A0 CSoccerScoringMetric::`scalar deleting destructor' ; virtual function 0
 0x099B500 CCareerChampionshipComponent::`scalar deleting destructor'_x6 ; virtual function 0
-0x099F6B5 SetEvent ; import thunk
-0x09A141C memcpy_s ; import thunk
 0x09A38E0 CTagComponent::CTagComponent ; constructor: stores its vtable last and returns this
 0x09A3980 CTimeSpentInBucketScoringMetric::CTimeSpentInBucketScoringMetric ; constructor: stores its vtable last and returns this
 0x09A3A00 CUnendingEndCondition::CUnendingEndCondition ; constructor: stores its vtable last and returns this
@@ -9426,7 +9403,7 @@
 0x09E76F0 Platform::Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs ; constructor: stores its vtable last and returns this
 0x09E7780 AsyncLambdaFunctionWrapper2<bool,class std::shared_ptr<class TReference<class IOSys::CachedPath,struct ReferencePolicy<class IOSys::CachedPath>,struct ThreadSafeReferencePolicy> >,unsigned long>::~AsyncLambdaFunctionWrapper2<bool,class std::shared_ptr<class TReference<class IOSys::CachedPath,struct ReferencePolicy<class IOSys::CachedPath>,struct ThreadSafeReferencePolicy> >,unsigned long> ; destructor: all its deleting destructor calls
 0x09E7AF0 Forza::CAuctionHouseTransaction::~CAuctionHouseTransaction ; destructor: called by its deleting destructor, stores its vtable
-0x09E7BB1 ?EventSourceUninitialize@Details@Platform@@YAXPEAPEAX@Z ; import thunk
+0x09E7BB0 ?EventSourceUninitialize@Details@Platform@@YAXPEAPEAX@Z ; import thunk
 0x09E7DC0 NetworkPlayerCar::~NetworkPlayerCar ; destructor: stores its vtable, called by deleting destructors of derived classes
 0x09E7E40 Network::NetworkWeatherRouter::~NetworkWeatherRouter ; destructor: called by its deleting destructor, stores its vtable
 0x09E7F10 RemoteCarPrediction::~RemoteCarPrediction ; destructor: called by its deleting destructor, stores its vtable
@@ -9636,8 +9613,6 @@
 0x0A12A20 SessionHost::`scalar deleting destructor'_x2 ; virtual function 0
 0x0A12A70 `public: __cdecl Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::NetworkStatusChangedEventHandler<class Network::NetworkStatusChange,void (__cdecl Network::NetworkStatusChange::*)(class Platform::Object ^ __ptr64) __ptr64>(class Network::NetworkStatusChange ^ __ptr64,void (__cdecl Network::NetworkStatusChange::*)(class Platform::Object ^ __ptr64) __ptr64,enum Platform::CallbackContext,bool) __ptr64'::`2'::__abi_PointerToMemberCapture::`scalar deleting destructor' ; virtual function 0
 0x0A12AD0 `public: __cdecl Windows::Networking::Connectivity::NetworkStatusChangedEventHandler::NetworkStatusChangedEventHandler<class Network::NetworkStatusChange,void (__cdecl Network::NetworkStatusChange::*)(class Platform::Object ^ __ptr64) __ptr64>(class Network::NetworkStatusChange ^ __ptr64,void (__cdecl Network::NetworkStatusChange::*)(class Platform::Object ^ __ptr64) __ptr64,enum Platform::CallbackContext,bool) __ptr64'::`3'::__abi_PointerToMemberWeakRefCapture::`scalar deleting destructor' ; virtual function 0
-0x0A2F185 _itoa_s ; import thunk
-0x0A2F1A5 _itoa_s ; import thunk
 0x0A3B580 AsyncFunctionWrapper4<long,unsigned char * __ptr64 * __ptr64,class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy>,class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy>,class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> >::AsyncFunctionWrapper4<long,unsigned char * __ptr64 * __ptr64,class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy>,class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy>,class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> > ; constructor: stores its vtable last and returns this
 0x0A3B660 RTTI::Private::MethodImpl<enum CScoreboardManager::PostRaceState::Enum,enum CScoreboardManager::PostRaceState::Enum,void,void,void,void,void,void,void,void>::MethodImpl<enum CScoreboardManager::PostRaceState::Enum,enum CScoreboardManager::PostRaceState::Enum,void,void,void,void,void,void,void,void> ; constructor: stores its vtable last and returns this
 0x0A3BD70 Forza::CLspTransactionLogFile::CLspTransactionLogFile ; constructor: stores its vtable last and returns this
@@ -12765,7 +12740,6 @@
 0x0EDA194 ?CreateException@Exception@Platform@@SAPE$AAV12@H@Z ; import thunk
 0x0EDA19A ?ReCreateException@Exception@Platform@@SAPE$AAV12@H@Z ; import thunk
 0x0EDA1A0 ?AllocateException@Heap@Details@Platform@@SAPEAX_K@Z ; import thunk
-0x0EDA1A6 ?FreeException@Heap@Details@Platform@@SAXPEAX@Z ; import thunk
 0x0EDA1AC ?GetIBoxArrayVtable@Details@Platform@@YAPEAXPEAX@Z ; import thunk
 0x0EDA1B2 ??0OutOfBoundsException@Platform@@QE$AAA@XZ ; import thunk
 0x0EDA1B8 ??0ChangedStateException@Platform@@QE$AAA@XZ ; import thunk
@@ -12778,135 +12752,8 @@
 0x0EDA1E2 ??0DisconnectedException@Platform@@QE$AAA@XZ ; import thunk
 0x0EDA1E8 ?InitializeData@Details@Platform@@YAJH@Z ; import thunk
 0x0EDA1EE ?UninitializeData@Details@Platform@@YAXH@Z ; import thunk
-0x0EDA1F4 ?GetIidsFn@@YAJHPEAKPEBU__s_GUID@@PEAPEAVGuid@Platform@@@Z ; import thunk
-0x0EDA1FA ?GetActivationFactoryByPCWSTR@@YAJPEAXAEAVGuid@Platform@@PEAPEAX@Z ; import thunk
 0x0EDA200 Xls::Ref<class Xls::IHeapManager,class Xls::IHeapManager>::`scalar deleting destructor' ; virtual function 0
 0x0EDA2F0 Xls::Ref<class Xls::ITask,class Xls::ITask>::`scalar deleting destructor' ; virtual function 0
-0x0EDA85A strcpy_s ; import thunk
-0x0EDA86E strcpy_s ; import thunk
-0x0EDA882 strcpy_s ; import thunk
-0x0EDA896 strcpy_s ; import thunk
-0x0EDA8AA strcpy_s ; import thunk
-0x0EDA8BE strcpy_s ; import thunk
-0x0EDA8D2 strcpy_s ; import thunk
-0x0EDA8E6 strcpy_s ; import thunk
-0x0EDA8FA strcpy_s ; import thunk
-0x0EDA90E strcpy_s ; import thunk
-0x0EDA922 strcpy_s ; import thunk
-0x0EDA936 strcpy_s ; import thunk
-0x0EDA94A strcpy_s ; import thunk
-0x0EDA95E strcpy_s ; import thunk
-0x0EDA972 strcpy_s ; import thunk
-0x0EDA986 strcpy_s ; import thunk
-0x0EDA99A strcpy_s ; import thunk
-0x0EDA9AE strcpy_s ; import thunk
-0x0EDA9C2 strcpy_s ; import thunk
-0x0EDA9D6 strcpy_s ; import thunk
-0x0EDA9EA strcpy_s ; import thunk
-0x0EDA9FE strcpy_s ; import thunk
-0x0EDAA12 strcpy_s ; import thunk
-0x0EDAA26 strcpy_s ; import thunk
-0x0EDAA3A strcpy_s ; import thunk
-0x0EDAA4E strcpy_s ; import thunk
-0x0EDAA62 strcpy_s ; import thunk
-0x0EDAA76 strcpy_s ; import thunk
-0x0EDAA8A strcpy_s ; import thunk
-0x0EDAA9E strcpy_s ; import thunk
-0x0EDAAB2 strcpy_s ; import thunk
-0x0EDAAC6 strcpy_s ; import thunk
-0x0EDAADA strcpy_s ; import thunk
-0x0EDAAEE strcpy_s ; import thunk
-0x0EDAB02 strcpy_s ; import thunk
-0x0EDAB16 strcpy_s ; import thunk
-0x0EDAB2A strcpy_s ; import thunk
-0x0EDAB3E strcpy_s ; import thunk
-0x0EDAB52 strcpy_s ; import thunk
-0x0EDAB66 strcpy_s ; import thunk
-0x0EDAB7A strcpy_s ; import thunk
-0x0EDAB8E strcpy_s ; import thunk
-0x0EDABA2 strcpy_s ; import thunk
-0x0EDABB6 strcpy_s ; import thunk
-0x0EDABCA strcpy_s ; import thunk
-0x0EDABDE strcpy_s ; import thunk
-0x0EDABF2 strcpy_s ; import thunk
-0x0EDAC06 strcpy_s ; import thunk
-0x0EDAC1A strcpy_s ; import thunk
-0x0EDAC2E strcpy_s ; import thunk
-0x0EDAC42 strcpy_s ; import thunk
-0x0EDAC56 strcpy_s ; import thunk
-0x0EDAC6A strcpy_s ; import thunk
-0x0EDAC7E strcpy_s ; import thunk
-0x0EDAC92 strcpy_s ; import thunk
-0x0EDACA6 strcpy_s ; import thunk
-0x0EDACBA strcpy_s ; import thunk
-0x0EDACCE strcpy_s ; import thunk
-0x0EDACE2 strcpy_s ; import thunk
-0x0EDACF6 strcpy_s ; import thunk
-0x0EDAD0A strcpy_s ; import thunk
-0x0EDAD1E strcpy_s ; import thunk
-0x0EDAD32 strcpy_s ; import thunk
-0x0EDAD46 strcpy_s ; import thunk
-0x0EDAD5A strcpy_s ; import thunk
-0x0EDAD6E strcpy_s ; import thunk
-0x0EDAD82 strcpy_s ; import thunk
-0x0EDAD96 strcpy_s ; import thunk
-0x0EDADAA strcpy_s ; import thunk
-0x0EDADBE strcpy_s ; import thunk
-0x0EDADD2 strcpy_s ; import thunk
-0x0EDADE6 strcpy_s ; import thunk
-0x0EDADFA strcpy_s ; import thunk
-0x0EDAE0E strcpy_s ; import thunk
-0x0EDAE22 strcpy_s ; import thunk
-0x0EDAE36 strcpy_s ; import thunk
-0x0EDAE4A strcpy_s ; import thunk
-0x0EDAE5E strcpy_s ; import thunk
-0x0EDAE72 strcpy_s ; import thunk
-0x0EDAE86 strcpy_s ; import thunk
-0x0EDAED0 strcpy_s ; import thunk
-0x0EDAEE4 strcpy_s ; import thunk
-0x0EDAEF8 strcpy_s ; import thunk
-0x0EDAF0C strcpy_s ; import thunk
-0x0EDAF20 strcpy_s ; import thunk
-0x0EDAF34 strcpy_s ; import thunk
-0x0EDAF48 strcpy_s ; import thunk
-0x0EDAF5C strcpy_s ; import thunk
-0x0EDAF70 strcpy_s ; import thunk
-0x0EDAF84 strcpy_s ; import thunk
-0x0EDAF98 strcpy_s ; import thunk
-0x0EDAFDE strcpy_s ; import thunk
-0x0EDAFF2 strcpy_s ; import thunk
-0x0EDB006 strcpy_s ; import thunk
-0x0EDB01A strcpy_s ; import thunk
-0x0EDB02E strcpy_s ; import thunk
-0x0EDB042 strcpy_s ; import thunk
-0x0EDB056 strcpy_s ; import thunk
-0x0EDB06A strcpy_s ; import thunk
-0x0EDB07E strcpy_s ; import thunk
-0x0EDB092 strcpy_s ; import thunk
-0x0EDB0A6 strcpy_s ; import thunk
-0x0EDB0BA strcpy_s ; import thunk
-0x0EDB0CE strcpy_s ; import thunk
-0x0EDB0E2 strcpy_s ; import thunk
-0x0EDB0F6 strcpy_s ; import thunk
-0x0EDB10A strcpy_s ; import thunk
-0x0EDB11E strcpy_s ; import thunk
-0x0EDB132 strcpy_s ; import thunk
-0x0EDB146 strcpy_s ; import thunk
-0x0EDB15A strcpy_s ; import thunk
-0x0EDB16E strcpy_s ; import thunk
-0x0EDB182 strcpy_s ; import thunk
-0x0EDB196 strcpy_s ; import thunk
-0x0EDB1AA strcpy_s ; import thunk
-0x0EDB1BE strcpy_s ; import thunk
-0x0EDB1D2 strcpy_s ; import thunk
-0x0EDB1E6 strcpy_s ; import thunk
-0x0EDB1FA strcpy_s ; import thunk
-0x0EDB20E strcpy_s ; import thunk
-0x0EDB222 strcpy_s ; import thunk
-0x0EDB244 sprintf_s ; import thunk
-0x0EDB258 strcpy_s ; import thunk
-0x0EDB26C strcpy_s ; import thunk
-0x0EDBBC0 DeleteCriticalSection ; import thunk
 0x0EDBBD0 Xls::Buffer::`scalar deleting destructor'_x2 ; virtual function 2
 0x0EDBC20 Xls::RefCountedXAlloc<class Xls::Buffer>::`scalar deleting destructor' ; virtual function 2
 0x0EDBC70 Xls::CriticalSection::`scalar deleting destructor' ; virtual function 0
@@ -12921,8 +12768,6 @@
 0x0EDF270 turn10::http::json::details::_Object::`scalar deleting destructor' ; virtual function 10
 0x0EDF2D0 turn10::http::json::details::_String::`scalar deleting destructor' ; virtual function 10
 0x0EDF300 turn10::http::json::json_exception::`scalar deleting destructor' ; virtual function 0
-0x0EE0155 ?sgetc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@QEAAGXZ ; import thunk
-0x0EE0167 ?_Add_vtordisp1@?$basic_istream@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
 0x0EE4A80 Xls::BinaryReader::`scalar deleting destructor' ; virtual function 3
 0x0EE4AB0 Xls::BinaryWriter::`scalar deleting destructor' ; virtual function 3
 0x0EE8590 Xls::RefCountedXAlloc<class Xls::BasicLogger>::RefCountedXAlloc<class Xls::BasicLogger> ; constructor: stores its vtable last and returns this
@@ -13045,7 +12890,7 @@
 0x0EFE940 Xls::ServiceMap::ServiceMap ; constructor: stores its vtable last and returns this
 0x0EFE990 Xls::TransactedServiceMgr::TransactedServiceMgr ; constructor: stores its vtable last and returns this
 0x0EFEA80 Xls::RefCounted<class Xls::TransactedServiceMgr>::~RefCounted<class Xls::TransactedServiceMgr> ; destructor: called by its deleting destructor, stores its vtable
-0x0EFEB01 ??1_Container_base12@std@@QEAA@XZ ; import thunk
+0x0EFEB00 ??1_Container_base12@std@@QEAA@XZ ; import thunk
 0x0EFEB10 Xls::ProtocolQueue::~ProtocolQueue ; destructor: called by its deleting destructor, stores its vtable
 0x0EFEC00 Xls::Ref<class Xls::IProtocolFrame,class Xls::ITask>::`scalar deleting destructor' ; virtual function 0
 0x0EFEC50 Xls::Ref<class Xls::ProtocolQueue,class Xls::ProtocolQueue>::`scalar deleting destructor' ; virtual function 0
@@ -13066,9 +12911,6 @@
 0x0F04270 Xls::RefCountedXAlloc<class Xls::ReconciliationMessage>::`scalar deleting destructor' ; virtual function 14
 0x0F042F0 Xls::ReconciliationMessage::`scalar deleting destructor' ; virtual function 14
 0x0F04360 Xls::TransactionLogEntry::`scalar deleting destructor' ; virtual function 3
-0x0F04A54 WS2_32.dll!#14 ; import thunk
-0x0F04A64 WS2_32.dll!#14 ; import thunk
-0x0F04A73 WS2_32.dll!#14 ; import thunk
 0x0F0A120 Xls::ForzaUploader::~ForzaUploader ; destructor: stores its vtable, called by deleting destructors of derived classes
 0x0F0A170 Xls::ForzaUploader::`scalar deleting destructor' ; virtual function 2
 0x0F0AD50 Xls::NotificationClient::~NotificationClient ; destructor: called by its deleting destructor, stores its vtable
@@ -13106,7 +12948,6 @@
 0x0F17B00 WindowsCreateStringReference ; import thunk
 0x0F17B06 XMemAlloc ; import thunk
 0x0F17B0C XMemFree ; import thunk
-0x0F17C22 _purecall ; import thunk
 0x0F17D40 _CxxThrowException ; import thunk
 0x0F17D46 __CxxFrameHandler3 ; import thunk
 0x0F17D4C __RTDynamicCast ; import thunk
@@ -13120,9 +12961,6 @@
 0x0F17EB4 acosf ; import thunk
 0x0F17EBA asinf ; import thunk
 0x0F17EC0 strcmp ; import thunk
-0x0F17EC6 ??0exception@std@@QEAA@AEBV01@@Z ; import thunk
-0x0F17ECC ??1exception@std@@UEAA@XZ ; import thunk
-0x0F17ED2 ?what@exception@std@@UEBAPEBDXZ ; import thunk
 0x0F17ED8 powf ; import thunk
 0x0F17EDE logf ; import thunk
 0x0F17EE4 log10 ; import thunk
@@ -13130,8 +12968,6 @@
 0x0F17EF0 atanf ; import thunk
 0x0F17EF6 cosf ; import thunk
 0x0F17EFC sinf ; import thunk
-0x0F17F02 ??0bad_cast@std@@QEAA@AEBV01@@Z ; import thunk
-0x0F17F08 ??1bad_cast@std@@UEAA@XZ ; import thunk
 0x0F17F0E exp ; import thunk
 0x0F17F14 expf ; import thunk
 0x0F17F1A tan ; import thunk
@@ -13149,27 +12985,9 @@
 0x0F18558 _initterm_e ; import thunk
 0x0F1855E _initterm ; import thunk
 0x0F18596 ?_type_info_dtor_internal_method@type_info@@QEAAXXZ ; import thunk
-0x0F1859C ?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
-0x0F185A2 ?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
-0x0F185A8 ?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z ; import thunk
-0x0F185AE ?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z ; import thunk
-0x0F185B4 ?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ ; import thunk
-0x0F185BA ?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ ; import thunk
 0x0F185C0 ?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ ; import thunk
-0x0F185C6 ?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z ; import thunk
-0x0F185CC ?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z ; import thunk
 0x0F18608 ?_Lock@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
-0x0F1860E ?_Unlock@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
-0x0F18614 ?imbue@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAXAEBVlocale@2@@Z ; import thunk
-0x0F1861A ?setbuf@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAPEAV12@PEA_W_J@Z ; import thunk
 0x0F18620 ?showmanyc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAA_JXZ ; import thunk
-0x0F18626 ?sync@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAHXZ ; import thunk
-0x0F1862C ?uflow@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAGXZ ; import thunk
-0x0F18632 ?xsgetn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAA_JPEA_W_J@Z ; import thunk
-0x0F18638 ?xsputn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAA_JPEB_W_J@Z ; import thunk
-0x0F1863E ?_Add_vtordisp2@?$basic_ios@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
-0x0F18644 ?_Add_vtordisp1@?$basic_ios@DU?$char_traits@D@std@@@std@@UEAAXXZ ; import thunk
-0x0F1864A ?_Add_vtordisp1@?$basic_ios@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
 0x0F18650 ?_Add_vtordisp2@?$basic_ios@_WU?$char_traits@_W@std@@@std@@UEAAXXZ ; import thunk
 0x0F18656 WS2_32.dll!#151 ; import thunk
 0x0F1BEB0 RacingAI::AICar::AICar ; constructor: stores its vtable last and returns this
@@ -13404,20 +13222,6 @@
 0x0F8FEF0 RenderThreadBaseDeferred::PreRenderLargeShotTileInternal`deferred call' ; calls the virtual function on the other thread
 0x0F8FF50 RenderThreadBaseDeferred::SetCinematicConfigInternal`deferred call' ; calls the virtual function on the other thread
 0x0F900B0 RenderThreadBaseDeferred::SnapshotPostEffectSettingsInternal`deferred call' ; calls the virtual function on the other thread
-0x0FB1F72 LeaveCriticalSection ; import thunk
-0x0FB1F92 LeaveCriticalSection ; import thunk
-0x0FB1FB2 LeaveCriticalSection ; import thunk
-0x0FB1FD2 LeaveCriticalSection ; import thunk
-0x0FB1FF2 LeaveCriticalSection ; import thunk
-0x0FB2012 LeaveCriticalSection ; import thunk
-0x0FB2032 LeaveCriticalSection ; import thunk
-0x0FB2052 LeaveCriticalSection ; import thunk
-0x0FB2072 LeaveCriticalSection ; import thunk
-0x0FB2092 LeaveCriticalSection ; import thunk
-0x0FB20B2 LeaveCriticalSection ; import thunk
-0x0FB20D2 LeaveCriticalSection ; import thunk
-0x0FB20F2 LeaveCriticalSection ; import thunk
-0x0FB2112 LeaveCriticalSection ; import thunk
 0x0FB83D0 AsyncFunctionWrapper1<bool,class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct ThreadSafeReferencePolicy> >::AsyncFunctionWrapper1<bool,class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct ThreadSafeReferencePolicy> > ; constructor: stores its vtable last and returns this
 0x0FB9080 CPassingScoringMetric::CPassingScoringMetric ; constructor: stores its vtable last and returns this
 0x0FB9190 GameManagerBase::GameManagerBase ; constructor: stores its vtable last and returns this
@@ -13435,7 +13239,6 @@
 0x0FB9EF0 LiverySetup::`scalar deleting destructor' ; virtual function 0
 0x0FB9F20 LoadingManager::`scalar deleting destructor' ; virtual function 0
 0x0FB9F90 MultiCamView::`scalar deleting destructor' ; virtual function 0
-0x0FC8FC2 LeaveCriticalSection ; import thunk
 0x0FCBE30 CarLoading::ActiveMsg::ActiveMsg ; constructor: stores its vtable last and returns this
 0x0FCBE80 CDriftScoringMetric::CDriftScoringMetric ; constructor: stores its vtable last and returns this
 0x0FCBF80 CFileSys::CFileSys ; constructor: stores its vtable last and returns this
@@ -13444,7 +13247,6 @@
 0x0FCC240 CollObjBase::CollObjBase ; constructor: stores its vtable last and returns this
 0x0FCC3D0 CarLoading::LoadRequest::LoadRequest ; constructor: stores its vtable last and returns this
 0x0FCC4D0 CarLoading::Manager::Manager ; constructor: stores its vtable last and returns this
-0x0FCC780 LeaveCriticalSection ; import thunk
 0x0FCC790 CFileSys::~CFileSys ; destructor: all its deleting destructor calls
 0x0FCC990 Cinematics::CinematicCarProxy::~CinematicCarProxy ; destructor: called by its deleting destructor, stores its vtable
 0x0FCCA50 CollObjBase::~CollObjBase ; destructor: called by its deleting destructor, stores its vtable
@@ -13709,7 +13511,7 @@
 0x10311F0 Camera::CCamFreeTargetCar::`scalar deleting destructor' ; virtual function 0
 0x1031220 Camera::CCamFreeTrack::`scalar deleting destructor' ; virtual function 0
 0x1031250 Camera::CCamOrtho::`scalar deleting destructor'_x13 ; virtual function 0
-0x10355B1 memcpy_s ; import thunk
+0x10355B0 memcpy_s ; import thunk
 0x10425E0 AsyncLambdaFunctionWrapper1<bool,class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> >::AsyncLambdaFunctionWrapper1<bool,class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> > ; constructor: stores its vtable last and returns this
 0x1043B20 std::_Func_base<bool,class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy>,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil,struct std::_Nil>::`scalar deleting destructor'_x2 ; virtual function 5
 0x10691C0 Windows::Foundation::EventHandler<class Windows::Xbox::Input::ControllerAddedEventArgs ^ __ptr64>::EventHandler<class Windows::Xbox::Input::ControllerAddedEventArgs ^ __ptr64> ; constructor: stores its vtable last and returns this
@@ -13738,9 +13540,8 @@
 0x107CCA0 CVariant::CVariant ; constructor: stores its vtable last and returns this
 0x107D150 XmlNode::XmlNode ; constructor: stores its vtable last and returns this
 0x107D1D0 XmlTree::XmlTree ; constructor: stores its vtable last and returns this
-0x107D361 DeleteCriticalSection ; import thunk
+0x107D360 DeleteCriticalSection ; import thunk
 0x107D6B0 Core::CScheduler::~CScheduler ; destructor: called by its deleting destructor, stores its vtable
-0x107D774 CloseHandle ; import thunk
 0x107D780 Core::CSystemEventManager::~CSystemEventManager ; destructor: called by its deleting destructor, stores its vtable
 0x107DB90 XmlNode::~XmlNode ; destructor: called by its deleting destructor, stores its vtable
 0x107F580 Core::CBuffer::`scalar deleting destructor' ; virtual function 0
@@ -13753,17 +13554,7 @@
 0x107F740 CVariant::`scalar deleting destructor' ; virtual function 1
 0x107F780 Registry::GlobalRegistry::`scalar deleting destructor'_x2 ; virtual function 0
 0x107F7F0 XmlNode::`scalar deleting destructor' ; virtual function 0
-0x1081015 _stricmp ; import thunk
-0x1081C9D SetThreadAffinityMask ; import thunk
-0x10833B1 GetCurrentThreadId ; import thunk
-0x1083C79 InitializeCriticalSection ; import thunk
-0x1085BD4 ResetEvent ; import thunk
-0x1085D4F SetEvent ; import thunk
-0x10868F4 SetEvent ; import thunk
-0x1086910 strcpy_s ; import thunk
-0x10869B8 strcpy_s ; import thunk
-0x10869CD SetThreadPriority ; import thunk
-0x1087C35 SuspendThread ; import thunk
+0x10833B0 GetCurrentThreadId ; import thunk
 0x108B9D0 AsyncFunctionWrapper2<class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy>,class Database::CDatabase * __ptr64,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >::AsyncFunctionWrapper2<class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy>,class Database::CDatabase * __ptr64,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > ; constructor: stores its vtable last and returns this
 0x108BA90 Database::CFunctionWrapper1<int>::CFunctionWrapper1<int> ; constructor: stores its vtable last and returns this
 0x108BB20 Database::CFunctionWrapper1<double>::CFunctionWrapper1<double> ; constructor: stores its vtable last and returns this
@@ -13788,8 +13579,6 @@
 0x108CBA0 Database::CSqliteMemoryStream::`scalar deleting destructor' ; virtual function 0
 0x108CBD0 Database::CSqliteStreamMultiInstance::`scalar deleting destructor' ; virtual function 0
 0x108CC10 Database::CFunctionWrapper1<__int64>::`scalar deleting destructor'_x5 ; virtual function 0
-0x10925A5 EnterCriticalSection ; import thunk
-0x1094A35 LeaveCriticalSection ; import thunk
 0x1096380 X_Script::CScriptBool::CScriptBool ; constructor: stores its vtable last and returns this
 0x10963D0 X_Script::CScriptColor::CScriptColor ; constructor: stores its vtable last and returns this
 0x10967B0 X_Script::CScriptFloat::CScriptFloat ; constructor: stores its vtable last and returns this
@@ -13813,7 +13602,6 @@
 0x109B8C0 Transfer::CTransferManager::CTransferManager ; constructor: stores its vtable last and returns this
 0x109B9F0 Transfer::CTransferManager::~CTransferManager ; destructor: called by its deleting destructor, stores its vtable
 0x109BB30 Transfer::CTransferManager::`scalar deleting destructor' ; virtual function 6
-0x109C9AD SetEvent ; import thunk
 0x109D180 std::_Ref_count_obj<class GameObjectLocatorSet>::_Ref_count_obj<class GameObjectLocatorSet> ; constructor: stores its vtable last and returns this
 0x109D270 std::_Ref_count_obj<class MaterialSystem::MaterialInstance>::_Ref_count_obj<class MaterialSystem::MaterialInstance> ; constructor: stores its vtable last and returns this
 0x10AE8C0 ConstantBuffer<class std::array<union __m128,53>,1>::ConstantBuffer<class std::array<union __m128,53>,1> ; constructor: stores its vtable last and returns this
@@ -14075,7 +13863,6 @@
 0x1128FC0 WheelBlurRenderer11::`scalar deleting destructor' ; virtual function 0
 0x1128FF0 WheelBlurRenderer::`scalar deleting destructor' ; virtual function 0
 0x1129020 WindshieldReflectionRenderer11::`scalar deleting destructor' ; virtual function 0
-0x1131947 ?_Internal_push@_Concurrent_queue_base_v4@details@Concurrency@@IEAAXPEBX@Z ; import thunk
 0x1166DC0 std::_Ref_count_obj<class MaterialSystem::MaterialInstance>::_Ref_count_obj<class MaterialSystem::MaterialInstance> ; constructor: stores its vtable last and returns this
 0x11675F0 std::_Ref_count_obj<class MaterialSystem::MaterialInstance>::_Ref_count_obj<class MaterialSystem::MaterialInstance> ; constructor: stores its vtable last and returns this
 0x1179510 CarScene::ICarRenderModel::AOMapInfo::AOMapInfo ; constructor: stores its vtable last and returns this
@@ -14313,8 +14100,6 @@
 0x11E6090 std::_Node_assert::`scalar deleting destructor' ; virtual function 0
 0x11E60C0 std::_Node_back::`scalar deleting destructor'_x8 ; virtual function 0
 0x11E60F0 std::_Node_if::`scalar deleting destructor' ; virtual function 0
-0x11F7F82 EnterCriticalSection ; import thunk
-0x11F7F8F LeaveCriticalSection ; import thunk
 0x1217140 AsyncFunctionWrapper2<bool,class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct ThreadSafeReferencePolicy>,enum CLivery::EStorageState::Enum>::AsyncFunctionWrapper2<bool,class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct ThreadSafeReferencePolicy>,enum CLivery::EStorageState::Enum> ; constructor: stores its vtable last and returns this
 0x1217210 AsyncLambdaFunctionWrapper1<bool,class TReference<class CLiveryColor,struct ReferencePolicy<class CLiveryColor>,struct ThreadSafeReferencePolicy> >::AsyncLambdaFunctionWrapper1<bool,class TReference<class CLiveryColor,struct ReferencePolicy<class CLiveryColor>,struct ThreadSafeReferencePolicy> > ; constructor: stores its vtable last and returns this
 0x12172F0 AsyncLambdaFunctionWrapper2<bool,class std::shared_ptr<class TReference<class IOSys::CachedPath,struct ReferencePolicy<class IOSys::CachedPath>,struct ThreadSafeReferencePolicy> >,unsigned long>::AsyncLambdaFunctionWrapper2<bool,class std::shared_ptr<class TReference<class IOSys::CachedPath,struct ReferencePolicy<class IOSys::CachedPath>,struct ThreadSafeReferencePolicy> >,unsigned long> ; constructor: stores its vtable last and returns this
@@ -14361,8 +14146,6 @@
 0x121ADF0 CLiveryRenderer::`scalar deleting destructor' ; virtual function 0
 0x121AE20 ILiverySetup::`scalar deleting destructor' ; virtual function 0
 0x121AE50 LiveryModelRenderer::`scalar deleting destructor' ; virtual function 3
-0x1226E9E EnterCriticalSection ; import thunk
-0x12342BE LeaveCriticalSection ; import thunk
 0x12394E0 CNumUnitString::CNumUnitString ; constructor: stores its vtable last and returns this
 0x12395C0 CNumUnitString::CNumUnitString ; constructor: stores its vtable last and returns this
 0x12396D0 CNumUnitString::CNumUnitString ; constructor: stores its vtable last and returns this
@@ -14398,7 +14181,6 @@
 0x12497C0 CUserProfileCache::`scalar deleting destructor' ; virtual function 0
 0x12497F0 IUserProfileCache::`scalar deleting destructor' ; virtual function 0
 0x1249820 CLoginManager::SystemEventParamUser::`scalar deleting destructor' ; virtual function 0
-0x125769D memcpy_s ; import thunk
 0x1260A50 Windows::Foundation::TypedEventHandler<class Windows::Xbox::Media::GameTransportControls ^ __ptr64,class Windows::Xbox::Media::GameTransportControlsButtonPressedEventArgs ^ __ptr64>::TypedEventHandler<class Windows::Xbox::Media::GameTransportControls ^ __ptr64,class Windows::Xbox::Media::GameTransportControlsButtonPressedEventArgs ^ __ptr64> ; constructor: stores its vtable last and returns this
 0x1260AF0 Windows::Foundation::TypedEventHandler<class Windows::Kinect::KinectSensor ^ __ptr64,class Windows::Kinect::IsAvailableChangedEventArgs ^ __ptr64>::TypedEventHandler<class Windows::Kinect::KinectSensor ^ __ptr64,class Windows::Kinect::IsAvailableChangedEventArgs ^ __ptr64> ; constructor: stores its vtable last and returns this
 0x1260B90 Windows::Foundation::TypedEventHandler<class Windows::Xbox::Speech::Recognition::SpeechRecognizer ^ __ptr64,class Windows::Xbox::Speech::Recognition::ContinuousSpeechRecognitionResultEventArgs ^ __ptr64>::TypedEventHandler<class Windows::Xbox::Speech::Recognition::SpeechRecognizer ^ __ptr64,class Windows::Xbox::Speech::Recognition::ContinuousSpeechRecognitionResultEventArgs ^ __ptr64> ; constructor: stores its vtable last and returns this
@@ -14421,7 +14203,6 @@
 0x126D230 CHashName::CHashName ; constructor: stores its vtable last and returns this
 0x126D270 CHashName::CHashName ; constructor: stores its vtable last and returns this
 0x126D2B0 CHashName::CHashName ; constructor: stores its vtable last and returns this
-0x126D50D memcpy_s ; import thunk
 0x1274270 GraphicsUtilities11::PolyBatch<struct MATERIAL_PARTICLE_VERTEX>::PolyBatch<struct MATERIAL_PARTICLE_VERTEX> ; constructor: stores its vtable last and returns this
 0x1274460 GraphicsUtilities11::PolyBatch<struct PARTICLE_VERTEX>::PolyBatch<struct PARTICLE_VERTEX> ; constructor: stores its vtable last and returns this
 0x1274650 GraphicsUtilities::PolyBatchBase<class GraphicsUtilities11::PolyBatch<struct MATERIAL_PARTICLE_VERTEX>,struct MATERIAL_PARTICLE_VERTEX>::PolyBatchBase<class GraphicsUtilities11::PolyBatch<struct MATERIAL_PARTICLE_VERTEX>,struct MATERIAL_PARTICLE_VERTEX> ; constructor: stores its vtable last and returns this
@@ -14518,7 +14299,6 @@
 0x12ACCE0 CAutomatedCarStatsBase::~CAutomatedCarStatsBase ; destructor: called by its deleting destructor, stores its vtable
 0x12ACDF0 COverlapCache::~COverlapCache ; destructor: called by its deleting destructor, stores its vtable
 0x12ACF30 CPhysicsWorld::~CPhysicsWorld ; destructor: called by its deleting destructor, stores its vtable
-0x12AD15A CloseHandle ; import thunk
 0x12AD2B0 CWCStreamWorldGame::~CWCStreamWorldGame ; destructor: called by its deleting destructor, stores its vtable
 0x12AD5A0 CollWorldAll::~CollWorldAll ; destructor: stores its vtable, called by destructors
 0x12AD880 StreamedPhysics::CollisionWorld::~CollisionWorld ; destructor: called by its deleting destructor, stores its vtable
@@ -14643,7 +14423,6 @@
 0x1320E80 Cinematics::CinematicPVSZoneModelsReady::CinematicPVSZoneModelsReady ; constructor: stores its vtable last and returns this
 0x1321AD0 Concurrency::concurrent_queue<struct Cinematics::CinematicPVSRouteUnloadInfo,class std::allocator<struct Cinematics::CinematicPVSRouteUnloadInfo> >::~concurrent_queue<struct Cinematics::CinematicPVSRouteUnloadInfo,class std::allocator<struct Cinematics::CinematicPVSRouteUnloadInfo> > ; destructor: called by its deleting destructor, stores its vtable
 0x1321B40 Concurrency::concurrent_queue<struct CTrackPresentation::StreamingCallbackContext,class std::allocator<struct CTrackPresentation::StreamingCallbackContext> >::~concurrent_queue<struct CTrackPresentation::StreamingCallbackContext,class std::allocator<struct CTrackPresentation::StreamingCallbackContext> > ; destructor: called by its deleting destructor, stores its vtable
-0x1321E0F LeaveCriticalSection ; import thunk
 0x1321E20 CCarPresentationDeferred::CParams1ICarPresentationLoadLOD0::~CParams1ICarPresentationLoadLOD0 ; destructor: stores its vtable, called by destructors
 0x1321E90 CCarPresentationDeferred::CParams1ICarPresentationSetLivery::~CParams1ICarPresentationSetLivery ; destructor: stores its vtable, called by destructors
 0x1321F00 CTrackPresentationDeferred::CParams1ITrackPresentationIsSkyValid::~CParams1ITrackPresentationIsSkyValid ; destructor: stores its vtable, called by destructors
@@ -14908,17 +14687,10 @@
 0x13CE800 CResource::`scalar deleting destructor' ; virtual function 0
 0x13CE860 CWorkResource::`scalar deleting destructor' ; virtual function 0
 0x13CE8D0 StdFuncWorkResource::`scalar deleting destructor' ; virtual function 0
-0x13D98C2 LeaveCriticalSection ; import thunk
-0x13D98E2 LeaveCriticalSection ; import thunk
-0x13D9902 LeaveCriticalSection ; import thunk
-0x13D9922 LeaveCriticalSection ; import thunk
-0x13D9942 LeaveCriticalSection ; import thunk
-0x13D9962 LeaveCriticalSection ; import thunk
 0x13DB340 FileDepot::User::User ; constructor: stores its vtable last and returns this
 0x13DB6C0 FileDepot::Event::`scalar deleting destructor' ; virtual function 0
 0x13DDA90 CXML4Resource::~CXML4Resource ; destructor: called by its deleting destructor, stores its vtable
 0x13DDBD0 CXML4Resource::`scalar deleting destructor' ; virtual function 0
-0x13DEB32 LeaveCriticalSection ; import thunk
 0x13DF0B0 TrackPositioning::TrackMatrixBuilder::TrackMatrixBuilder ; constructor: stores its vtable last and returns this
 0x13DF4F0 TrackPositioning::DriveSpline::`scalar deleting destructor' ; virtual function 0
 0x13DF550 TrackPositioning::ITrackPosition::`scalar deleting destructor' ; virtual function 0
@@ -15224,8 +14996,6 @@
 0x14456B0 AVUI::RoutedCommand::`scalar deleting destructor' ; virtual function 0
 0x1445740 AVUI::RoutedPropertyChangedBoolEventArgs::`scalar deleting destructor' ; virtual function 0
 0x1445880 AVUI::TraversalRequest::`scalar deleting destructor'_x2 ; virtual function 0
-0x1446F60 malloc ; import thunk
-0x144CA80 free ; import thunk
 0x147B4E0 AVUI::FreezableValueTypeCollection<class AVUI::Point3D>::FreezableValueTypeCollection<class AVUI::Point3D> ; constructor: stores its vtable last and returns this
 0x147B580 AVUI::FreezableValueTypeCollection<class AVUI::Point>::FreezableValueTypeCollection<class AVUI::Point> ; constructor: stores its vtable last and returns this
 0x147B620 AVUI::TArray<class AVUI::TRefCountedPtr<class AVUI::UIElement> >::TArray<class AVUI::TRefCountedPtr<class AVUI::UIElement> > ; constructor: stores its vtable last and returns this
@@ -15379,12 +15149,11 @@
 0x1481DA0 AVUI::ToolTip::`scalar deleting destructor' ; virtual function 0
 0x1481DE0 AVUI::UIElementCollection::`scalar deleting destructor' ; virtual function 0
 0x1481E20 AVUI::UriParser::`scalar deleting destructor' ; virtual function 0
-0x1485571 CloseHandle ; import thunk
-0x148C2A1 GetTickCount ; import thunk
-0x148FD54 WaitForSingleObject ; import thunk
-0x148FFA1 EnterCriticalSection ; import thunk
-0x14A4801 LeaveCriticalSection ; import thunk
-0x14A6C61 SwitchToThread ; import thunk
+0x1485570 CloseHandle ; import thunk
+0x148C2A0 GetTickCount ; import thunk
+0x148FFA0 EnterCriticalSection ; import thunk
+0x14A4800 LeaveCriticalSection ; import thunk
+0x14A6C60 SwitchToThread ; import thunk
 0x14B50A0 AVUI::FreezableValueTypeCollection<int>::FreezableValueTypeCollection<int> ; constructor: stores its vtable last and returns this
 0x14B5140 AVUI::ItemStructList<struct AVUI::ItemsControl::ItemValueKeyValuePair>::ItemStructList<struct AVUI::ItemsControl::ItemValueKeyValuePair> ; constructor: stores its vtable last and returns this
 0x14B51B0 AVUI::ItemStructList<class AVUI::TRefCountedPtr<class AVUI::Object> >::ItemStructList<class AVUI::TRefCountedPtr<class AVUI::Object> > ; constructor: stores its vtable last and returns this
@@ -16045,7 +15814,6 @@
 0x158C8F0 AVUI::Vector3DAnimation::`scalar deleting destructor' ; virtual function 0
 0x158C970 AVUI::VectorAnimation::`scalar deleting destructor' ; virtual function 0
 0x158C9F0 AVUI::WeakDependencySource::`scalar deleting destructor' ; virtual function 0
-0x15AA275 _wtoi ; import thunk
 0x15CE540 AVUI::TRefCountedPtr<class AVUI::DependencyPropertyKey>::TRefCountedPtr<class AVUI::DependencyPropertyKey> ; constructor: stores its vtable last and returns this
 0x15D06E0 AVUI::TArray<struct AVUI::Dictionary<class AVUI::Type * __ptr64,class AVUI::TRefCountedPtr<class AVUI::Object> >::Entry>::TArray<struct AVUI::Dictionary<class AVUI::Type * __ptr64,class AVUI::TRefCountedPtr<class AVUI::Object> >::Entry> ; constructor: stores its vtable last and returns this
 0x15D0760 AVUI::TArray<struct AVUI::LocalValueEntry>::TArray<struct AVUI::LocalValueEntry> ; constructor: stores its vtable last and returns this
@@ -16508,10 +16276,8 @@
 0x1667410 AVUI::StringBuilder::`scalar deleting destructor' ; virtual function 0
 0x1667450 AVUI::Style::`scalar deleting destructor' ; virtual function 0
 0x1667490 AVUI::TriggerActionList::`scalar deleting destructor' ; virtual function 0
-0x166DF75 _wcsicmp ; import thunk
-0x166DFA1 _wcsicmp ; import thunk
-0x16902B1 swscanf_s ; import thunk
-0x16902C4 _snwscanf_s ; import thunk
+0x166DFA0 _wcsicmp ; import thunk
+0x16902B0 swscanf_s ; import thunk
 0x16A95E0 AVUI::DescendentsWalker<struct AVUI::InheritablePropertyChangeInfo>::DescendentsWalker<struct AVUI::InheritablePropertyChangeInfo> ; constructor: stores its vtable last and returns this
 0x16A96F0 AVUI::DescendentsWalker<struct AVUI::ResourcesChangeInfo>::DescendentsWalker<struct AVUI::ResourcesChangeInfo> ; constructor: stores its vtable last and returns this
 0x16A97D0 AVUI::DescendentsWalker<struct AVUI::TreeChangeInfo>::DescendentsWalker<struct AVUI::TreeChangeInfo> ; constructor: stores its vtable last and returns this
@@ -16701,8 +16467,6 @@
 0x16F3710 Animation::Manager::~Manager ; destructor: called by its deleting destructor, stores its vtable
 0x16F3960 Concurrency::concurrent_queue<class std::vector<class std::shared_ptr<class Animation::Entity>,class std::allocator<class std::shared_ptr<class Animation::Entity> > >,class std::allocator<class std::vector<class std::shared_ptr<class Animation::Entity>,class std::allocator<class std::shared_ptr<class Animation::Entity> > > > >::`scalar deleting destructor' ; virtual function 3
 0x16F3990 Animation::Manager::`scalar deleting destructor' ; virtual function 0
-0x16F5962 LeaveCriticalSection ; import thunk
-0x16F5982 LeaveCriticalSection ; import thunk
 0x16F83E0 Animation::Frame::Frame ; constructor: stores its vtable last and returns this
 0x16F8530 Animation::Frame::Frame ; constructor: stores its vtable last and returns this
 0x16FA5B0 Animation::Frame::~Frame ; destructor: called by its deleting destructor, stores its vtable
@@ -16723,7 +16487,6 @@
 0x1709AF0 Animation::FileResource<class Animation::StateMachine>::`scalar deleting destructor' ; virtual function 0
 0x1709B50 TCacheableResource<class Animation::AnimationData,class Animation::FileResourceParameters>::`scalar deleting destructor' ; virtual function 0
 0x1709B80 TCacheableResource<class Animation::StateMachine,class Animation::FileResourceParameters>::`scalar deleting destructor' ; virtual function 0
-0x170C8BC memcpy_s ; import thunk
 0x170DB00 gstate::node::node ; constructor: stores its vtable last and returns this
 0x170DCC0 gstate::node::~node ; destructor: stores its vtable, called by deleting destructors of derived classes
 0x170F530 gstate::container::container ; constructor: stores its vtable last and returns this
@@ -16740,7 +16503,7 @@
 0x1716440 gstate::parameters::~parameters ; destructor: called by its deleting destructor, stores its vtable
 0x17164F0 gstate::parameters::`scalar deleting destructor' ; virtual function 0
 0x1718BD0 gstate::tokenized::tokenized ; constructor: stores its vtable last and returns this
-0x1719031 qsort ; import thunk
+0x1719030 qsort ; import thunk
 0x1719040 gstate::conditional::conditional ; constructor: stores its vtable last and returns this
 0x17195A0 gstate::tr_lastresort::tr_lastresort ; constructor: stores its vtable last and returns this
 0x1719600 gstate::tr_lastresort::`scalar deleting destructor' ; virtual function 0
@@ -16881,8 +16644,6 @@
 0x173A9E0 Cinematics::CinematicTimeline::`scalar deleting destructor' ; virtual function 0
 0x173AA10 Cinematics::CinematicTrackLocator::`scalar deleting destructor' ; virtual function 0
 0x173AA80 Cinematics::CinematicUIPanel::`scalar deleting destructor' ; virtual function 0
-0x1740562 LeaveCriticalSection ; import thunk
-0x1751ED2 LeaveCriticalSection ; import thunk
 0x175C070 Nerd::Connection::Connection ; constructor: stores its vtable last and returns this
 0x175C3E0 Nerd::INetwork::INetwork ; constructor: stores its vtable last and returns this
 0x175C470 Nerd::IOCompletionPort::IOCompletionPort ; constructor: stores its vtable last and returns this
@@ -16902,7 +16663,7 @@
 0x175E150 Nerd::Packet::~Packet ; destructor: called by its deleting destructor, stores its vtable
 0x175E390 Nerd::Transport::~Transport ; destructor: called by its deleting destructor, stores its vtable
 0x175E580 Nerd::UDPIoSocket::~UDPIoSocket ; destructor: stores its vtable, called by destructors
-0x175E681 ??1exception@std@@UEAA@XZ ; import thunk
+0x175E680 ??1exception@std@@UEAA@XZ ; import thunk
 0x175EBD0 TRefCountedObjectThreadSafe<class Nerd::Transport>::`scalar deleting destructor' ; virtual function 0
 0x175EBDC Nerd::ConnectRequest::`scalar deleting destructor' ; virtual function 0
 0x175EBE8 Nerd::ConnectionSocket::`scalar deleting destructor'_x2 ; virtual function 0
@@ -17416,7 +17177,6 @@
 0x17D7BD0 Nerd::StartingGridOptions::`scalar deleting destructor' ; virtual function 0
 0x17D7C00 Nerd::TeamOptions::`scalar deleting destructor' ; virtual function 0
 0x17D7C60 Nerd::TimeOptions::`scalar deleting destructor' ; virtual function 0
-0x17D9B47 sprintf_s ; import thunk
 0x17DBDD0 Nerd::CarNetworked::CarNetworked ; constructor: stores its vtable last and returns this
 0x17DBF40 Nerd::CarNetworked::~CarNetworked ; destructor: stores its vtable, called by deleting destructors of derived classes
 0x17DBFC0 Nerd::NetDamageState::~NetDamageState ; destructor: called by its deleting destructor, stores its vtable
@@ -17794,7 +17554,6 @@
 0x1814290 Nerd::RoadTripEvent::`scalar deleting destructor' ; virtual function 0
 0x1814310 Nerd::RoadTripEventSelectionSynced::`scalar deleting destructor' ; virtual function 0
 0x1814340 Nerd::RoadTripLocationEvents::`scalar deleting destructor' ; virtual function 0
-0x1814955 _itoa_s ; import thunk
 0x1814FA0 Nerd::RoadTripPlayerSynced::RoadTripPlayerSynced ; constructor: stores its vtable last and returns this
 0x1815080 Nerd::RoadTripPlayerSynced::~RoadTripPlayerSynced ; destructor: called by its deleting destructor, stores its vtable
 0x18150F0 Nerd::SyncedInt<long,class Nerd::Range<long,0,4,0>,3,1>::`scalar deleting destructor' ; virtual function 4
@@ -18523,8 +18282,6 @@
 0x19314B0 MapViewController::`scalar deleting destructor' ; virtual function 0
 0x1931500 MapRender::DX11MapRender::ShaderModeAAHatch::`scalar deleting destructor' ; virtual function 0
 0x1931560 MapRender::DX11MapRender::ShaderMode::`scalar deleting destructor'_x8 ; virtual function 0
-0x193B0BD memcpy_s ; import thunk
-0x193BFCD memcpy_s ; import thunk
 0x1949A80 std::_Ref_count_obj<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class CVariant> >::_Ref_count_obj<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class CVariant> > ; constructor: stores its vtable last and returns this
 0x1949AE0 std::_Ref_count_obj<class std::map<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class CVariant,struct std::less<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class std::allocator<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const ,class CVariant> > > >::_Ref_count_obj<class std::map<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class CVariant,struct std::less<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class std::allocator<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const ,class CVariant> > > > ; constructor: stores its vtable last and returns this
 0x1949D70 Trigger::MeshIntersectionEvent::MeshIntersectionEvent ; constructor: stores its vtable last and returns this
@@ -18569,8 +18326,6 @@
 0x1959FE0 FxStudio::Internal::ManagerImpl::`scalar deleting destructor' ; virtual function 30
 0x195A010 FxStudio::Internal::BlockRelease::`scalar deleting destructor'_x3 ; virtual function 0
 0x195A050 FxStudio::Internal::BlockSetPhase::`scalar deleting destructor'_x3 ; virtual function 0
-0x195A2B4 malloc ; import thunk
-0x195EF79 free ; import thunk
 0x1963400 std::_Ref_count_obj<class std::map<int,class std::vector<class CIncidentalSpotEffect,class std::allocator<class CIncidentalSpotEffect> >,struct std::less<int>,class std::allocator<struct std::pair<int const ,class std::vector<class CIncidentalSpotEffect,class std::allocator<class CIncidentalSpotEffect> > > > > >::_Ref_count_obj<class std::map<int,class std::vector<class CIncidentalSpotEffect,class std::allocator<class CIncidentalSpotEffect> >,struct std::less<int>,class std::allocator<struct std::pair<int const ,class std::vector<class CIncidentalSpotEffect,class std::allocator<class CIncidentalSpotEffect> > > > > > ; constructor: stores its vtable last and returns this
 0x1963860 CAmbienceTemplate::CAmbienceTemplate ; constructor: stores its vtable last and returns this
 0x19639E0 CAmbienceZone::CAmbienceZone ; constructor: stores its vtable last and returns this
@@ -18709,13 +18464,10 @@
 0x19928F2 sin ; import thunk
 0x1992906 __RTtypeid ; import thunk
 0x19938B0 ?_Decref@facet@locale@std@@UEAAPEAV_Facet_base@3@XZ ; import thunk
-0x19938B6 ?_Incref@facet@locale@std@@UEAAXXZ ; import thunk
 0x199606A ApuCreateHeap ; import thunk
 0x1996070 ApuAlloc ; import thunk
 0x1996076 ApuFree ; import thunk
-0x19AB2F4 malloc ; import thunk
-0x19AB301 free ; import thunk
-0x19AB314 realloc ; import thunk
+0x19AB300 free ; import thunk
 0x1A490A6 ApuMapVirtualAddress ; import thunk
 0x1A490AC AcpHalCreate ; import thunk
 0x1A490B2 AcpHalAllocateShapeContexts ; import thunk
@@ -18724,7 +18476,6 @@
 0x1A7BAA8 ApuIsVirtualAddressValid ; import thunk
 0x1A81A16 ActivateAudioInterfaceAsync ; import thunk
 0x1A81A1C SetWasapiThreadAffinityMask ; import thunk
-0x1A81C59 calloc ; import thunk
 0x1AA0B28 `vcall'{112} ; calls virtual function 14
 0x1AD8BB0 `vcall'{424} ; calls virtual function 53
 0x1B09CAC `vcall'{0} ; calls virtual function 0
@@ -18963,451 +18714,43 @@
 0x1B7FEC2 atan2 ; import thunk
 0x1B7FEC8 sqrt ; import thunk
 0x1B82780 Xls::TestLogonProvider::TestLogonProvider ; constructor: stores its vtable last and returns this
-0x1B82CE1 WS2_32.dll!#116 ; import thunk
-0x1B82CF4 WSACloseEvent ; import thunk
-0x1B82D01 WSACreateEvent ; import thunk
-0x1B82D1D WSAEventSelect ; import thunk
-0x1B82D31 WS2_32.dll!#111 ; import thunk
-0x1B82E34 WSAResetEvent ; import thunk
-0x1B82F04 WSASetEvent ; import thunk
-0x1B82F13 WS2_32.dll!#112 ; import thunk
-0x1B82F27 WS2_32.dll!#115 ; import thunk
-0x1B82F7D WS2_32.dll!#1 ; import thunk
-0x1B82F9D WS2_32.dll!#2 ; import thunk
-0x1B82FB4 WS2_32.dll!#3 ; import thunk
-0x1B82FCD WS2_32.dll!#4 ; import thunk
-0x1B82FFD WS2_32.dll!#5 ; import thunk
-0x1B8301D WS2_32.dll!#6 ; import thunk
-0x1B83064 WS2_32.dll!#11 ; import thunk
-0x1B8307C WS2_32.dll!#10 ; import thunk
-0x1B83097 WS2_32.dll!#13 ; import thunk
-0x1B830B5 WS2_32.dll!#16 ; import thunk
-0x1B83145 WS2_32.dll!#19 ; import thunk
-0x1B831C7 WS2_32.dll!#22 ; import thunk
-0x1B831DB WS2_32.dll!#23 ; import thunk
+0x1B82CE0 WS2_32.dll!#116 ; import thunk
+0x1B82D00 WSACreateEvent ; import thunk
+0x1B82D30 WS2_32.dll!#111 ; import thunk
 0x1B831E2 sinh ; import thunk
-0x1B87BCA ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89610 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8961E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89703 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89711 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89C32 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89C40 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89CCA ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89CD8 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89DA0 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89DAE ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89F40 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B89F4E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8A290 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8A29E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8A310 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8A31E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8BE9C ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8BEAA ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8E0E8 ??1event@Concurrency@@QEAA@XZ ; import thunk
-0x1B8E10A ??1critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B8E80C ??1event@Concurrency@@QEAA@XZ ; import thunk
-0x1B8E82C ??1event@Concurrency@@QEAA@XZ ; import thunk
-0x1B8E84E ??1critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B8E873 ??1event@Concurrency@@QEAA@XZ ; import thunk
-0x1B8EB58 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8EB66 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8FCB3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B8FCC1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B90722 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B90730 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B909F2 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B90A00 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B90A60 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B90A6E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B92B3C ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B92B4A ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B94658 ??1_SpinLock@details@Concurrency@@QEAA@XZ ; import thunk
-0x1B97CA8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B97DB8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B98470 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B9847E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B99068 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B99F78 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B99FBA ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B9AA80 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B9AA8E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B9AADA ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B9AAE8 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1B9DF18 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B9E028 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B9E138 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B9E248 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B9E358 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B9E468 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1B9FF78 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BA2CB0 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BA2CBE ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BA694B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BA6959 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BA7215 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BA7223 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BAA803 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BAA811 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BAAE9F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BAAEAD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BAFD7A ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BAFD88 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BB13BB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BB13C9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BB40A8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB41B8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB42C8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB43D8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB44E8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB45F8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB4DBA ??1?$basic_iostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1BB4DC8 ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1BB6278 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BB81C0 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BB81CE ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BB9FD3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BB9FE1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBB70B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBB719 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBDC38 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1BBE548 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BBE658 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BBE768 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BBED22 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBED30 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBEE4B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBEE59 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBEFBC ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBEFCA ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBF0FB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBF109 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBF600 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BBF60E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BC2FEB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BC2FF9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BC542A ??1?$basic_istream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BC575B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BC5769 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BCF589 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BCF597 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD37C7 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD37D5 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD3BF3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD3C01 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD8F14 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD8F22 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD9CFF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BD9D0D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDB3D7 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDB3E5 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDBA1B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDBA29 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDC95E ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDC96C ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDD61F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDD62D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDFEF4 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDFF02 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDFF78 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BDFF86 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE1EB8 ??1?$basic_iostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1BE1EC6 ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1BE24CF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE24DD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE25B3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE25C1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2623 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2631 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE26D3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE26E1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE274F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE275D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE27B3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE27C1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2833 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2841 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE28AD ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE28BB ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE295F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE296D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE29C3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE29D1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2A6F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2A7D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2ADF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2AED ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2B4F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2B5D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2C1F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2C2D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2C7D ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2C8B ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2D53 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2D61 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2DF3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2E01 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2E63 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2E71 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2EF7 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE2F05 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3333 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3341 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE33AF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE33BD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE34B3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE34C1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3523 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3531 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE35D9 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE35E7 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3670 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE367E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3727 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3735 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE37A3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE37B1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3813 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3821 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE389B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE38A9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE390F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE391D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3973 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3981 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3A09 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3A17 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3A9F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3AAD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3B1F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3B2D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3BBB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3BC9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3C5F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3C6D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3DAB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3DB9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3E3B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3E49 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3ECB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE3ED9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE40B3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE40C1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4223 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4231 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE42CF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE42DD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE434F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE435D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE445B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4469 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE44CF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE44DD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE454B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4559 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE45AE ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE45BC ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4629 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4637 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4698 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE46A6 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE46FB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4709 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE47CB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE47D9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE482E ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE483C ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE489D ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE48AB ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE493B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4949 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE49AF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE49BD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4A43 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4A51 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4ABF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4ACD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4B9B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4BA9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4C2B ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4C39 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4CA3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4CB1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4D30 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4D3E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4DC7 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4DD5 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4F15 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4F23 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4F83 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4F91 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE4FFF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE500D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE5070 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE507E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE5383 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE5391 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE53F3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE5401 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE54AB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE54B9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE552F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BE553D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF49D8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BF4AE8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1BF5DE8 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF5DF6 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF5E63 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF5E71 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF93BF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF93CD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF953C ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF954A ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF960F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1BF961D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C00D9A ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C0264A ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C09C95 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C09CA3 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C0A11A ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C0A128 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C0A96A ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C0A978 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C13C58 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C166C7 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C166D5 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C215C8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C279C3 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C279D1 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C33C68 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C41AF4 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C41B02 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44A9F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44AAD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44CBF ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44CCD ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44D46 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44D54 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44F3D ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C44F4B ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C45EDD ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C45EEB ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C46E98 ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C48218 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C48AB0 ??1?$basic_iostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C48ABE ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C48D0F ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C48D1D ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C49453 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C49461 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C504AB ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C504B9 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C50AF2 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C50B00 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C522FE ??1exception@std@@UEAA@XZ ; import thunk
-0x1C52318 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C5235E ??1exception@std@@UEAA@XZ ; import thunk
-0x1C52378 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C523CA ??1?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C524FA ??1?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52520 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C526E6 ??1?$basic_istream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C5283D ??1?$basic_istream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52889 ??1?$basic_istream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C5298D ??1exception@std@@UEAA@XZ ; import thunk
-0x1C529A8 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C52A1A ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C52A28 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C52A8C ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C52A9A ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C52B0A ??1?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52B18 ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52C66 ??1?$basic_iostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52C74 ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52CE6 ??1?$basic_iostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C52CF4 ??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ ; import thunk
-0x1C535E8 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C535F8 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C53628 ??1exception@std@@UEAA@XZ ; import thunk
-0x1C5364E ??1exception@std@@UEAA@XZ ; import thunk
-0x1C54318 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C54428 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C54778 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C56BAC ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1C6C079 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C6C087 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C6C3B5 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C6C3C3 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1C83412 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1C83420 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1C8342E ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1C8343C ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1C841F2 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1C89D08 ??1_Lockit@std@@QEAA@XZ ; import thunk
-0x1C91F98 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1C9FBB8 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1CA6808 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1CE7878 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1CED40C ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1CED46A ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1CED478 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1CF2BC8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF2CD8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF2DE8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF2EF8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3008 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3118 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3228 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3338 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3448 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3558 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3668 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3778 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3888 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3998 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3AA8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3BB8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3CC8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3DD8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3EE8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF3FF8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4108 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4218 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4328 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4438 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4548 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4658 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4768 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4878 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4988 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CF4A98 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CFEB48 ??1_Lockit@std@@QEAA@XZ ; import thunk
-0x1CFFCE8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CFFDF8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1CFFF08 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D00018 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D00128 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D01818 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D07D10 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D07D1E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D07D70 ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D07D7E ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D097D3 ??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ ; import thunk
-0x1D0F54A ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D0F558 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D0F73A ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D0F748 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D0F87C ??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D0F88A ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
-0x1D1D0B8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D1D1C8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D1D2D8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
-0x1D1D3E8 ??1scoped_lock@critical_section@Concurrency@@QEAA@XZ ; import thunk
+0x1B89710 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1B8FCC0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BAA810 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BB9FE0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BD3C00 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE25C0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE2630 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE26E0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE27C0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE2840 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE29D0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE2D60 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE2E00 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE2E70 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE3340 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE34C0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE3530 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE37B0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE3820 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE3980 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE40C0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE4230 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE4A50 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE4CB0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE4F90 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE5390 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BE5400 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1BF5E70 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1C279D0 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
+0x1C49460 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ ; import thunk
 0x1D1F700 AccelGraphRenderer::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D1F710 FrictionCircleRenderer::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D1F720 MinimapRenderer::`AVUI type atexit destructor' ; handed to atexit after the type is built
-0x1D206D8 ??1critical_section@Concurrency@@QEAA@XZ ; import thunk
 0x1D206E0 TransGraphRenderer::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D206F0 XYGraphRenderer::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D2B380 BundledHUDStatus::`AVUI type atexit destructor' ; handed to atexit after the type is built
@@ -20143,15 +19486,6 @@
 0x1D62E10 WaitForIEInstallFromSplash::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D62E20 WaitForInstall::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D62E30 WaitForInstallFromSplash::`AVUI type atexit destructor' ; handed to atexit after the type is built
-0x1D63736 DeleteCriticalSection ; import thunk
-0x1D639C6 DeleteCriticalSection ; import thunk
-0x1D639E6 DeleteCriticalSection ; import thunk
-0x1D63A06 DeleteCriticalSection ; import thunk
-0x1D63A26 DeleteCriticalSection ; import thunk
-0x1D63B66 DeleteCriticalSection ; import thunk
-0x1D63B86 DeleteCriticalSection ; import thunk
-0x1D63C36 DeleteCriticalSection ; import thunk
-0x1D63CE6 DeleteCriticalSection ; import thunk
 0x1D6D3E0 AnglePositionConverter::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D6D3F0 AsyncPageLoadData::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1D6D400 Audio::`AVUI type atexit destructor' ; handed to atexit after the type is built
@@ -21060,7 +20394,6 @@
 0x1DACB40 AVUI::TimeSpan::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1DB22B0 MapCustomRenderElement::`AVUI type atexit destructor' ; handed to atexit after the type is built
 0x1DB22C0 MapViewController::`AVUI type atexit destructor' ; handed to atexit after the type is built
-0x1DB3176 DeleteCriticalSection ; import thunk
 0x34B42B0 FrictionCircleRenderer::`AVUI type' ; the AVUI::Type object of the class
 0x34B4360 MinimapRenderer::`AVUI type' ; the AVUI::Type object of the class
 0x34B4440 AccelGraphRenderer::`AVUI type' ; the AVUI::Type object of the class

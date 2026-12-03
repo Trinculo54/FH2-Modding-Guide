@@ -23,3 +23,13 @@
 0 __abi_IUnknown::__abi_QueryInterface
 1 __abi_IUnknown::__abi_AddRef
 2 __abi_IUnknown::__abi_Release
+
+; <system_error>
+1 std::error_category::name
+2 std::error_category::message
+3 std::error_category::default_error_condition
+4 std::error_category::equivalent
+5 std::error_category::equivalent
+
+; <ppltasks.h>
+1 Concurrency::details::_Task_impl_base::_CancelAndRunContinuations
