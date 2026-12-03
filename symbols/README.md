@@ -56,10 +56,15 @@ At each address the first of these wins:
 6. **"Class::Method" strings the game logs:** a function gets the name when it is the only one that uses that
    string. A few of these (`PartyManager::State`, `...::RouteType`) name an enum the function prints, not the
    function itself.
-7. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
+7. **Destructors:** slot 0 of a vtable is usually the class's scalar deleting destructor, which calls the
+   destructor, then frees the object if asked to. Where slot 0 has that shape it is named
+   ``Class::`scalar deleting destructor'``, and the destructor it calls `Class::~Class`, after the vtable that
+   destructor stores first. That isn't always the calling class: when a class's own destructor does nothing, its
+   deleting destructor calls its base class's.
+8. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
    `_xN` means N vtables share it. `vfshared_...` means it sits in different slots, usually a tiny function
    the linker merged (`return 0;` and the like), so it has no owner.
-8. **Everything else in `.pdata`:** `sub_<address>`. Without these, an address in an unnamed function would
+9. **Everything else in `.pdata`:** `sub_<address>`. Without these, an address in an unnamed function would
    show as the nearest name plus a big, misleading offset.
 
 Pieces split off a function (about 22,500) are named after it: `Parent$chunk1`, `$chunk2` and so on, by
@@ -116,9 +121,19 @@ python libnames.py crt.txt stl.txt
 ```
 
 `libmatch.py` takes objects or libraries, masks every relocated field, and names a game function only where a
-pattern matches whole, at a function's start, in no more than three places. `stl-corpus.cpp` instantiates the
-containers and algorithms the game is likely to use, for element types of common sizes. `libnames.py` merges the
-results into `names-lib.txt` with shorter names. A compiler of any other build gives few or no matches.
+pattern matches whole, at a function's start, in no more than three places. Where a function reads its own
+object's data (a string, a table), the game's bytes there must match too, which tells apart functions with the
+same code. A short function with nothing to check (under 40 bytes) counts only between two surer matches from
+the same object, close together. `stl-corpus.cpp` instantiates the containers and algorithms the game is likely
+to use, for element types of common sizes. `libnames.py` merges the results into `names-lib.txt` with shorter
+names. A compiler of any other build gives few or no matches.
+
+Third-party C libraries the game links were built with their own flags. These match:
+
+| Library | Version | Flags |
+|---|---|---|
+| zlib | 1.2.7 | `/O1` (one function more with `/GS-`) |
+| SQLite | 3.6.19 | `/Od`, `SQLITE_THREADSAFE=0`, built for the console (`/D_DURANGO /DWINAPI_FAMILY=WINAPI_FAMILY_TV_TITLE /DWIN32_LEAN_AND_MEAN`) |
 
 ## How the PDB is made
 

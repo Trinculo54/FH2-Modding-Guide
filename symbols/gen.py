@@ -1,7 +1,8 @@
 """Make a PDB for forza_durango_release_final.exe (24 Nov 2015 build) that debuggers load as its own.
 
 Names come from, best first: names.txt, the exe's exports and imports, RTTI vtables, names-found.txt
-(from mod source and notes), "Class::Method" strings, RTTI virtual functions, and finally every .pdata
+(from mod source and notes), names-lib.txt (library code matched by its bytes), "Class::Method" strings,
+destructors (from vtable slot 0), RTTI virtual functions, and finally every .pdata
 function as sub_<address>, so an address never shows as a far-off named function plus a big offset.
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
@@ -145,6 +146,7 @@ def vft_mangled(col):
 
 
 vtables = []  # (class name, slot targets)
+vt_cls = {}  # vtable rva -> class name
 for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build keeps vtables in .data
     v0, v1 = vs[3], vs[3] + vs[4]
     for p in range(v0 - v0 % 8, v1 - 8, 8):
@@ -159,6 +161,7 @@ for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build ke
             add(p + 8 - vs[3] + vs[1], vft_mangled(c))
             cls = undecorate(f"??_7{cols[c][0][4:]}6B@").removeprefix("const ").removesuffix("::`vftable'")
             vtables.append((cls, slots))
+            vt_cls[p + 8 - vs[3] + vs[1]] = cls
 
 done("RTTI vtables")
 read_names("names-found.txt")  # harvest.py: names from mod source code and notes
@@ -210,6 +213,67 @@ for f, ss in by_func.items():
     if len(ss) == 1:
         add(f, ss.pop())
 done("strings")
+
+# ---- 3c. destructors: MSVC's scalar deleting destructor in vtable slot 0, and the destructor it calls ----
+# Its shape: [call Class::~Class] / test <flag>,1 / je L / [mov edx,size] mov rcx,this / call delete / L: mov rax,this
+TEST1_JE = re.compile(rb"(?:\xF6[\xC0-\xC3]|\x40\xF6[\xC4-\xC7]|\x41\xF6[\xC0-\xC7])\x01\x74(.)", re.S)
+
+
+def deleting_dtor(f):
+    """The destructor a scalar deleting destructor at f calls first (0 if inlined), or None if f isn't one."""
+    o = off(f)
+    m = TEST1_JE.search(d, o, o + 0x80) if o is not None else None
+    if not m:
+        return None
+    t = m.end() + struct.unpack("b", m.group(1))[0]  # the je's target
+    if not (0 < t - m.end() <= 0x20 and d[t] in (0x48, 0x49) and d[t + 1] == 0x8B and d[t + 2] & 0xF8 == 0xC0
+            and b"\xE8" in d[m.end():t]):  # skips a call (the free), lands on mov rax, <this>
+        return None
+    c = m.start() - 5
+    tgt = f + c - o + 5 + i32(c + 1) if c >= o and d[c] == 0xE8 else 0
+    return tgt if tgt and is_code(tgt) else 0
+
+
+def last_part(cls):  # "A::B<C::D>" -> "B<C::D>": the class's own name, for its destructor
+    depth = 0
+    for i in range(len(cls) - 1, 0, -1):
+        depth += {">": 1, "<": -1}.get(cls[i], 0)
+        if depth == 0 and cls[i - 1:i + 1] == "::":
+            return cls[i + 1:]
+    return cls
+
+
+assert last_part("A::B<C::D>") == "B<C::D>" and last_part("Foo") == "Foo"
+slot0 = {}  # function in slot 0 -> [(slot count, class)]
+for cls, slots in vtables:
+    slot0.setdefault(slots[0], []).append((len(slots), cls))
+LEA_RIP = re.compile(rb"[\x48\x4C]\x8D[\x05\x0D\x15\x1D\x25\x2D\x35\x3D]")
+
+
+def stored_vtable(f):
+    """The class whose vtable f loads first (a destructor resets this to its own class's vtable), or None."""
+    o = off(f)
+    for m in LEA_RIP.finditer(d, o, o + 0x40):
+        cls = vt_cls.get(f + m.end() + 4 - o + i32(m.end()))
+        if cls:
+            return cls
+    return None
+
+
+dtors = set()  # what deleting destructors call: a class's own destructor, or a base's when its own is trivial
+for f, uses in slot0.items():
+    tgt = deleting_dtor(f)
+    if tgt is None:
+        continue
+    _, cls = min(uses)  # folded: name it after the most-base class, as for vfN
+    add(f, f"{cls}::`scalar deleting destructor'" + (f"_x{len(uses)}" if len(uses) > 1 else ""))
+    if tgt:
+        dtors.add(tgt)
+for tgt in dtors:
+    cls = stored_vtable(tgt)
+    if cls:  # none: no vtable store to tell whose destructor it is
+        add(tgt, f"{cls}::~{last_part(cls)}")
+done("destructors")
 
 occ = {}  # function rva -> [(slot count, class, slot)]
 for cls, slots in vtables:

@@ -745,6 +745,7 @@ What the code shows about the flags:
 | C++ exceptions (`/EH`) | functions with destructors to run have `__CxxFrameHandler3` unwind data |
 | `/GS` | about 1,800 functions (those with local arrays) load `__security_cookie` in the prologue and call `__security_check_cookie` (`game+0xF182E0`) before returning |
 | `/O2` | standard library code compiled with `/O2 /arch:AVX` matches the game byte for byte (below) |
+| Per-library flags | the C libraries linked in kept their own: zlib 1.2.7 matches built with `/O1`, and SQLite 3.6.19 built with `/Od` (no optimisation) and `SQLITE_THREADSAFE=0` |
 | `/OPT:ICF` | identical functions were folded into one, so one body often answers to many names: the `vfshared_...` and "or N other" names in the [game symbols](#symbols-for-the-game-tried-on-a-platform-dump) |
 
 What follows from it:
@@ -773,6 +774,8 @@ CPU. Patterns you'll meet:
 | `mov [rsp+0x18], rbp` / `push rsi` ... `sub rsp, 0x90` / `vmovaps [rsp+0x80], xmm6` | a prologue: home-space save, pushes, frame, then the non-volatile `xmm6`-`xmm15` saved |
 | `vmovaps`, `vandps`, `vcvttss2si` everywhere | AVX (VEX) encodings even for plain SSE work; normal for this build |
 | `mov rax, [rcx]` then `call [rax+N]` | a virtual call, slot `N/8` |
+| in vtable slot 0: `call` / `test bl, 1` / `je` / `call` (the free) / `mov rax, rdi` / `ret` | a scalar deleting destructor: it runs the destructor it calls first, then frees the object when bit 0 of `edx` is set |
+| `lea rax, [vtable]` / `mov [rcx], rax` at the very start | usually a destructor, resetting the object's vtable to its own class's before it tears down (a constructor does the same, but after calling its base class's constructor) |
 | an epilogue (`add rsp`, `pop`) followed by `jmp` to another function | a tail call: the function hands over to another one |
 | `call [rip+disp]` | a call through an import slot in `.rdata` (`msvcp110`, `kernelx`, `EtwPlus` and others) |
 | `cmp rdx, -2` ... `lea rcx, "string too long"` ... `call [__imp_?_Xlength_error]` ... `int3` | an inlined `std::string` length check |
