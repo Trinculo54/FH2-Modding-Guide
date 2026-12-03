@@ -271,8 +271,19 @@ $ python lookup.py <pdb folder> forza_durango_release_final.exe 0x1412CC7A0
 0x1412CC7A0: CollisionWorld::GetPolys+0x70 (size 0x4e0)
 ```
 
-`lookup.py` and lldb were tried on a platform dump. WinDbg, Visual Studio and x64dbg are untested; WinDbg should
-work through the `.reload` line in 15.2.
+In Ghidra (tried with 12.2, headless, through the same PDB analyser the menus use), the exe is an ordinary file,
+so no module trick is needed. Import
+`forza_durango_release_final.exe`, then either put the PDB beside the exe before the first auto-analysis, or use
+**File > Load PDB File** afterwards. The PDB Universal analyser takes about 20 seconds. It creates all 170,286
+functions, so every function start is known before Ghidra's own analysis runs, and names them from the PDB.
+Function bodies come from Ghidra's own disassembly. Where it follows the code, they match the PDB's sizes, for
+example `0x4E0` for `CollisionWorld::GetPolys`. Ghidra writes spaces in names as `_` (`std::_Median<int_*>`), and
+warns about a few dozen C++/CX vtable names it can't parse; both are harmless.
+
+The PDB is also offered ready-made as a [release download](https://github.com/Trinculo54/FH2-Modding-Guide/releases).
+
+`lookup.py` and lldb were tried on a platform dump, and Ghidra on the exe. WinDbg, Visual Studio, x64dbg and IDA are
+untested; WinDbg should work through the `.reload` line in 15.2.
 
 ## 15.4 Probe mods
 
