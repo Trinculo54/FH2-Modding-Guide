@@ -33,3 +33,6 @@
 0x0F18264 __GSHandlerCheckCommon
 0x0F18564 __report_gsfailure
 0x2E68520 __security_cookie
+
+; CRT start-up, read from the disassembly: return _onexit(f) ? 0 : -1
+0x0F17D28 atexit
