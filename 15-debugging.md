@@ -251,7 +251,8 @@ holds names and function sizes only, no types or source lines. The names come fr
 methods and properties the game registers with its own reflection system, constructors and destructors told by
 the vtables they store, the strings the game logs, the addresses in this guide and in open mods, and `names.txt`.
 A virtual function named in one class gives its name to the same slot of every related class. Every other
-function is `sub_<address>`, and the pieces split off a function are `Function$chunkN`.
+function is `sub_<address>`. The pieces split off a function are `Function$chunkN`, and its catch blocks and
+unwind actions, which the linker puts far away from it, are `Function$catch$N` and `Function$dtor$N`.
 
 Because the game isn't a module, give it one, then look addresses up. In lldb, with the exe and the PDB in the
 current folder:

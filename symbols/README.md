@@ -48,7 +48,10 @@ At each address the first of these wins:
 
 1. **`names.txt`:** names people have worked out by hand. Add yours here (see below).
 2. **The exe's exports and imports:** mostly FMOD's API, plus `__imp_...` for every imported function's slot.
-3. **RTTI vtables:** every class's vtable, as `Class::`vftable'`.
+3. **RTTI vtables and records:** every class's vtable, as `Class::`vftable'`, and RTTI's own records under
+   the names the compiler gives them: ``Class `RTTI Type Descriptor'``, ``Class::`RTTI Complete Object
+   Locator'`` (what the pointer just before a vtable points at), ``Class::`RTTI Class Hierarchy Descriptor'``
+   and ``Class::`RTTI Base Class Array'``.
 4. **`names-reflect.txt`:** the game has its own reflection system (the `RTTI` namespace), and about 1,000
    classes register their methods and properties with it by name, each with a pointer to its code. `derive.py`
    reads those registrations, so these are the developers' own names: `Class::Method`, and
@@ -75,6 +78,19 @@ At each address the first of these wins:
      looks like its base class's.
    - **Thunks:** `` `vcall'{N}`` jumps to the virtual function at offset N in the vtable; a function named
      after an import (`memcpy`) is the jump to that import.
+   - **Deferred calls:** calls into the render and audio threads are queued. The class that carries the
+     arguments is named after the interface and method it will call
+     (`CTrackPresentationDeferred::CParams1ITrackPresentationResetObjectPose`), and the small function queued
+     with it calls that method through the real object's vtable. That function is
+     ``CTrackPresentationDeferred::ResetObjectPose`deferred call'``, and the vtable offset it uses gives the
+     interface's slot for the method (`slots-code.txt`, used in step 10). The slot is only taken where the
+     queueing class's own method sits in the same slot.
+   - **The UI library's types:** AVUI keeps an `AVUI::Type` object for each UI class, built at start-up from
+     the class's name. The object is ``Class::`AVUI type'``, the function that builds it
+     ``Class::`AVUI type initializer'``, and the stub that destroys it at exit
+     ``Class::`AVUI type atexit destructor'``.
+   - **FMOD Studio's command table:** the two functions listed beside each recordable API call's name:
+     ``FMOD::Studio::System::getBank`command parser'`` and ``...`command function 2'``.
 8. **"Class::Method" strings the game logs:** a function gets the name when it is the only one that uses that
    string. A few of these (`PartyManager::State`, `...::RouteType`) name an enum the function prints, not the
    function itself.
@@ -82,21 +98,29 @@ At each address the first of these wins:
    missing.
 10. **Virtual functions named through their hierarchy:** a derived class's vtable starts with its base's
     slots in the same order, so when slot N has a name in one class, the function in slot N of every related
-    class is its version of the same method. The names come from three places: `slots.txt`, hand-kept vtable
+    class is its version of the same method. The names come from four places: `slots.txt`, hand-kept vtable
     layouts taken from headers (`std::function`'s holder, `shared_ptr`'s control block, C++/CX objects);
-    `slots-reflect.txt`, the virtual methods the reflection code registers; and any name above that belongs to
-    a function sitting in a vtable. So one known `Update` names the `Update` of every class derived from the
+    `slots-reflect.txt`, the virtual methods the reflection code registers; `slots-code.txt`, the interface
+    methods the deferred calls go to; and any name above that belongs to a function sitting in a vtable. So one known `Update` names the `Update` of every class derived from the
     same base. `A (or B)` is one body the linker merged for two slots. ``Name`adjustor{N}'`` is the small
     thunk a second base class's vtable holds, which moves the object pointer back by N and jumps to `Name`.
 11. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
     `_xN` means N vtables share it. `vfshared_...` means it sits in different slots, usually a tiny function
     the linker merged (`return 0;` and the like), so it has no owner.
-12. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
-    data that `derive.py` saw called, jumped to or pointed at (`functions-found.txt`, about 10,500 small leaf
+12. **Catch blocks and unwind actions:** a function with a `try` block, or with objects to destroy when an
+    exception passes through, has small pieces of code for that ("funclets") which the linker puts far away
+    from it. The C++ exception data lists them for each function, so they are named after it:
+    `Function$catch$0`, `Function$dtor$0`, `$dtor$1` and so on, numbered by address. About 89,000 of them, and
+    72,000 had no symbol at all. One the linker merged for several functions has no single owner and reads
+    `dtor$<address>_xN` or `catch$<address>_xN`, N being how many functions use it. A "Class::Method" string
+    that only a catch block uses names the function the catch block belongs to.
+13. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
+    data that `derive.py` saw called, jumped to or pointed at (`functions-found.txt`, about 10,400 small leaf
     functions). Without these, an address in an unnamed function would show as the nearest name plus a big,
     misleading offset.
 
-Of about 235,000 names, some 72,000 are real names and not `vfN` or `sub_` placeholders.
+Of about 418,000 names, some 108,000 are RTTI records, 89,000 are catch blocks and unwind actions, and
+some 79,000 are real names of code and vtables; the rest are `vfN` and `sub_` placeholders.
 
 Pieces split off a function (about 22,500) are named after it: `Parent$chunk1`, `$chunk2` and so on, by
 address. Most continue the same function's code, split where its unwind state changes.
@@ -131,8 +155,8 @@ To read the names out of the game's code again (after changing `derive.py` or `s
 python derive.py "C:\path\to\forza_durango_release_final.exe"
 ```
 
-That rewrites `names-reflect.txt`, `slots-reflect.txt`, `names-code.txt` and `functions-found.txt` in about
-half a minute. It needs the capstone disassembler (`pip install capstone`). To add a vtable layout you know,
+That rewrites `names-reflect.txt`, `slots-reflect.txt`, `slots-code.txt`, `names-code.txt` and
+`functions-found.txt` in about half a minute. It needs the capstone disassembler (`pip install capstone`). To add a vtable layout you know,
 add lines to `slots.txt`: the slot number, then `Class::Method`.
 
 To gather names from source code and notes on your own disk:

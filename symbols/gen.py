@@ -6,8 +6,9 @@ and names-libref.txt (library code matched by its bytes, and what that code call
 (constructors, destructors and thunks, from what the
 code does), "Class::Method" strings, destructors (from vtable slot 0), virtual functions whose name is known
 for another class of the same hierarchy (slots.txt, slots-reflect.txt and the names above), the remaining
-RTTI virtual functions as Class::vfN, and finally every other function as sub_<address>, so an address
-never shows as a far-off named function plus a big offset.
+RTTI virtual functions as Class::vfN, catch blocks and unwind actions as Function$catch$N and
+Function$dtor$N (from the C++ exception data), and finally every other function as sub_<address>, so an
+address never shows as a far-off named function plus a big offset.
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
 Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
@@ -175,6 +176,18 @@ for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build ke
             vt_cls[p + 8 - vs[3] + vs[1]] = cls
 
 done("RTTI vtables")
+# RTTI's own records, under the names the compiler gives them: each class's type descriptor, hierarchy
+# descriptor and base class array, and each vtable's complete object locator (what vtable[-1] points at)
+for c, (td, offset, chd) in cols.items():
+    add(c, "??_R4" + vft_mangled(c)[4:])
+    add(u32(off(c) + 12), f"??_R0{td[1:]}@8")
+    add(chd, f"??_R3{td[4:]}8")
+    arr = u32(off(chd) + 12)
+    add(arr, f"??_R2{td[4:]}8")
+    for k in range(u32(off(chd) + 8)):  # the base classes' type descriptors: some have no vtable of their own
+        base_td = u32(off(u32(off(arr) + 4 * k)))
+        add(base_td, f"??_R0{cstr(base_td + 16)[1:]}@8")
+done("RTTI records")
 read_names("names-reflect.txt")  # derive.py: methods and properties the game's reflection code registers
 done("reflection")
 read_names("names-found.txt")  # harvest.py: names from mod source code and notes
@@ -204,6 +217,38 @@ def owner(begin, unwind):  # follow chained unwind info from a split-off chunk t
 
 
 owner_of = {b: owner(b, u) for b, _, u in pdata}
+
+# C++ exception data. A function with objects to destroy or a try block has a FuncInfo record (found through its
+# unwind info) listing its "funclets": the catch blocks, and one small piece of code per object that destroys
+# it when an exception passes through. The linker puts them far from the function, so each needs a name.
+funcinfo = {}  # FuncInfo rva -> [the .pdata entries that use it, {funclet rva: "catch" or "dtor"}]
+for b, _, u in pdata:
+    o = off(u) if not u & 1 else None
+    if o is None or d[o] >> 3 & 4 or not d[o] >> 3 & 3:  # chained to its parent, or no handler
+        continue
+    o += 4 + 2 * (d[o + 2] + (d[o + 2] & 1))  # past the unwind codes: the handler, then its data
+    fi = off(u32(o + 4))
+    if fi is None or not 0x19930520 <= u32(fi) <= 0x19930522:  # not __CxxFrameHandler3's FuncInfo
+        continue
+    if u32(o + 4) not in funcinfo:
+        found = {}
+        for k in range(u32(fi + 4)):  # the unwind map: (state to go to, action)
+            action = u32(off(u32(fi + 8)) + 8 * k + 4)
+            if action:
+                found[action] = "dtor"
+        for k in range(u32(fi + 12)):  # try blocks, each with its catch handlers
+            t = off(u32(fi + 16)) + 20 * k
+            for j in range(u32(t + 12)):
+                found[u32(off(u32(t + 16)) + 20 * j + 12)] = "catch"
+        funcinfo[u32(o + 4)] = [[], {a: k for a, k in found.items() if is_code(a)}]
+    funcinfo[u32(o + 4)][0].append(b)
+funclets = {}  # funclet rva -> {function it belongs to: kind}
+for users_, found in funcinfo.values():
+    for b in users_:
+        if b not in found:  # a catch block has its own .pdata entry with the same FuncInfo: not a parent
+            for a, k in found.items():
+                funclets.setdefault(a, {})[owner_of[b]] = k
+home = {a: next(iter(ps)) for a, ps in funclets.items() if len(ps) == 1}  # funclet -> its one function
 classes = {cls for cls, _ in vtables}  # a string that names a class is a type name, not a function
 fn_str = {}  # string rva -> the name in it
 for vs in (s for s in sections if s[0] in (".rdata", ".data")):
@@ -220,7 +265,8 @@ for m in re.finditer(rb"[\x48\x4C]\x8D[\x05\x0D\x15\x1D\x25\x2D\x35\x3D]", d[tex
     if s in fn_str:
         k = bisect.bisect_right(starts, at) - 1
         if k >= 0 and pdata[k][0] <= at < pdata[k][1]:
-            users.setdefault(s, set()).add(owner_of[pdata[k][0]])
+            f = owner_of[pdata[k][0]]
+            users.setdefault(s, set()).add(home.get(f, f))  # a string a catch block logs counts for its function
 by_func = {}
 for s, fs in users.items():
     if len(fs) == 1:  # used from several functions: probably inlined, so no one owner
@@ -352,7 +398,7 @@ def vote(key, rank, method):
 
 
 exact, prefixes = {}, []  # class name -> [(rank, slot, method)]; and the same for "Name<*>" patterns
-for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt")):  # "<slot> <Class>::<Method>" lines
+for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt"), (2, "slots-code.txt")):  # "<slot> <Class>::<Method>" lines
     path = os.path.join(HERE, fn)
     for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         line = line.split(";")[0].split(None, 1)
@@ -437,7 +483,19 @@ for f, uses in occ.items():
         add(f, f"{cls}::vf{k}" + (f"_x{len(uses)}" if len(uses) > 1 else ""))
 done("RTTI virtual functions")
 
-# ---- 4. every remaining function: the ones in .pdata, and those derive.py found without unwind data ----
+# ---- 4. funclets, then every remaining function: in .pdata, or found by derive.py without unwind data ----
+# Function$catch$N and Function$dtor$N, numbered by address. One the linker folded for several functions has
+# no single owner: catch$<address>_xN or dtor$<address>_xN, N being how many functions use it.
+numbers = {}
+for a in sorted(funclets):
+    if len(funclets[a]) > 1:
+        kinds = set(funclets[a].values())
+        add(a, f"{'catch' if 'catch' in kinds else 'dtor'}${BASE + a:X}_x{len(funclets[a])}")
+    else:
+        (top, kind), = funclets[a].items()
+        n = numbers[(top, kind)] = numbers.get((top, kind), -1) + 1
+        add(a, f"{names.get(top, f'sub_{BASE + top:X}')}${kind}${n}")
+done("exception funclets")
 path = os.path.join(HERE, "functions-found.txt")
 for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
     line = line.split(";")[0].strip()

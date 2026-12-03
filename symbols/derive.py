@@ -1,4 +1,4 @@
-"""Find names by reading the game's code, for gen.py. Writes three lists next to this script:
+"""Find names by reading the game's code, for gen.py. Writes these lists next to this script:
 
 names-reflect.txt   The game has its own reflection system (namespace RTTI). Every class that takes part
                     registers its methods and properties by name, with a pointer to the code, so those names
@@ -6,6 +6,8 @@ names-reflect.txt   The game has its own reflection system (namespace RTTI). Eve
 slots-reflect.txt   Reflected methods that are virtual are registered through a small thunk that calls a
                     vtable slot. Those give "slot N of this class is called Name", which gen.py carries to
                     every class in the hierarchy.
+slots-code.txt      The same kind of fact from the classes that queue calls for the render and audio threads,
+                    whose names spell out the interface and method they call.
 names-code.txt      Constructors and destructors, told by the vtables they store into the object and in which
                     order; the import and virtual-call thunks; and sub_<address> for functions that have no
                     unwind data (so no .pdata entry) but that code calls or takes the address of.
@@ -120,6 +122,7 @@ def bases_of(chd):  # the class itself first, then every base: (TypeDescriptor n
 
 vts = {}  # vtable rva -> (class TypeDescriptor name, offset in the object, slots)
 bases = {}  # class -> its base classes
+base_at = {}  # class -> [(the class or a non-virtual base, its offset in the object)]
 for vs in (s for s in sections if s[0] in (".rdata", ".data")):
     v0, v1 = vs[3], vs[3] + vs[4]
     for p in range(v0 - v0 % 8, v1 - 8, 8):
@@ -134,6 +137,7 @@ for vs in (s for s in sections if s[0] in (".rdata", ".data")):
             td, offset, chd = cols[c]
             vts[p + 8 - vs[3] + vs[1]] = (td, offset, slots)
             bases[td] = {b[0] for b in bases_of(chd)[1:]}
+            base_at[td] = [(b[0], b[1]) for b in bases_of(chd) if b[2] == -1]
 virtual = {f for _, _, slots in vts.values() for f in slots}
 print(f"{len(vts)} vtables, {len(bases)} classes, {len(pdata)} .pdata ranges")
 
@@ -477,10 +481,10 @@ def deleting(f):
     return (tgt if tgt and is_code(tgt) else 0), free
 
 
-occ = collections.defaultdict(list)  # function -> [(slot count, class name, slot, class)]
-for td, _, slots in vts.values():
+occ = collections.defaultdict(list)  # function -> [(slot count, class name, slot, class, offset in the object)]
+for td, offset, slots in vts.values():
     for k, f in enumerate(slots):
-        occ[f].append((len(slots), cls_name(td), k, td))
+        occ[f].append((len(slots), cls_name(td), k, td, offset))
 shape = {f: deleting(f) for f in occ}
 frees = collections.Counter(r[1] for f, r in shape.items() if r and any(u[2] == 0 for u in occ[f]))
 frees = {t for t, n in frees.items() if t is not None and n >= 20}  # what slot 0's deleting destructors free with
@@ -558,6 +562,123 @@ def last_part(cls):  # "A::B<C::D>" -> "B<C::D>"
     return cls
 
 
+# ---- deferred calls -------------------------------------------------------------------------------
+# Calls into the render and audio threads are queued. XDeferred::Method packs its arguments into an object of
+# class XDeferred::CParams<n><Interface><Method> and queues it with a small function that later, on the other
+# thread, calls the real object's virtual Method: "mov rax,[rcx]; ...; jmp [rax+N]". N gives Interface's vtable
+# slot for Method. XDeferred implements the same interface, so its own Method must sit in that slot too:
+# where it does not, nothing is taken.
+PARAMS = re.compile(r"^(.*)::CParams\d+(\w+)$")
+by_last = collections.defaultdict(set)  # "IFoo" -> every class or base class called that, with its namespace
+for td in set(bases) | {b for bs in bases.values() for b in bs}:
+    by_last[cls_name(td).rsplit("::", 1)[-1]].add(cls_name(td))
+
+
+def virtual_call(f):  # the slot that a function starting "mov rax,[rcx]" calls or jumps through, else None
+    o = off(f)
+    if d[o:o + 3] != b"\x48\x8b\x01":
+        return None
+    for k, (_, _, mn, ops) in enumerate(md.disasm_lite(d[o + 3:o + 0x60], BASE + f + 3)):
+        if mn in ("jmp", "call"):
+            m = re.match(r"^qword ptr \[rax(?: \+ (0x[0-9a-f]+|\d+))?\]$", ops)
+            return int(m.group(1) or "0", 0) // 8 if m else None
+        if k > 12 or mn == "ret" or GPR.get(ops.split(",")[0]) == "rax":
+            return None
+    return None
+
+
+code_in = collections.defaultdict(set)  # function -> the code addresses it loads
+for at, t, f, _ in leas:
+    if is_code(t):
+        code_in[f].add(t)
+deferred = collections.defaultdict(set)  # (interface, slot) -> {method}
+runner = collections.defaultdict(set)  # the queued function -> {name}
+proxy = {}
+left_out = collections.Counter()
+for f, vs in loads.items():
+    for v in vs:
+        m = PARAMS.match(cls_name(vts[v][0]))
+        if not m or f == vts[v][2][0]:  # not a parameter class, or its deleting destructor
+            continue
+        owner_cls, rest = m.groups()
+        fits = [c for last, cs in by_last.items() if rest.startswith(last) and rest[len(last):len(last) + 1].isupper()
+                and len(cs) == 1 for c in cs]
+        if not fits:
+            left_out["no interface of that name"] += 1
+            continue
+        iface = max(fits, key=lambda c: len(c.rsplit("::", 1)[-1]))  # the longest interface name that fits
+        method = rest[len(iface.rsplit("::", 1)[-1]):]
+        # the function that queues the call: f itself, or f's callers when f is the parameter class's constructor
+        for q in ({c for _, c in callers.get(f, [])} if kind.get(f) == ("ctor", vts[v][0]) else {f}):
+            runs = {t: virtual_call(t) for t in code_in[q]}
+            ran = {n for n in runs.values() if n is not None}
+            # its own slot counts where it sits in the vtable the class has for that interface
+            own = {u[2] for u in occ.get(q, []) if any(cls_name(bt) == iface and at == u[4] for bt, at in base_at[u[3]])}
+            if len(ran | own) != 1 or (q in occ and not own):
+                left_out["no slot found" if not ran | own else "slots disagree"] += 1
+                continue
+            n = (ran | own).pop()
+            deferred[(iface, n)].add(method)
+            for t, k in runs.items():
+                if k == n:
+                    runner[t].add(f"{owner_cls}::{method}`deferred call'")
+            if q not in occ:
+                proxy[q] = f"{owner_cls}::{method}"
+left_out["two methods for one slot"] = sum(1 for v in deferred.values() if len(v) > 1)
+deferred = {k: next(iter(v)) for k, v in deferred.items() if len(v) == 1}
+print(f"deferred calls: {len(deferred)} interface slots named, {len(runner)} queued functions; left out: {dict(left_out)}")
+
+# ---- the UI library's types ----------------------------------------------------------------------
+# AVUI keeps an AVUI::Type object for each class, built at start-up by a small function:
+#   AVUI::Type::Type(&object, "Class", the base class's type, ...), then atexit(a stub that destroys it).
+ATEXIT = 0xF17D28  # names.txt: atexit
+QUALIFIED = re.compile(r"^[A-Za-z_]\w*(::[A-Za-z_]\w*)*$")
+to_atexit = sorted(at for at, t, _ in calls + jmps if t == ATEXIT)
+type_sites = collections.defaultdict(list)  # function -> [(call, class name, type object)]
+for ctor in [f for f, (_, td) in kind.items() if cls_name(td) == "AVUI::Type"]:
+    for at, f in callers.get(ctor, []):
+        k = bisect.bisect_left(call_at, at) - 1
+        lo = max(f, at - 0x40, calls[k][0] + 5 if k >= 0 and calls[k][2] == f else 0)
+        name = obj = None
+        for _, t, _, reg in leas[bisect.bisect_left(lea_at, lo):bisect.bisect_left(lea_at, at)]:
+            if reg == "rdx":
+                name = ascii_at(t)
+            elif reg == "rcx" and not is_code(t):
+                obj = t
+        if name and obj and QUALIFIED.match(name):
+            type_sites[f].append((at, name, obj))
+avui = {}  # rva -> (name, note)
+claimed = collections.Counter(obj for lst in type_sites.values() for _, _, obj in lst)
+for f, lst in type_sites.items():
+    for at, name, obj in lst:
+        if claimed[obj] > 1:
+            continue
+        avui[obj] = (f"{name}::`AVUI type'", "the AVUI::Type object of the class")
+        j = bisect.bisect_left(to_atexit, at)
+        if j < len(to_atexit) and to_atexit[j] - at <= 0x30:  # the stub handed to atexit right after
+            stubs = [t for la, t, _, reg in leas[bisect.bisect_left(lea_at, at):bisect.bisect_left(lea_at, to_atexit[j])]
+                     if reg == "rcx" and is_code(t)]
+            if len(stubs) == 1:
+                avui[stubs[0]] = (f"{name}::`AVUI type atexit destructor'", "handed to atexit after the type is built")
+        if len(lst) == 1 and f in ends and ends[f] - f <= 0x80:
+            avui[f] = (f"{name}::`AVUI type initializer'", "builds the class's AVUI::Type at start-up")
+print(f"AVUI types: {sum(1 for v in avui.values() if v[0].endswith('type' + chr(39)))} type objects, {len(avui)} names")
+
+# ---- FMOD Studio's command table ------------------------------------------------------------------
+# One row per API call that can be recorded and replayed: its name, then two functions. The first reads the
+# command back (it is from fmod_asynccommandparser.cpp); what the second does was not looked into.
+COMMANDS = 0x2F792F0
+p_ = off(COMMANDS)
+while True:
+    name, f1, f2 = (struct.unpack_from("<3Q", d, p_))
+    text_ = ascii_at(name - BASE) if BASE < name < BASE + 0x3A18000 else None
+    if not text_ or not is_code(f1 - BASE) or not is_code(f2 - BASE) or "::" not in text_:
+        break
+    avui.setdefault(f1 - BASE, (f"FMOD::Studio::{text_}`command parser'", "FMOD Studio command table, first function"))
+    avui.setdefault(f2 - BASE, (f"FMOD::Studio::{text_}`command function 2'", "FMOD Studio command table, second function"))
+    p_ += 24
+print(f"FMOD Studio commands: {(p_ - off(COMMANDS)) // 24}")
+
 # ---- thunks and functions without unwind data ----------------------------------------------------
 imports = {}  # IAT slot rva -> function name
 o = off(dirs[1][0])
@@ -582,6 +703,19 @@ for t in sorted(targets):
         code_names[t] = (f"`vcall'{{{vcall_slot(t) * 8}}}", f"calls virtual function {vcall_slot(t)}")
     elif not in_pdata(t) and t not in virtual:
         leaf.append(t)
+for m in re.finditer(rb"\xff\x25", d[text[3]:text[3] + text[4]]):  # import thunks nothing calls directly
+    t = text[1] + m.start()
+    if not in_pdata(t) and t + 6 + i32(text[3] + m.start() + 2) in imports:
+        code_names.setdefault(t, (imports[t + 6 + i32(text[3] + m.start() + 2)], "import thunk"))
+for t, v in avui.items():
+    code_names[t] = v
+for t, ns in runner.items():
+    if len(ns) == 1 and t not in code_names:
+        code_names[t] = (next(iter(ns)), "calls the virtual function on the other thread")
+        if t in leaf:
+            leaf.remove(t)
+for f, n in proxy.items():
+    code_names[f] = (n, "queues the call")
 for f, (k, td) in kind.items():
     c = cls_name(td)
     code_names[f] = (f"{c}::{last_part(c)}", "constructor: stores its vtable last and returns this")
@@ -624,6 +758,10 @@ write("slots-reflect.txt",
       "; Virtual functions the game's reflection code registers, found by derive.py: <slot> <Class>::<Name>.\n"
       "; Generated; edit slots.txt instead.\n",
       [f"{slot} {cls}::{name}" for cls, slot, name in sorted(slot_names)])
+write("slots-code.txt",
+      "; Virtual functions named by derive.py from the deferred-call classes (XDeferred::CParams<n><Interface>\n"
+      "; <Method>): <slot> <Interface>::<Method>. Generated; edit slots.txt instead.\n",
+      [f"{n} {iface}::{method}" for (iface, n), method in sorted(deferred.items())])
 write("names-code.txt",
       "; Names found by derive.py from what the code does: <RVA> <name> ; <why>. Generated; edit names.txt instead.\n",
       [f"0x{f:07X} {n} ; {note}" for f, (n, note) in sorted(code_names.items())])
