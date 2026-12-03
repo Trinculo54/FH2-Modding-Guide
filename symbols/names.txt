@@ -1,0 +1,28 @@
+; Names for the game exe's PDB, one per line: <RVA> <name>
+; RVA = address - 0x140000000. These win over every automatic name at the same address.
+; Lines starting with ; are comments. Add what you learn; rerun gen.py.
+
+; WreckingBall (src/wreckingball.cpp)
+0x1871B90 ProceduralModelsData::Serialize
+0x1881EC0 std::vector<Procedural::Group>::resize
+0x036A330 CWorldCollObjMan::AddCell
+0x0368D90 CWorldCollObjMan::SpawnCell
+0x0368C60 CWorldCollObjMan::MakeDynamic
+0x036AC80 CWorldCollObjMan::BreakIntoPieces
+0x0384C00 CWorldCollObjMan::Update
+0x12CC1A0 CollisionTemplate::QueryGrid
+0x12B2500 CollisionInstance::LoadTemplateHolder
+0x1874600 ProceduralModels::DecodeInstance
+0x12CC730 CollisionWorld::GetPolys
+0x1377B50 TrackPresentation11::~TrackPresentation11
+0x037A7D0 CWorldCollObjMan::RecycleFarthestPiece
+
+; Universal Radio (include/fh2/offsets.hpp)
+0x1997740 FMOD::System::createSound
+0x199F510 FMOD::Sound::getSubSound
+0x199FBE0 FMOD::Sound::getUserData
+0x03229C0 operator_new
+
+; Achievements
+0x0323310 MakeDisplayString
+0x0755330 HudNotification::Show

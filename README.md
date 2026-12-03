@@ -37,6 +37,13 @@ Extra Options plugin has to do instead.
 
 New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11 and 14 as a reference, 15 to find what isn't listed, and 13 when things go wrong.
 
+## Game symbols
+
+The [`symbols`](symbols/) folder builds a PDB for the game exe, with about 220,000 names and every function's size,
+so debuggers, crash dumps and disassemblers show `CollisionWorld::GetPolys+0x70` instead of a bare address. Add the
+names you work out to its `names.txt`. [Chapter 15](15-debugging.md#symbols-for-the-game-tried-on-a-platform-dump)
+shows how to load it.
+
 ## The one game build
 
 Every address in this guide is for `forza_durango_release_final.exe` of **24 Nov 2015** (PE TimeDateStamp
