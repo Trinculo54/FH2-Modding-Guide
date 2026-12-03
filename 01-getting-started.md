@@ -15,6 +15,7 @@ Every address in this guide, and in every FH2 mod, is for one file only:
 | PE TimeDateStamp | `0x565501ED` |
 | SizeOfImage | `0x3A18000` |
 | Preferred image base | `0x140000000` |
+| Built with | Visual C++ 2012 family, compiler and linker build 65501 ([15.6](15-debugging.md#how-the-exe-was-built)) |
 
 Addresses are written as an RVA, `game+0x12CC730`, or as the absolute address at the preferred base, `0x1412CC730`.
 They are the same place. Always work from the base the loader hands you, never from the constant `0x140000000`:
@@ -146,8 +147,10 @@ The exe is a gift to modders: it isn't packed, and much of the C++ type informat
   ```
   llvm-objdump -d --no-show-raw-insn --start-address=0x1412CC730 --stop-address=0x1412CC800 forza_durango_release_final.exe
   ```
-- **The STL is MSVC 2012's.** Layouts for `std::string`, `vector`, `shared_ptr`, `list` and `deque` are in
-  [chapter 8](11-structures.md).
+- **The STL is MSVC 2012's.** Layouts and sizes for `std::string`, `vector`, `shared_ptr`, `list`, `map`,
+  `deque`, `unordered_map` and more are in [chapter 11](11-structures.md#1110-the-games-stl-msvc-2012).
+- **Know how it was built.** The compiler build, the flags the code shows and what follows from them are in
+  [15.6](15-debugging.md#how-the-exe-was-built).
 - **Probe in game before you build a feature.** A small mod that logs what a hook sees (with a hotkey to dump
   state) answers in one run what hours of static reading may not. Log plain sentences you can search later.
 - **Test offline where you can.** A harness that maps the real exe from disk and calls your code against a fake

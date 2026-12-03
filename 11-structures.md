@@ -167,16 +167,23 @@ already uses (RB changes camera, Y rewinds) is in [chapter 8](08-hooks-ui-camera
 
 ## 11.10 The game's STL (MSVC 2012)
 
-The game was built with Visual C++ 2012. Its containers are laid out like this (x64):
+The game was built with Visual C++ 2012 and its STL, `MSVCP110` ([15.6](15-debugging.md#how-the-exe-was-built)).
+Its containers are laid out like this (x64). The sizes and the offsets marked *compiler* were read back from code built
+with a compiler of the game's own build; the rest were found in the game.
 
-| Type | Layout |
-|---|---|
-| `std::string` | 0x20 bytes: 16 bytes inline text or a pointer; size at `+0x10`; capacity at `+0x18`; inline while capacity < 16 |
-| `std::wstring` | as `std::string`, inline while capacity < 8 |
-| `std::vector<T>` | three pointers: first, last, end of storage |
-| `std::shared_ptr<T>` | `{ptr, ctrl}`; the control block has uses at `+8`, weak references at `+0xC`; its vtable slot 0 is `_Destroy`, slot 1 `_Delete_this` |
-| `std::list<T>` | a sentinel node: next at `+0`, prev at `+8`, value at `+0x10` in each node |
-| `std::deque<int>` | map, map size, offset, size; four ints a block |
+| Type | Size | Layout |
+|---|---|---|
+| `std::string` | 0x20 | 16 bytes inline text or a pointer; size at `+0x10`; capacity at `+0x18`; inline while capacity < 16 |
+| `std::wstring` | 0x20 | as `std::string`, inline while capacity < 8 |
+| `std::vector<T>` | 0x18 | three pointers: first, last, end of storage |
+| `std::shared_ptr<T>` | 0x10 | `{ptr, ctrl}`; the control block has uses at `+8`, weak references at `+0xC`; its vtable slot 0 is `_Destroy`, slot 1 `_Delete_this` |
+| `std::unique_ptr<T>` | 0x8 | the pointer |
+| `std::list<T>` | 0x10 | sentinel node pointer at `+0`, size at `+8`; in each node next at `+0`, prev at `+8`, value at `+0x10` |
+| `std::map<K,V>`, `std::set<K>` | 0x10 | head (sentinel) node pointer at `+0`, size at `+8` (*compiler*) |
+| `std::deque<T>` | 0x28 | iterator proxy pointer at `+0`, then map `+8`, map size `+0x10`, offset `+0x18`, size `+0x20` (*compiler*); four ints a block |
+| `std::unordered_map<K,V>`, `std::unordered_set<K>` | 0x40 | a `std::list` of all elements at `+0` (size at `+8`), a `std::vector` of bucket iterators at `+0x10`, mask at `+0x28`, bucket count at `+0x30`, max load factor (float) at `+0x38` (*compiler*) |
+| `std::function<F>` | 0x20 | inline storage, then the pointer to the callable's wrapper at `+0x18` (null when empty) (*compiler*) |
+| `std::mutex`, `std::recursive_mutex` | 0x8 | a pointer to the runtime's mutex (*compiler*) |
 
 Functions that take a `std::string` by value free it themselves. Build such a string with the game's allocator
 (`operator new` at `0x1403229C0`), on a game thread, or the game will free memory it doesn't own.

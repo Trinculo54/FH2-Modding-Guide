@@ -1,0 +1,389 @@
+"""Make a PDB for forza_durango_release_final.exe (24 Nov 2015 build) that debuggers load as its own.
+
+Names come from, best first: names.txt, the exe's exports and imports, RTTI vtables, names-found.txt
+(from mod source and notes), "Class::Method" strings, RTTI virtual functions, and finally every .pdata
+function as sub_<address>, so an address never shows as a far-off named function plus a big offset.
+
+Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
+Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
+"""
+import bisect, ctypes, os, re, shutil, struct, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if len(sys.argv) < 2:
+    sys.exit(__doc__)
+EXE = sys.argv[1]
+PDBUTIL = os.environ.get("LLVM_PDBUTIL") or shutil.which("llvm-pdbutil")
+if not PDBUTIL:
+    sys.exit("llvm-pdbutil not found: put LLVM's bin folder on PATH or set LLVM_PDBUTIL")
+OUT = os.path.join(HERE, "out")
+BASE = 0x140000000
+
+d = open(EXE, "rb").read()
+u16 = lambda o: struct.unpack_from("<H", d, o)[0]
+u32 = lambda o: struct.unpack_from("<I", d, o)[0]
+i32 = lambda o: struct.unpack_from("<i", d, o)[0]
+u64 = lambda o: struct.unpack_from("<Q", d, o)[0]
+
+# ---- PE headers -------------------------------------------------------------------------------
+pe = u32(0x3C)
+nsec, optsz = u16(pe + 6), u16(pe + 20)
+stamp, opt = u32(pe + 8), pe + 24
+assert u16(opt) == 0x20B and u64(opt + 24) == BASE, "not the 64-bit exe this was written for"
+dirs = [(u32(opt + 112 + 8 * i), u32(opt + 116 + 8 * i)) for i in range(16)]
+sechdr_off = opt + optsz
+sections = []  # (name, va, vsize, rawptr, rawsize, characteristics)
+for i in range(nsec):
+    o = sechdr_off + 40 * i
+    sections.append((d[o:o + 8].rstrip(b"\0").decode(), u32(o + 12), u32(o + 8), u32(o + 20), u32(o + 16), u32(o + 36)))
+sec_raw = d[sechdr_off:sechdr_off + 40 * nsec]
+
+
+def sec_of(rva):
+    for i, s in enumerate(sections):
+        if s[1] <= rva < s[1] + max(s[2], s[4]):
+            return i
+    return None
+
+
+def off(rva):  # file offset of an RVA, or None if it has no file bytes
+    i = sec_of(rva)
+    if i is None:
+        return None
+    s = sections[i]
+    return s[3] + rva - s[1] if rva - s[1] < s[4] else None
+
+
+def cstr(rva):
+    o = off(rva)
+    return d[o:d.index(b"\0", o)].decode("latin-1")
+
+
+text = sections[0]
+assert text[0] == ".text"
+is_code = lambda rva: text[1] <= rva < text[1] + text[2]
+
+names = {}  # rva -> name; first writer wins, so add in priority order
+
+
+def add(rva, name):
+    if rva not in names and sec_of(rva) is not None:
+        names[rva] = name
+
+
+def read_names(fn):  # "<RVA> <name>" lines, the name is the rest of the line (templates have spaces); ; starts a comment
+    path = os.path.join(HERE, fn)
+    for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+        line = line.split(";")[0].split(None, 1)
+        if len(line) == 2:
+            add(int(line[0], 16), line[1].strip())
+
+
+# ---- 1. names.txt: hand-kept, beats everything -------------------------------------------------
+counts = {}
+
+
+def done(label):  # how many names a stage added, for the summary line
+    counts[label] = len(names) - sum(counts.values())
+
+
+read_names("names.txt")
+done("names.txt")
+
+# ---- 2. exports and imports --------------------------------------------------------------------
+erva, _ = dirs[0]
+if erva:
+    e = off(erva)
+    nnames, funcs, nameptrs, ords = u32(e + 24), u32(e + 28), u32(e + 32), u32(e + 36)
+    for k in range(nnames):
+        add(u32(off(funcs) + 4 * u16(off(ords) + 2 * k)), cstr(u32(off(nameptrs) + 4 * k)))
+irva, _ = dirs[1]
+o = off(irva)
+while u32(o + 12):
+    dll, thunks, iat = cstr(u32(o + 12)), u32(o) or u32(o + 16), u32(o + 16)
+    k = 0
+    while u64(off(thunks) + 8 * k):
+        t = u64(off(thunks) + 8 * k)
+        nm = f"{dll}!#{t & 0xFFFF}" if t >> 63 else cstr((t & 0x7FFFFFFF) + 2)
+        add(iat + 8 * k, "__imp_" + nm)
+        k += 1
+    o += 20
+done("exports/imports")
+
+# ---- 3. RTTI: vtables and virtual functions ----------------------------------------------------
+dbghelp = ctypes.WinDLL("dbghelp")
+
+
+def undecorate(mangled):
+    buf = ctypes.create_string_buffer(4096)
+    n = dbghelp.UnDecorateSymbolName(mangled.encode(), buf, 4096, 0)
+    return buf.value.decode("latin-1") if n else mangled
+
+
+rdata = [s for s in sections if s[0] == ".rdata"][0]
+r0, r1 = rdata[3], rdata[3] + rdata[4]
+cols = {}  # COL rva -> (class TypeDescriptor name, offset, ClassHierarchyDescriptor rva)
+for p in range(r0 - r0 % 4, r1 - 24, 4):  # COL: signature 1, ..., pSelf == its own RVA
+    if u32(p) == 1:
+        rva = p - rdata[3] + rdata[1]
+        if u32(p + 20) == rva and off(u32(p + 12)) is not None:
+            cols[rva] = (cstr(u32(p + 12) + 16), u32(p + 4), u32(p + 16))
+col_vas = {BASE + c: c for c in cols}
+
+
+def vft_mangled(col):
+    td, offset, chd = cols[col]
+    cls = td[4:]  # ".?AVFoo@Bar@@" -> "Foo@Bar@@"
+    if offset:  # a secondary vtable: name the base class that sits at that offset
+        n, arr = u32(off(chd) + 8), u32(off(chd) + 12)
+        for k in range(1, n):
+            bcd = off(u32(off(arr) + 4 * k))
+            if i32(bcd + 8) == offset and i32(bcd + 12) == -1:
+                return f"??_7{cls}6B{cstr(u32(bcd) + 16)[4:]}@"
+        return f"??_7{cls}6B@"
+    return f"??_7{cls}6B@"
+
+
+vtables = []  # (class name, slot targets)
+for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build keeps vtables in .data
+    v0, v1 = vs[3], vs[3] + vs[4]
+    for p in range(v0 - v0 % 8, v1 - 8, 8):
+        c = col_vas.get(u64(p))
+        if c is None:
+            continue
+        slots, q = [], p + 8
+        while q < v1 and u64(q) not in col_vas and is_code(u64(q) - BASE):
+            slots.append(u64(q) - BASE)
+            q += 8
+        if slots:
+            add(p + 8 - vs[3] + vs[1], vft_mangled(c))
+            cls = undecorate(f"??_7{cols[c][0][4:]}6B@").removeprefix("const ").removesuffix("::`vftable'")
+            vtables.append((cls, slots))
+
+done("RTTI vtables")
+read_names("names-found.txt")  # harvest.py: names from mod source code and notes
+done("mod sources")
+read_names("names-lib.txt")  # libmatch.py: CRT and STL code matched byte for byte
+done("library code")
+
+# ---- 3b. "Class::Method" strings the game logs: a function that alone uses one gets its name -----
+pdata = [struct.unpack_from("<3I", d, off(dirs[3][0]) + 12 * k) for k in range(dirs[3][1] // 12)]
+starts = [b for b, _, _ in pdata]
+
+
+def owner(begin, unwind):  # follow chained unwind info from a split-off chunk to its function
+    for _ in range(32):  # chains are short; the cap guards against a bad loop
+        if unwind & 1:  # odd: points straight at the parent's RUNTIME_FUNCTION
+            begin, _, unwind = struct.unpack_from("<3I", d, off(unwind & ~1))
+            continue
+        o = off(unwind)
+        if o is None or not d[o] >> 3 & 4:  # no UNW_FLAG_CHAININFO: this is the function
+            return begin
+        n = d[o + 2]  # the parent's RUNTIME_FUNCTION follows the unwind codes, padded to even
+        begin, _, unwind = struct.unpack_from("<3I", d, o + 4 + 2 * (n + (n & 1)))
+    return begin
+
+
+owner_of = {b: owner(b, u) for b, _, u in pdata}
+classes = {cls for cls, _ in vtables}  # a string that names a class is a type name, not a function
+fn_str = {}  # string rva -> the name in it
+for vs in (s for s in sections if s[0] in (".rdata", ".data")):
+    for m in re.finditer(rb"(?<=\0)((?:[A-Za-z_][\w<>,]*::)+[~A-Za-z_]\w*)(?:\0|[:( ][^\0]*\0)",
+                         d[vs[3]:vs[3] + vs[4]]):
+        s = m.group(1).decode()
+        # AVUI:: strings are the UI's type registrations; ::m_ ones name members
+        if s not in classes and not s.startswith("AVUI::") and "::m_" not in s:
+            fn_str[vs[1] + m.start()] = s
+users = {}  # string rva -> functions that load its address (lea reg, [rip+x])
+for m in re.finditer(rb"[\x48\x4C]\x8D[\x05\x0D\x15\x1D\x25\x2D\x35\x3D]", d[text[3]:text[3] + text[4]]):
+    at = text[1] + m.start()
+    s = at + 7 + i32(text[3] + m.start() + 3)
+    if s in fn_str:
+        k = bisect.bisect_right(starts, at) - 1
+        if k >= 0 and pdata[k][0] <= at < pdata[k][1]:
+            users.setdefault(s, set()).add(owner_of[pdata[k][0]])
+by_func = {}
+for s, fs in users.items():
+    if len(fs) == 1:  # used from several functions: probably inlined, so no one owner
+        by_func.setdefault(fs.pop(), set()).add(fn_str[s])
+for f, ss in by_func.items():
+    if len(ss) == 1:
+        add(f, ss.pop())
+done("strings")
+
+occ = {}  # function rva -> [(slot count, class, slot)]
+for cls, slots in vtables:
+    for k, f in enumerate(slots):
+        occ.setdefault(f, []).append((len(slots), cls, k))
+for f, uses in occ.items():
+    if len({k for _, _, k in uses}) > 1:  # shared by different slots: a folded stub, no one owner
+        add(f, f"vfshared_{BASE + f:X}")
+    else:  # same slot everywhere: inherited, so name it after the most-base class (shortest vtable)
+        _, cls, k = min(uses)
+        add(f, f"{cls}::vf{k}" + (f"_x{len(uses)}" if len(uses) > 1 else ""))
+done("RTTI virtual functions")
+
+# ---- 4. every remaining .pdata function --------------------------------------------------------
+for begin, _, _ in pdata:
+    if owner_of[begin] == begin:
+        add(begin, f"sub_{BASE + begin:X}")
+n_chunks = {}  # a split-off chunk is named after its function: Parent$chunk1, $chunk2... by address
+for begin in sorted(b for b in owner_of if owner_of[b] != b):
+    top = owner_of[begin]
+    n_chunks[top] = n_chunks.get(top, 0) + 1
+    add(begin, f"{names.get(top, f'sub_{BASE + top:X}')}$chunk{n_chunks[top]}")
+done(".pdata")
+
+print("names: " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f"; {len(names)} in all, {len(vtables)} vtables")
+
+# ---- write the PDB: yaml2pdb for the symbols, then add the section headers it leaves out -------
+dbg = off(dirs[6][0])
+rsds = u32(dbg + 24)  # the first debug entry's PointerToRawData
+assert d[rsds:rsds + 4] == b"RSDS", "no CodeView record"
+g = d[rsds + 4:rsds + 20]
+age = u32(rsds + 20)
+guid = "{%08X-%04X-%04X-%s-%s}" % (struct.unpack_from("<IHH", g) + (g[8:10].hex().upper(), g[10:].hex().upper()))
+pdbname = os.path.basename(d[rsds + 24:d.index(b"\0", rsds + 24)].decode().replace("\\", "/"))
+
+os.makedirs(OUT, exist_ok=True)
+yml = os.path.join(OUT, "symbols.yaml")
+with open(yml, "w", encoding="utf-8") as y:
+    y.write(f"---\nPdbStream:\n  Age: {age}\n  Guid: '{guid}'\n  Signature: {stamp}\n"
+            "  Features: [ VC140 ]\n  Version: VC70\n"
+            # one shared void() type, 0x1001: lldb ignores procedures that have no type
+            "TpiStream:\n  Version: VC80\n  Records:\n"
+            "    - Kind: LF_ARGLIST\n      ArgList:\n        ArgIndices: [ ]\n"
+            "    - Kind: LF_PROCEDURE\n      Procedure:\n        ReturnType: 3\n        CallConv: NearC\n"
+            "        Options: [ None ]\n        ParameterCount: 0\n        ArgumentList: 4096\n"
+            f"DbiStream:\n  Age: {age}\n  BuildNumber: 36364\n  PdbDllVersion: 25711\n"
+            "  Flags: 0\n  MachineType: Amd64\n"
+            "  Modules:\n    - Module: 'game'\n      ObjFile: 'game'\n      Modi:\n        Signature: 4\n"
+            "        Records:\n")
+    # every .pdata range as a procedure, so debuggers know where each function ends;
+    # PtrEnd is the stream offset of its S_END (records start after the 4-byte signature, 4-aligned)
+    # an object name and compiler record first, as a linker writes them: without these lldb treats the
+    # module as empty and never reads its procedures
+    y.write("          - Kind: S_OBJNAME\n            ObjNameSym:\n              Signature: 0\n"
+            "              ObjectName: 'game'\n"
+            "          - Kind: S_COMPILE3\n            Compile3Sym:\n              Flags: [ ]\n"
+            "              Machine: X64\n              FrontendMajor: 17\n              FrontendMinor: 0\n"
+            "              FrontendBuild: 0\n              FrontendQFE: 0\n              BackendMajor: 17\n"
+            "              BackendMinor: 0\n              BackendBuild: 0\n              BackendQFE: 0\n"
+            "              Version: 'FH2 PDB'\n")
+    at = 4 + 16 + 36  # signature, S_OBJNAME 'game', S_COMPILE3 'FH2 PDB' (each 4-aligned)
+    for begin, end, _ in sorted(pdata):
+        i = sec_of(begin)
+        nm = names[begin]
+        size = -(-(4 + 35 + len(nm.encode()) + 1) // 4) * 4
+        y.write(f"          - Kind: S_GPROC32\n            ProcSym:\n              PtrParent: 0\n"
+                f"              PtrEnd: {at + size}\n              PtrNext: 0\n              CodeSize: {end - begin}\n"
+                f"              DbgStart: 0\n              DbgEnd: 0\n              FunctionType: 4097\n"
+                f"              Offset: {begin - sections[i][1]}\n              Segment: {i + 1}\n"
+                f"              Flags: [ ]\n              DisplayName: '{nm.replace(chr(39), chr(39) * 2)}'\n"
+                "          - Kind: S_END\n            ScopeEndSym: {}\n")
+        at += size + 4
+    y.write("PublicsStream:\n  Records:\n")
+    for rva in sorted(names):
+        i = sec_of(rva)
+        flags = "[ Function ]" if is_code(rva) else "[ ]"
+        nm = names[rva].replace("'", "''")
+        y.write(f"    - Kind: S_PUB32\n      PublicSym32:\n        Flags: {flags}\n"
+                f"        Offset: {rva - sections[i][1]}\n        Segment: {i + 1}\n        Name: '{nm}'\n")
+raw = os.path.join(OUT, "raw.pdb")
+subprocess.run([PDBUTIL, "yaml2pdb", "-pdb=" + raw, yml], check=True)
+
+
+# MSF container: read every stream, change the DBI stream, add one, write it all back out.
+m = open(raw, "rb").read()
+bs, _, nblocks, dirbytes, _, mapaddr = struct.unpack_from("<6I", m, 32)
+blk = lambda i: m[i * bs:(i + 1) * bs]
+dirblocks = struct.unpack_from(f"<{-(-dirbytes // bs)}I", m, mapaddr * bs)
+directory = b"".join(blk(i) for i in dirblocks)[:dirbytes]
+ns = struct.unpack_from("<I", directory)[0]
+sizes = struct.unpack_from(f"<{ns}I", directory, 4)
+streams, p = [], 4 + 4 * ns
+for sz in sizes:
+    n = 0 if sz == 0xFFFFFFFF else -(-sz // bs)
+    ids = struct.unpack_from(f"<{n}I", directory, p)
+    p += 4 * n
+    streams.append(None if sz == 0xFFFFFFFF else b"".join(blk(i) for i in ids)[:sz])
+
+dbi = streams[3]
+hdr = bytearray(dbi[:64])
+# substream sizes: module info, section contributions, section map, file info, type server map,
+# (MFC index), optional debug header, EC; the data runs in that order with EC before the debug header
+modi, secc, smap, filei, tsm, _, optsize, ecsize = struct.unpack_from("<8i", hdr, 24)
+p = 64
+parts = []
+for sz in (modi, secc, smap, filei, tsm, ecsize):
+    parts.append(dbi[p:p + sz]); p += sz
+opt = bytearray(dbi[p:p + optsize] or b"\xff\xff" * 11)
+opt += b"\xff\xff" * (11 - len(opt) // 2)
+struct.pack_into("<H", opt, 5 * 2, len(streams))  # 5 = section headers, in a new stream
+secmap = struct.pack("<HH", nsec + 1, nsec + 1)
+for i, s in enumerate(sections):
+    ch = s[5]
+    fl = 0x108 | (1 if ch & 0x40000000 else 0) | (2 if ch & 0x80000000 else 0) | (4 if ch & 0x20000000 else 0)
+    secmap += struct.pack("<6H2I", fl, 0, 0, i + 1, 0xFFFF, 0xFFFF, 0, s[2])
+secmap += struct.pack("<6H2I", 0x208, 0, 0, nsec + 1, 0xFFFF, 0xFFFF, 0, 0xFFFFFFFF)
+parts[2] = secmap
+struct.pack_into("<i", hdr, 32, len(secmap))
+# section contributions: each code section belongs to module 0, which holds the procedures; without
+# them debuggers can't tell which module covers an address and fall back to the public names
+secc = struct.pack("<I", 0xEFFE0000 + 19970605)  # version 6.0
+for i, s in enumerate(sections):
+    if s[5] & 0x20000000:
+        secc += struct.pack("<HHiiIHHII", i + 1, 0, 0, s[2], s[5], 0, 0, 0, 0)
+parts[1] = secc
+struct.pack_into("<i", hdr, 28, len(secc))
+struct.pack_into("<i", hdr, 48, len(opt))
+streams[3] = bytes(hdr) + b"".join(parts) + bytes(opt)
+streams.append(sec_raw)
+
+out = bytearray()
+nxt = [3]  # block 0 superblock, 1 and 2 the free block maps (again at 1 and 2 of every 4096)
+
+
+def alloc():
+    b = nxt[0]
+    while b % bs in (1, 2):
+        b += 1
+    nxt[0] = b + 1
+    return b
+
+
+mapblk = alloc()  # the directory's block list goes up front, as LLVM and MSVC place it
+blocks = {}
+lists = []
+for s in streams:
+    ids = []
+    for k in range(0, len(s or b""), bs):
+        b = alloc(); blocks[b] = s[k:k + bs]; ids.append(b)
+    lists.append(ids)
+dirdata = struct.pack("<I", len(streams)) + b"".join(
+    struct.pack("<I", 0xFFFFFFFF if s is None else len(s)) for s in streams) + b"".join(
+    struct.pack(f"<{len(l)}I", *l) for l in lists)
+dirids = []
+for k in range(0, len(dirdata), bs):
+    b = alloc(); blocks[b] = dirdata[k:k + bs]; dirids.append(b)
+blocks[mapblk] = struct.pack(f"<{len(dirids)}I", *dirids)
+total = nxt[0]
+if total % bs in (1, 2):  # the file must hold this interval's free block maps too
+    total = total - total % bs + 3
+# free block maps: a bit per block, 1 = free, laid end to end over block 2 of each interval;
+# every unused bit and the other map stay 0xFF, or msdia refuses the file
+fpm = bytearray(b"\xff" * (-(-total // bs) * bs))
+for b in range(total):
+    fpm[b // 8] &= ~(1 << (b % 8)) & 0xFF
+for k in range(-(-total // bs)):
+    blocks[k * bs + 1] = b"\xff" * bs
+    blocks[k * bs + 2] = bytes(fpm[k * bs:(k + 1) * bs])
+blocks[0] = m[:32] + struct.pack("<6I", bs, 2, total, len(dirdata), 0, mapblk)
+pdb = bytearray(total * bs)
+for b, data in blocks.items():
+    pdb[b * bs:b * bs + len(data)] = data
+dst = os.path.join(OUT, pdbname)
+open(dst, "wb").write(pdb)
+os.remove(raw)
+os.remove(yml) if not os.environ.get("KEEPYAML") else None
+print(f"wrote {dst} ({len(pdb) / 1e6:.1f} MB), GUID {guid} age {age}")

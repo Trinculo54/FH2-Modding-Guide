@@ -22,7 +22,7 @@ For a debugger that has consequences:
 | a process called `forza_durango_release_final.exe` | `azimuth.exe`, holding Azimuth, the game, Extra Options, the platform and every mod |
 | the game in the module list | it isn't there. `GetModuleHandle(NULL)` is `azimuth.exe`, and debuggers list only real DLLs and `azimuth.exe` |
 | `azimuth.exe` at `0x140000000` | it prefers that base too, so it is loaded elsewhere to make room (a minidump showed it at `0x7FF73D150000`) |
-| symbols for the game | none. The exe exports about 700 names, almost all FMOD's; there is no PDB |
+| symbols for the game | none shipped. The exe exports about 700 names, almost all FMOD's. This guide's [`symbols`](symbols/) folder builds a PDB with about 220,000 names and every function's size (15.3) |
 | the game mapped when the process starts | it is mapped only when the player presses Play (or picks FH2 in a multi-game Azimuth folder) |
 
 The game's code bytes are the same as on disk, apart from Extra Options' patches and other mods' hooks. Its unwind
@@ -98,8 +98,9 @@ section is the general method, marked as such. What *is* known comes first.
    `0x140000000` that starts with `MZ`. In WinDbg, `.imgscan` lists PE images found in memory; with the exe's folder in
    the image path, `.reload /f forza_durango_release_final.exe=0x140000000,0x3A18000` should give it a module entry
    so `u` and `ln` work.
-3. Load your own mod's symbols (build with `-gcodeview -Wl,--pdb=`, 15.3). The game has none: name what you find
-   with RTTI (15.6).
+3. Load your own mod's symbols (build with `-gcodeview -Wl,--pdb=`, 15.3). For the game, put the PDB from
+   [`symbols`](symbols/) in the symbol path (`.sympath+`) before the `.reload` above, so the module entry gets its
+   names. Name what it doesn't know with RTTI (15.6), and add it to the folder's `names.txt`.
 
 Things to expect, from what is known about the process:
 
@@ -241,6 +242,37 @@ What this shows:
 That crash, decoded with the exe (15.6): `game+0x229BF0` is a small MSVC STL helper that compares a length with
 `-2`, loads the string "string too long" and calls `std::_Xlength_error` in `msvcp110.dll`. Something asked a game
 string to grow past its limit, which points at a bad length passed in from further up the stack.
+
+### Symbols for the game (tried on a platform dump)
+
+The game ships without a PDB, so this guide's [`symbols`](symbols/) folder builds one: `gen.py` writes a PDB with the
+exe's own GUID and age (`{F535A6BF-9F04-4208-8C98-F60AC12E04A9}`, age 1), so tools accept it as the real one. It
+holds names and function sizes only, no types or source lines. The names come from the exe's exports, RTTI, the
+strings the game logs, the addresses in this guide and in open mods, and `names.txt`; every other function in
+`.pdata` is `sub_<address>`, and the pieces split off a function are `Function$chunkN`.
+
+Because the game isn't a module, give it one, then look addresses up. In lldb, with the exe and the PDB in the
+current folder:
+
+```text
+$ lldb --batch -c crash-...dmp -o "target modules add forza_durango_release_final.exe" \
+       -o "target modules load --file forza_durango_release_final.exe --slide 0" \
+       -o "image lookup -a 0x1412CC7A0"
+      Summary: forza_durango_release_final.exe`CollisionWorld::GetPolys + 112
+```
+
+`image lookup -v` adds the function's range, and `image lookup -n Name` finds a name. Under Wine or Proton, use the
+game's real base as the slide (`--slide 0x...` is the base minus `0x140000000`).
+
+Without any debugger, the folder's `lookup.py` reads `game+0x...` addresses straight from a crash report:
+
+```text
+$ python lookup.py <pdb folder> forza_durango_release_final.exe 0x1412CC7A0
+0x1412CC7A0: CollisionWorld::GetPolys+0x70 (size 0x4e0)
+```
+
+`lookup.py` and lldb were tried on a platform dump. WinDbg, Visual Studio and x64dbg are untested; WinDbg should
+work through the `.reload` line in 15.2.
 
 ## 15.4 Probe mods
 
@@ -662,6 +694,48 @@ static const char* game_class(const char* game, const void* obj) {
     return game + td + 16;      // inside the image: stays valid for the session
 }
 ```
+
+### How the exe was built
+
+All of this is read from the exe: its Rich header (the linker's record of the tools that made each object in it),
+its imports and its code. The Rich header's product numbers were checked by building a small test exe with a
+compiler and linker of the same build and reading its header back.
+
+| | |
+|---|---|
+| Compiler | Visual C++ 2012 family (`cl` 17.00), build **65501**. No public Visual Studio 2012 update has that build (they run from 50727 to 61030): it is the Xbox One toolchain's |
+| Linker | 11.00, build 65501 |
+| C++ objects | 717 compiled one file at a time (702 by build 65501), and 136 with whole-program optimisation (`/GL`, linked with `/LTCG`) |
+| C objects | 101 (70 by build 65501) |
+| Other objects | a few from the assembler, import libraries and older tools (builds 65500, 50522, 41118, and 30729, which is Visual C++ 2008 SP1): libraries the game links in |
+| C runtime | the DLL runtime (`/MD`): `MSVCR110.dll`, `MSVCP110.dll` for the STL, and `vccorlib110.dll`, the C++/CX runtime, for the parts written against WinRT |
+| Image | `/DYNAMICBASE`, `/HIGHENTROPYVA` and `/NXCOMPAT` set; OS and subsystem version 6.0 |
+
+What the code shows about the flags:
+
+| Flag | Evidence |
+|---|---|
+| `/arch:AVX` | VEX encodings everywhere, even for plain scalar float work |
+| `/GR` | RTTI is intact for every polymorphic class |
+| C++ exceptions (`/EH`) | functions with destructors to run have `__CxxFrameHandler3` unwind data |
+| `/GS` | about 1,800 functions (those with local arrays) load `__security_cookie` in the prologue and call `__security_check_cookie` (`game+0xF182E0`) before returning |
+| `/O2` | standard library code compiled with `/O2 /arch:AVX` matches the game byte for byte (below) |
+| `/OPT:ICF` | identical functions were folded into one, so one body often answers to many names: the `vfshared_...` and "or N other" names in the [game symbols](#symbols-for-the-game-tried-on-a-platform-dump) |
+
+What follows from it:
+
+- **Library code can be named by matching bytes.** Code compiled with the same compiler build and flags comes out
+  the same as in the game, apart from the addresses the linker fills in. The symbols' `libmatch.py` compiles nothing
+  itself: give it objects or libraries built with a compiler of build 65501 and it names every game function whose
+  bytes match in no more than three places (`names-lib.txt`). Most hits are STL members and C runtime functions, which you
+  can then skip while reading game code.
+- **You can test a guess at the source.** Write the C++ you think a function was, compile it with the same build and
+  flags, and compare. The STL layouts in [11.10](11-structures.md#1110-the-games-stl-msvc-2012) were measured this
+  way.
+- **Expect inlining across files.** With whole-program optimisation, a small helper from another file may exist only
+  inlined into its callers. If you can't find a function to hook, hook its caller or the call site.
+- **One body, many names.** Because of `/OPT:ICF`, a tiny function (`return 0;`, an empty destructor) is shared by
+  unrelated classes. Hooking it hooks all of them: check the caller in your detour, or hook the call site instead.
 
 ### Recognising MSVC 2012 code
 
