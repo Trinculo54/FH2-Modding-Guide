@@ -36,8 +36,9 @@ own: give the game a module entry first. Addresses below are as mapped at 0x1400
 - **WinDbg** (untested): `.sympath+ C:\path\to\pdb-folder`, `.exepath+` the game's `Mount` folder, then
   `.reload /f forza_durango_release_final.exe=0x140000000,0x3A18000`.
 - **Ghidra** (tried with 12.2, headless, through the same PDB analyser the menus use): import the exe, then put the PDB beside it before auto-analysis, or use
-  **File > Load PDB File**. It creates all 170,286 functions with their names in about 20 seconds. Names show spaces
-  as `_`, and a few dozen C++/CX vtable warnings are harmless.
+  **File > Load PDB File**. It creates all 170,286 functions with their names, and the types, in about 80 seconds
+  ("In Ghidra" under "Types" below says what it shows). Names show spaces as `_`, and a few dozen C++/CX vtable
+  warnings are harmless.
 - **x64dbg** (tried), attached to `azimuth.exe` with the game running: in the command box,
   `virtualmod forza_durango_release_final.exe, 140000000, 3A18000`, then
   `symload forza_durango_release_final.exe, <path to the pdb>` (add `, 1` if it reports a mismatch). Leave with
@@ -407,18 +408,48 @@ The exe's RTTI describes every class that has virtual functions, and `gen.py` wr
   offset is not fixed.
 - **24,756 vtables as structs**, `<Class>_vtbl`, with one function pointer per slot under the slot's name
   (`LoadWorldColl`, or `vf12` where the name is not known; a guess ends in `_maybe`). The class that brings in
-  the vtable pointer has it as `__vftable`, pointing to that struct. Those are the names IDA uses, and its
-  decompiler follows them; other tools show a plain struct. Each vtable in the exe has its struct as its type.
+  the vtable pointer has it as `__vftable`, pointing to that struct. Those are the names IDA's decompiler
+  looks for (IDA has not been tried with this PDB); other tools show a plain struct. Each vtable in the exe
+  has its struct as its type.
 - **1,860 class sizes** (`sizes.txt`): the size the game asks its allocator for just before it calls the
   class's constructor on the memory. Without one, a class is only as large as its known parts.
-- **2,536 objects inside classes** (`members.txt`): a constructor calls another class's constructor on
+- **2,532 objects inside classes** (`members.txt`): a constructor calls another class's constructor on
   `this+N`, or stores another class's vtable there. They are named `field_<offset>`, which is made up; the
   offset and the class are not.
+- **4,615 unknown stretches as byte arrays**, named `gap_<offset>`: whatever lies between a class's known
+  parts, and after them up to its size. Nothing is known about those bytes; the member is there so a tool has
+  the whole object laid out. Ghidra needs that: it fills what a class leaves open itself, one small field at
+  a time, and took 84 minutes over this PDB before the gaps were written out.
 - **4,307 globals with their class** (`objects.txt`), so a tool can show a global's members.
 
 What is not there: plain data members (numbers, pointers, strings, arrays), which no part of the exe
 describes; the values of enums; and full types for classes without virtual functions, unless one is a base of
 a class that has them. Such a class, and every enum, is there by name only.
+
+Two things to know when reading them:
+
+- A class without a known size is only as large as its known parts, often just the vtable pointer. A
+  decompiler then writes a read past that as `this[1]` or `this + 2`. That is the same object, not the next
+  one.
+- 10 classes with more than 32 KB of base classes (`SkidMarks11`, the `PopupShare...` screens, the three
+  `TrackPresentation` classes) have their bases and size but no members of their own, 4 objects in all.
+  Ghidra leaves base classes out of a class's layout and would fill that part itself.
+
+### In Ghidra
+
+Tried with Ghidra 12.2. The PDB analyser takes about 80 seconds and gives:
+
+- 51,928 structures, among them the 24,726 `_vtbl` structs with their named slots, and 26,568 vtables in the
+  exe typed with theirs.
+- Signatures on the functions that have one: `void __thiscall Update(CFrictionModifier * this, float
+  param_1, TCircularArray<class_CParticleNew> * param_2)`. The PDB has no parameter names.
+- The typed globals, such as `CCar::s_maxRolledOverTimeBeforeReset` as a `Registry::TValueRanged<float>`.
+- In the decompiler, a field nothing describes reads as `this->gap_38 + 0x228`: offset 0x38 + 0x228.
+
+Ghidra shows a class's own members only. It leaves base classes out unless it is started in its PDB
+developer mode, so the bases' part of a class is a row of `_padding_` fields, and `__vftable` shows in the
+3,164 classes that bring the pointer in, not in the classes derived from them. It does not read the lists of
+overloaded member functions, and warns that it "failed to align" some 365 structures; both are harmless.
 
 ### Declarations from the Xbox 360 build
 
@@ -460,8 +491,8 @@ How far to trust it:
   class's and is left out.
 - Where a base class's constructor is inlined into the derived class's, and the base's size is not known, the
   base's member objects are listed under the derived class. The offset is still right.
-- The types were read back through dbghelp (classes, bases, members, vtable structs and typed globals). How
-  Ghidra, IDA and x64dbg show them has not been tried.
+- The types were read back through dbghelp, every class and every member of each, and loaded in Ghidra 12.2
+  ("In Ghidra" above). IDA has not been tried.
 
 ## How the PDB is made
 
