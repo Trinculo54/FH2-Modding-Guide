@@ -370,6 +370,27 @@ with `set_file("drivatarglobalcache/DefaultCache.bin", ...)` or through an overr
 XP levels and wristband colours are not in the database: they are in `GameTunableSettings.zip`
 `PlayerXPLevels.xml` (`ColourNum`, `TextColour`, signed ARGB).
 
+**The limits on credits and level** (offline only: read from the exe and the files, and byte-checked):
+
+- **Credits stop at 999,999,999** in three places in the exe, as plain 32-bit constants, so `patch_bytes`
+  ([chapter 2](02-platform.md#hooks-and-byte-patches)) can raise them, to 2,147,483,647 at most. Change all five or
+  none.
+
+| Where | Instruction | The constant is at |
+|---|---|---|
+| The credit setter, `game+0x2F5EF0` | `mov eax, 999999999` at `game+0x2F5F23`, then `cmp edx, eax; cmova edi, eax` | `game+0x2F5F24` |
+| Number-to-text 1, `game+0x1239FC0` | `mov ecx, 999999999` at `game+0x1239FCE`; `cmp r8d, -999999999` at `game+0x1239FDC` | `game+0x1239FCF` and `game+0x1239FDF` |
+| Number-to-text 2, `game+0x123BBC0` | `mov esi, 999999999` at `game+0x123BC8A`; `cmp ebx, -999999999` at `game+0x123BC99` | `game+0x123BC8B` and `game+0x123BC9B` |
+
+- A balance above the old limit is not lost when the patch is gone, but it shows as 999,999,999 and drops to that
+  the next time credits are earned or spent.
+- **The level limit is only data.** `PlayerXPLevels.xml` has one entry per wristband colour: 14 Yellow levels, 15
+  for each of the next nine colours, then Gold with 850, which makes 999. The game works the level out from the
+  player's XP each time (`game+0x324E40`), so nothing is stored. XP is a 32-bit number: with Gold's own curve
+  (20,000 XP, plus 300 more each level) Gold can have 3,714 levels before the XP needed passes 2,147,483,647, a top
+  level of 3,863. Raise Gold's `NumLevels` with `set_file`, and `EventRandomBonuses.MaxDriverLevel` (999) with
+  `add_sql` so the random event bonuses cover the new levels.
+
 ### 4.5.6 Bucket lists, barn finds, car meets and travel
 
 - **`BucketLists`** (7): `ListId`, `Title` / `Subtitle` / `Tagline` (and `Coop` versions), `Image`, `Visible`,

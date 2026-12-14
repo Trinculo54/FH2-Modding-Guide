@@ -34,8 +34,9 @@ Extra Options plugin has to do instead.
 | 14 | [Cars in depth](14-cars.md) | you're adding or converting a car: the rules, files, materials, lights, animation, driver and sound |
 | 15 | [Debugging and finding your own hooks](15-debugging.md) | you need a hook this guide doesn't list, or one misbehaves |
 | 16 | [The game loop, threads and timing](16-game-loop.md) | you need to know what runs where and when: before calling game code from a hook |
+| 17 | [Hook reference: rendering, lights and post-processing](17-rendering.md) | the picture itself: post-processing and shaders, lights and their shadows, colour grading, motion blur, photo mode's shutter, very large pictures |
 
-New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11 and 14 as a reference, 15 to find what isn't listed, and 13 when things go wrong.
+New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11, 14 and 17 as a reference, 15 to find what isn't listed, and 13 when things go wrong.
 
 ## Game symbols
 
@@ -91,7 +92,8 @@ Where sources disagreed, the chapters say so and give the value proven in game.
   [FH2 Universal Radio](https://github.com/Trinculo54/FH2-Universal-Radio),
   [Radio Manager](https://github.com/Trinculo54/RadioManager),
   [Director Mode](https://github.com/Trinculo54/DirectorMode),
-  [Do A Barrel Roll](https://github.com/Trinculo54/DoABarrelRoll), [CCBR](https://github.com/Trinculo54/CCBR).
+  [Do A Barrel Roll](https://github.com/Trinculo54/DoABarrelRoll), [CCBR](https://github.com/Trinculo54/CCBR),
+  [QuickChat](https://github.com/Trinculo54/QuickChat).
 
 Reading their source next to this guide is the quickest way to see each technique in working code.
 

@@ -235,6 +235,11 @@ Camera groups come from `Camera.zip:CameraGroups.xml`: 1 Game, 2 Replay, 3 Debug
 Fingerprint the block before taking it and refuse if `+0x5AE` is already set. Write the floats first and the bytes
 last; when giving back, the bytes first. The focal length comes from the view's FOV on a 24 mm-high frame.
 
+How the block reaches the post-processing, and the two bytes that say whether depth of field is on in a given frame,
+are in [17.6](17-rendering.md#focus-and-aperture) and
+[17.2](17-rendering.md#is-the-games-depth-of-field-on). A camera's exposure, contrast, saturation and sepia, and the
+colour grading, are in [17.6](17-rendering.md#176-the-look-picture-settings-colour-grading-and-focus).
+
 ### Render modes — game+0xFAF8B0
 
 - **Address:** `game+0xFAF8B0` (`0x140FAF8B0`) `SetDynamicRenderMode(sim, mode, 0)`. **Kind:** direct call.
@@ -280,6 +285,27 @@ replay/TV view on a custom world was never opened.
   `Cinematics` folder. The global pre-race intro has hard-coded mainland positions: on another world, serve a shifted
   copy under `RouteSpecific`. File formats are in [chapter 10](10-file-formats.md).
 
+### The driving cameras are data too
+
+**Status:** proven in game.
+
+The chase, bonnet, bumper and cockpit cameras read their tuning from `media\Camera.zip`. Serve changed copies with
+`set_file` inside `fh2mod_init` (`Camera/CameraSettings.ini` and so on); they apply from the next start of the
+game.
+
+| File | Holds |
+|---|---|
+| `CameraSettings.ini` | where each camera sits (height, distance, aim, FOV, near and far clip) and how stiffly the chase cameras follow the car. Read once at start-up by `game+0x395530` |
+| `CameraPhysics.xml` | the layers that sway, shake and lean each camera (chase far, chase near, cockpit, hood, bumper) from G-forces, slip, speed, bumps and hits |
+| `CameraPhysicsSansEffects.xml` | the same with fewer effects |
+
+- **Other Forza games' files load.** Forza Motorsport 5 runs the same camera code, and FH2's list of camera inputs
+  and outputs is FM5's with more added at the end, under the same numbers (FH2's name tables are at
+  `game+0x2010BD0`). FM5's files load in FH2 as they are.
+- **Gotcha:** a file from a track game has no layers for jumps and landings, and its speed-shake layers are strong
+  enough at FH2's speeds to make the picture vibrate. Keep FH2's jump layers and turn the speed shakes down.
+- The per-car offsets are the database's `CameraOverrides` table ([chapter 4](04-game-data.md)), not these files.
+
 ### Camera collision and the ground clamp — game+0x103EF50
 
 - **Address:** ICamera slot 70 `game+0x103EF50`, the same function in all 24 camera classes. **Status:** offline only;
@@ -309,7 +335,10 @@ replay/TV view on a custom world was never opened.
 - **Lets a mod:** find the camera the main picture was drawn with. `info = *(view+0x4D8)`; `info+0x1C` = cull view in
   use, `info+0x74` = count, `info+0x10 == -1` = none. 22 cull-view records of 0xC0 bytes at `info+0x560`, camera
   position float[3] at `+0xA0`. **Record 18 is the main picture** (records 0-5 are the reflection cube's faces, 13-16
-  shadows).
+  shadows). The game stores 18 as a view's main cull view at `game+0x135BF03` (`41 C7 44 86 1C 12 00 00 00`), and
+  fills the records in `game+0x135B640` just before the hooked call.
+- This is also the thread the game works on its lights from, so it is where a mod places lights of its own
+  ([17.4](17-rendering.md#174-lights)).
 - **Gotcha:** the render side draws the frame before the newest game frame about 98% of the time. Anything you place
   from the frame thread must be matched to the camera of the frame the renderer draws, or it vibrates against the
   camera.
@@ -333,6 +362,22 @@ game-control lock (double pointer `game+0x34B3678`), the event context (UIContex
 - The button itself is action `PHOTO_MODE_TOGGLE` (15), read by `States::WaitForPause::Update` (`game+0x964810`).
 - **Conflicts:** Extra Options hooks `game+0x964C00` and `game+0x963703`; avoid both. Online photo mode is FH2MP work
   in progress (it NOPs the `je` and hooks this test); see [chapter 12](12-online.md).
+- **The conditions one by one** (offline only), for a mod that has to ask them itself because the readiness call is
+  taken: the tutorial's stage `game+0xA65D90` must be 3 or more; on Storm Island (`game+0x296150`) the island's
+  stage `game+0xA65F60` must be 2 or more; the busy check is `game+0xB53070`; the settings object's getter is
+  `game+0x2959A0`.
+- **Online, three more things stand in the way** (offline only):
+  - *The world doesn't stop.* A network session clears the game manager's "a pause stops the simulation" byte
+    (`gm+0x29`), and the set-paused routine (`game+0x2EF310`, vtable slot 0xC8) tells the simulation about a pause
+    only while it is set. Set it before the pause that opens photo mode and clear it after the unpause that ends
+    it, and every car stands still on this player's screen. Nothing is sent to the other players.
+  - *Races.* The event context says 3 for the whole online lobby, events included. `CConsoleManager`
+    (`game+0x34AF7A0`) has the local console at `+0x18`, whose `ParticipatingInRace` and `RaceInProgress` flags tell
+    a race from free roam.
+  - *The pause menu's tile.* The page's set-up (`game+0xDDAC80`) hides `PART_Button_Photomode` in an online lobby
+    and shows an infographic in its cell, with two calls to `game+0xDD8FD0` `(page, name, show)` at
+    `game+0xDDAF9F` and `game+0xDDAFB1`. Hook those two calls to swap them. `PhotoModeScene`'s constructor and
+    destructor are `game+0xDAA180` and `game+0xDADB30`.
 
 ### PhotoModeScene::Update — game+0xDCF3E0
 
@@ -359,6 +404,10 @@ together; a partial restore once left a 120 m cap.
 | `game+0x2C6C18C` | MaxHeight (2.0) |
 | `game+0x2C6C1A0`, `game+0x2C6C1A4` | StartingDistance (5), MinFOVPhotoMode (exe 22.5, ini 2.25) |
 | `game+0x34B29CE` | `disablephotomodecollisiondetection` byte (command-line object `game+0x34AF7D0` + `0x31FE`); lifts the cap |
+
+**The shutter, very large pictures and the watermark** are in chapter 17: how the shutter blends frames and moves
+each car along its velocity ([17.8](17-rendering.md#178-photo-modes-shutter)), and the Big Shot renderer and the
+watermark's place ([17.9](17-rendering.md#179-big-shot-very-large-pictures)).
 
 The byte is read at `game+0x3978E1`; Extra Options' `FreeCamera=1` patches the branch there, so leave that code
 alone and write the byte instead. The camera class is `CCamPhotoMode` (vtable `game+0x2C6C578`); its effect fields
@@ -485,6 +534,11 @@ match a game camera of vertical FOV `f`, scale depth by `tan(f/2) / tan(13.49°)
   pages. A text bound to a mod property added after the `HVTIcon` StackPanel shows on every tag, each with its own
   text (proven in game). On the platform this is exactly what `add_page_text` is for. `FormattedGamertag` is the name
   plus a club-role mark (U+222B leader); the formatter is `game+0xB2B520`.
+- **Whose tag is it?** A tag's `UserProfile` (the property is registered at `game+0xDF01E0`, with the getter
+  `game+0xDBC9D0`) is the object at `tag+0x410` (`game+0xCBA990`: `48 83 EC 18 48 8B 81 10 04 00 00`). A profile's
+  `FormattedGamertag` (getter `game+0xC2A5C0`) is the string object at `profile+0x60` (`game+0xBDF6A0`:
+  `48 83 EC 18 48 8B 41 60`), with UTF-16 text at its `+0x28` and the length at `+0x30`. QuickChat finds
+  which player a tag belongs to this way, to put each player's message over their own car.
 
 ## 8.5 Hide the HUD
 

@@ -301,6 +301,37 @@ name (the name is inside the bank). More in [04-game-data.md](04-game-data.md).
 | `game+0x101B258` (`0x14101B258`) | `game+0x101B1C0`, after `lea rdx,[rsi+0x30]`: builds `Game:\Media\Audio\Cars\<name without PG_>.xml` (camshaft rpm scale, boost clamp) | `rdx` = the sound name | `49 83 C9 FF 45 33 C0 48` | proven in game |
 | `game+0x100BF06` (`0x14100BF06`) | `game+0x100BCE0`: sets a group's upgrade levels | `rsi` = level record (`+0x5C + 4*channel` level, `+0x68` supercharger, `+0x6C` turbo, `+0x80` selector), `rdi` = group | `8B 46 6C 89 47 38 8B 46` | offline only |
 
+#### From a car to its sound groups
+
+**Status:** proven in game.
+
+A sound group doesn't point back at its car, and a mod that makes a car's sound usually needs the car: its parts,
+its gearbox, whether the player is in it.
+
+- `car+0x4DE0` is **not** the audio object. It is a go-between (vtable `game+0x2E732F8`) that queues every call for
+  the audio thread. The audio object itself (vtable `game+0x2E73278`) is at the go-between's `+0x18`
+  (`game+0x1026B33`, `mov r8, [rdi+0x18]`).
+- The audio object makes its three groups when its sound bank is in (`game+0x1012670`) and keeps them at `+0x50`,
+  `+0x60` and `+0x70`: Engine, Exhaust, Intake (`game+0x101269C`, `lea rdi, [rcx+0x50]`). So
+  `[[car+0x4DE0]+0x18] + 0x50 + 0x10 * n` is group n.
+- **Every car that has sound, every frame:** `game+0xF7CC00` `(car, dt)` is where a car drives its audio. An
+  instruction hook at `game+0xF7CC30` (`vxorps xmm2, xmm2, xmm2`, then `vcomiss xmm2, [rcx+0x4DDC]`) has the car in
+  `rcx`, once the game knows it has an audio object. Keep the cars you see there; when a group is made, the car that
+  leads to it is its car.
+- **Part levels:** the car keeps a table of its parts' upgrade levels at `car + 0x4B28 + 4 * (part - 12)`, with the
+  part numbers of `UpgradeTypes.PartEnum`: the intake (part 19) is `car+0x4B44`, the gearbox (part 31) is
+  `car+0x4B74`. The level record the groups are given is filled from it at `game+0xF77FB0` (the first read is at
+  `game+0xF7820D`, `mov eax, [r13+0x4B44]`; `r13` = the car, `rbp` = the record), and the audio object keeps a copy
+  at `+0x1F0` (`game+0x100ADFC`). The gearbox isn't in the record: read it from the car.
+- **Is it the player's car?** Where a car's sound record is filled (`game+0xF7CF90` `(car, record)`) the car is
+  looked up among the players' cameras (`game+0xF9E970`). Byte `+0x16B` of the record is 1 if it was found
+  (`game+0xF7CFFD`: `test rax, rax; setne cl; mov [r15+0x16B], cl`), and the camera's view goes to `+0x178`. Each
+  group's update copies the byte to the group's `+0x74` as an int (`game+0x1026C45`) and sends it to its event as
+  the parameter `Focus` (`game+0x1016BA1`). So a group's `+0x74` is 1 on the player's car and 0 on a Drivatar's or
+  another player's: no hook needed.
+- The base group's FMOD parameters, in the game's order (`game+0x100C360`): EngineRPM, Throttle, ThrottleDelta,
+  PosTorque, NegTorque, Boost, Doppler, ClutchPosition, View, Focus, MaxAudibleOverride.
+
 #### Banks and the bank manager
 
 - **Engine bank loader** `game+0x292840` (direct call): runs `SELECT MediaName FROM Data_Engine UNION SELECT
@@ -515,6 +546,18 @@ and never above 0.2, above 0.71 there is always some rain, storm (0.9-1) is full
 - **Lets you:** hold the wind (flags flap by the material's wind magnitude times this value).
 - **Status:** design only.
 
+### The wipers' pause — game+0x1984C29
+
+- **Address:** `game+0x1984C29` (`0x141984C29`), in the weather's windscreen update (`game+0x1984B30`).
+  **Kind:** instruction (`hook_instruction`).
+  **Byte check:** `48 8D 8B E0 07 00 00 C5 FA 10 57 08 C5 F8 28 DE`. **Status:** proven in game.
+- **Does:** the update asks six curves of the weather settings. The fourth is the pause between the wipers' sweeps
+  (`SweepDelay`, at `settings+0x788`), which the game's file gives as half a second however hard it rains. The hook
+  is just after that curve is read: `xmm0` is the pause in seconds (the game then keeps it in `xmm12`), and `xmm7`
+  is how hard it is raining, 0 to 1 (`WeatherManager+0x5C`, read at `game+0x1984B90`).
+- **Lets you:** make the wipers follow the rain: write a longer pause to `xmm0` in light rain and a shorter one in a
+  downpour.
+
 ### Holding the weather: a sketch
 
 ```cpp
@@ -640,7 +683,8 @@ comes from lower than 20 degrees, so shadows are at most 2.7 times the caster's 
 ## 9.7 Skies, cloud sets and the look
 
 FH2's open-world sky is procedural and drawn around the camera: atmosphere, cloud layers, sun, moon, stars and fog.
-There is no photo sky. All of this is data; no hooks are needed.
+There is no photo sky. Almost all of this is data; the two hooks at the end of this section are for a sky that the
+data can't describe.
 
 **Cloud sets** live in `media\Sky.zip` under `Sky/Clouds/<set>/`:
 
@@ -674,6 +718,34 @@ There is no photo sky. All of this is data; no hooks are needed.
 - The game reads `media\Tracks\AnthemTrackSettings.xml` for every world (`game+0x1330AC0`).
 - On Azimuth 1.0 and later without Extra Options, the platform writes these files to its own layer, not
   `mediaoverride`. Always use `set_file`; never hard-code `mediaoverride`.
+
+**The cloud layers' shaders.** The pixel shaders that draw the cloud layers are built into the exe, as numbers 110
+to 121 of the table in [17.2](17-rendering.md#the-shaders-built-into-the-exe--game0x2e80ca0): 110-115 draw the
+layers into the reflection and lighting map, 116-121 draw the sky itself, each for 1 to 6 layers. The game asks for
+them about 12 seconds after it starts, well after game code may be hooked, so a hook on the getter
+(`game+0x11047E0`) can hand out shaders of your own for those twelve numbers. That is how a sky can draw a layer
+in full colour, which the cloud textures alone cannot. Offline only.
+
+| Number | Shader at | Size | Number | Shader at | Size |
+|---|---|---|---|---|---|
+| 110 | `game+0x20B1890` | 0x15EC | 116 | `game+0x20DF0A0` | 0x1604 |
+| 111 | `game+0x20B2E80` | 0x1E5C | 117 | `game+0x20E64A0` | 0x1E8C |
+| 112 | `game+0x20B4CE0` | 0x26E4 | 118 | `game+0x20F0F90` | 0x2728 |
+| 113 | `game+0x20B73D0` | 0x2F20 | 119 | `game+0x21016E0` | 0x2F80 |
+| 114 | `game+0x20BA2F0` | 0x36DC | 120 | `game+0x2104660` | 0x3758 |
+| 115 | `game+0x20BD9D0` | 0x3E38 | 121 | `game+0x210D470` | 0x3EC4 |
+
+Check the table's entries hold these addresses and sizes before answering for them; entry 110 is at
+`game+0x2E81380`.
+
+**The world's haze.** The world's shaders (`TrackLightScenario`, vertex and pixel, in `tracks\anthem\bin.zip` and
+`_library\Shaders.zip`) draw the haze from the world's lighting constants. `Presentation11::TrackLS` keeps a copy
+of those at `+0x1240` and sends it to the graphics card from two of its vtable slots: slot 5 (`game+0x13AD330`,
+what the trees are drawn with; the send is at `game+0x13AD3DE`) and slot 6 (`game+0x13AD5D0`, the ground and the
+hills; the send is at `game+0x13AD6B0`). Both start `4C 89 44 24 18 56 57 41 56 48 83 EC 30`, and both sends are
+`mov rcx, [rsi+0x59C0]` followed by the call through its slot 1. Rows 89 to 95 of the constants are spare in the
+game. A mod that serves its own copies of the world's shaders can read those rows, and write them (and the haze's
+two colours) at the two sends. Offline only.
 
 Shader-side details (exposure in stops, the filmic curve, the colour grade) are in [10-file-formats.md](10-file-formats.md).
 
@@ -852,6 +924,11 @@ F function, I instruction, D direct call, R reference only.
 | `game+0x1016A50` | `0x141016A50` | F | engine group update (`rcx` = group + 0x1A8) | proven in game |
 | `game+0x101B258` | `0x14101B258` | I | car audio settings path (`rdx`) | proven in game |
 | `game+0x100BF06` | `0x14100BF06` | I | group upgrade levels | offline only |
+| `game+0xF7CC30` | `0x140F7CC30` | I | a car driving its audio, every frame (`rcx` = the car) | proven in game |
+| `game+0x1012670` | `0x141012670` | R | the audio object making its three groups | proven in game |
+| `game+0xF77FB0` | `0x140F77FB0` | R | the level record filled from the car's part levels | proven in game |
+| `game+0xF7CF90` | `0x140F7CF90` | R | a car's sound record filled; `+0x16B` = a player's camera is on it | proven in game |
+| `game+0x2E732F8`, `0x2E73278` | `0x142E732F8`, `0x142E73278` | P | the car's audio go-between and the audio object, vtables | proven in game |
 | `game+0x292840` | `0x140292840` | R | engine bank loader | proven in game |
 | `game+0x10121E0` | `0x1410121E0` | R | bank manager | proven in game |
 | `game+0x1AE90D0` ... `0x1AEA6E0` | `0x141AE90D0` ... | D | rebuilt `getChannelGroup` (see 9.4) | proven in game |
@@ -870,10 +947,15 @@ F function, I instruction, D direct call, R reference only.
 | `game+0x1981860` | `0x141981860` | D | `SetWeatherControl` | proven in game |
 | `game+0x1981C80` | `0x141981C80` | D | release (`PauseWeather` false) | proven in game |
 | `game+0x1981BC0` | `0x141981BC0` | D | freeze current | proven in game |
+| `game+0x1984C29` | `0x141984C29` | I | the wipers' pause just read (`xmm0`; `xmm7` = rain) | proven in game |
 | `game+0x1983B00` | `0x141983B00` | D | `SetOdds` | proven in game |
 | `game+0x1984F30`, `0x1981290` | `0x141984F30`, `0x141981290` | R | sky timer, sky roll | offline only |
 | `game+0x2FB9A6` | `0x1402FB9A6` | I | island weather compare | proven in game |
 | `game+0x1984ADE` | `0x141984ADE` | I | wind override test | design only |
+| **Skies** | | | | |
+| `game+0x11047E0` | `0x1411047E0` | F | built-in pixel shader getter; numbers 110-121 are the cloud layers' | offline only |
+| `game+0x13AD330`, `0x13AD5D0` | `0x1413AD330`, `0x1413AD5D0` | F | `Presentation11::TrackLS` slots 5 and 6: the world's lighting constants sent | offline only |
+| `game+0x13AD3DE`, `0x13AD6B0` | `0x1413AD3DE`, `0x1413AD6B0` | I | their sends | offline only |
 | **Time of day** | | | | |
 | `game+0x197B170` | `0x14197B170` | F | `TimeOfDay::Update` (Extra Options hooks it) | offline only |
 | `game+0x197B7B0` | `0x14197B7B0` | R | Evaluate | proven in game |
@@ -928,13 +1010,25 @@ Base class of all three groups; `rcx` in the update is group `+ 0x1A8`.
 | `+0x5C` / `+0x60` | float | PosTorque / NegTorque (-1 on the limiter's cut) |
 | `+0x64` / `+0x68` | float | Boost 0-1 / Doppler |
 | `+0x6C` | float | ClutchPosition (0 declutched) |
-| `+0x70` | int | View: 3 chase, 2 bumper or hood, 1 cockpit |
-| `+0x74` / `+0x78` | float | Focus / MaxAudibleOverride |
+| `+0x70` | int | View: 3 chase, 2 bumper or hood, 1 cockpit. Unconfirmed: a later reading has 2 as the cockpit, and the group's update sending 3 to the event as 0 (`game+0x1016B74`) |
+| `+0x74` / `+0x78` | int / float | Focus (1 on the player's car, 0 on any other) / MaxAudibleOverride |
 | `+0x7C` / `+0x80` | float | intake: SuperchargerRPM / TurboRPM 0-1 |
 | `+0x84` / `+0x88` / `+0x8C` | int / float / float | engine: gear / GearRatio (negative in reverse) / TransmissionRPM |
 | `+0x90` / `+0x91` | u8 | engine MissedShift / exhaust Backfire (behaviour unconfirmed) |
 | `+0xC8` | u64 | Studio EventInstance handle (low 32 bits used) |
 | `+0x148`..`+0x198` | | the parameter handles |
+
+### A car's audio
+
+| Object | Offset | What |
+|---|---|---|
+| `ForzaCar` | `+0x4B28 + 4 * (part - 12)` | the part's upgrade level (`+0x4B44` intake, `+0x4B74` gearbox) |
+| | `+0x4DE0` | the audio go-between (vtable `0x142E732F8`) |
+| Go-between | `+0x18` | the audio object (vtable `0x142E73278`) |
+| Audio object | `+0x50`, `+0x60`, `+0x70` | the Engine, Exhaust and Intake groups |
+| | `+0x1F0` | its copy of the level record |
+| Sound record | `+0x16B` | byte: a player's camera is on this car |
+| | `+0x178` | that camera's view |
 
 ### WeatherManager
 
