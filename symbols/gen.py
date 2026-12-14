@@ -344,12 +344,19 @@ for tgt in dtors:
         add(tgt, f"{cls}::~{last_part(cls)}")
 done("destructors")
 # x360/merge.py: the Xbox 360 build's name for a function matched to this one. A function several vtables share
-# is left to the hierarchy step below, which names it after its most basic class (slots-x360.txt has its slot).
+# is not named here: its name goes to the hierarchy step below as a vote for its slot, and that step names it
+# after its most basic class, with _xN.
 n_vt = {}
 for _, _, _, _, slots in vt_info:
     for f in set(slots):
         n_vt[f] = n_vt.get(f, 0) + 1
-read_names("names-x360.txt", skip={f for f, n in n_vt.items() if n > 1})
+x360_shared = {}  # function several vtables share -> its Xbox 360 name
+path = os.path.join(HERE, "names-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    line = line.split(";")[0].split(None, 1)
+    if len(line) == 2 and n_vt.get(int(line[0], 16), 0) > 1:
+        x360_shared[int(line[0], 16)] = line[1].strip()
+read_names("names-x360.txt", skip=x360_shared)
 done("Xbox 360 build")
 
 # ---- 3d. virtual functions: a name known for one class's slot holds for every class of its hierarchy ----
@@ -492,7 +499,7 @@ RANK = {"names.txt": 1, "reflection": 2, "Xbox 360 build": 3.5}
 NOT_A_METHOD = re.compile(r"^(vf|vfunc|vfn|slot|fn|func|sub|unk|method)_?\d*$|_x\d+$|[`~<$?@ ]", re.I)
 SDD = "`scalar deleting destructor'"
 for f, uses in occ.items():
-    name = names.get(f)
+    name = names.get(f) or x360_shared.get(f)
     if not name or len({u[2] for u in uses}) != 1:
         continue
     cls, method = split_name(name.split("_x")[0] if SDD in name else name)
@@ -503,7 +510,7 @@ for f, uses in occ.items():
         for _, _, k, td, offset in uses:  # the name must be for this class or one of its bases
             related = [td_name(b) for b, _ in vt_at[(td, offset)][1]]
             if any(r == cls or r.endswith("::" + cls) for r in related):
-                vote((td, offset, k), RANK.get(origin[f], 3), method)
+                vote((td, offset, k), RANK.get(origin.get(f, "Xbox 360 build"), 3), method)
 
 
 def slot_name(td, offset, k):

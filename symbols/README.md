@@ -99,7 +99,7 @@ At each address the first of these wins:
 10. **`names-x360.txt`:** the developers' own names for single functions, carried over from the symbols of
     the game's Xbox 360 version, which shares its older code with this one (see "Names from the Xbox 360
     build" below). They come after every name this exe gives itself, so they only fill gaps. A function that
-    several vtables share is left to step 12.
+    several vtables share is not named here: its name goes to step 12 as a vote for its slot.
 11. **Shared one-line functions:** the linker keeps one copy of identical functions, so every `return 0;` in
     the game is a single function that sits in thousands of unrelated vtables. A name taken from one of its
     uses would be wrong for all the others, so a one-line function found in different slots of different
@@ -308,7 +308,7 @@ function is a few instructions that load the string and make one call. The other
 about 140 C functions, nearly all SQLite's, about 90 in `Xls`, and the rest spread over the replay, camera,
 physics, render-settings and audio classes, granny and FMOD. `names-x360-guess.txt` has 674.
 
-In the PDB that comes to 3,060 functions that were `sub_` or `vfN` and now have a name, 356 earlier guesses
+In the PDB that comes to 3,096 functions that were `sub_` or `vfN` and now have a name, 356 earlier guesses
 replaced by the developers' name (`AddRef?` is `IncRef`), 605 new guesses, and about 3,900 catch blocks,
 unwind actions and chunks named after them.
 
