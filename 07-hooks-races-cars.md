@@ -709,7 +709,63 @@ platform's car packs handle adding them. These sites explain the failures you wi
 | `game+0x1090EA9`, `0x1090C0D` | Record-set reads: a missing row, column or NULL reads as `INT_MAX` / `FLT_MAX` | the game trusts every row and reports nothing |
 
 The car class whose slots 7 and 62 are listed here has the vtable `game+0x2E6B0A0` in the car-loading study, which is
-not the `ForzaCar` vtable `game+0x2C5CB80`; which class it is is unconfirmed.
+not the `ForzaCar` vtable `game+0x2C5CB80`; which class it is is unconfirmed. It is probably the base class `Car`:
+`ForzaCar`'s constructor (`game+0x288160`) calls `Car::Car` (`game+0xF514A0`) first, and `ForzaCar` has its own
+slot 62 (`game+0x295010`), which builds the car's 0xB80-byte load request at `car+0x660`.
+
+### Making a car: CreateCar — game+0x2CB550
+
+| | |
+|---|---|
+| Address | `game+0x2CB550` / `0x1402CB550`; `ForzaSimulation` vtable slot 7 (slot pointer `game+0x2C5FB18`) |
+| Kind | direct call, on the game's thread |
+| What the game does | `CreateCar(sim, &request, CarInit*, int mode, std::string* name)`: builds a `ForzaCar` (0x5D70 bytes) from the `CarInit` and hands it to the car loading manager (`[game+0x365ABF0]`, `game+0xFD08B0`), which loads it in the background. The load request is written to the second argument: ref-counted, mode at `+0x18`, state at `+0x20`, the car at `+0x28` |
+| Arguments | `sim` is at `car+0x11D0` of any car. Car meets pass mode 1 (`game+0x4BFDA3`, through the car cache); the garage pictures and the Autoshow's car pass 2 |
+| Byte check | `48 8B C4 56 57 41 56 48 83 EC 50 48 C7 40 E0 FE FF FF FF 48 89 58 18 48 89 68 20 45 8B F1 49 8B D8 48 8B F2 48 8B F9` |
+| Status | **Not working yet.** In game the call returns at once with a request and a new `ForzaCar`, without a fault, but no car made this way has yet loaded and appeared (below) |
+
+**CarInit** is the description a car is made from (vtable `game+0x2E6B068`, at most 0x550 bytes). Every car keeps a
+copy at `car+0x110` (`game+0x1762870`: `48 8D 81 10 01 00 00 C3`), which is why `car+0x118` is the car's
+`Data_Car.Id`. The constructor `game+0xF52390` makes a stock one; slot 0 (`game+0xF562B0`) is its destructor, which
+frees the memory only when bit 0 of its second argument is set. Offline only:
+
+| Offset | Meaning | In a new one |
+|---|---|---|
+| `+0x008` | the car's model (`Data_Car.Id`), then 0x164 bytes of parts from `+0x10` | 0 |
+| `+0x214` | driver model id (`DriverModels`) | |
+| `+0x234` | the car's place in the loading manager's pool, 16 bits | 0xFFFF: asks for a free place |
+| `+0x2B0` | up | (0, 1, 0) |
+| `+0x2C0` | the second axis of the start pose; which way it points the car is not proven | (1, 0, 0) |
+| `+0x2D0` | position | (0, 0, 0) |
+| `+0x488` | the kind of car, which decides the pool places it may take | 9 |
+
+**The car pool.** The loading manager gives every car a numbered place, and which places a car may take depends on
+its `CarInit+0x488` (`game+0xFD09CC` on). The numbers appear to be the car kinds of 7.2:
+
+| `CarInit+0x488` | Places | |
+|---|---|---|
+| 0, 1, 3, 4 | 0-11 | cars with a driver |
+| 2, 5 | 12-29 | traffic |
+| 6 | 30-31 | a car with no driver (`game+0xFAE223`) |
+| any other (9, a new `CarInit`) | 0-29 | |
+
+A place is free when no car in the simulation's list (`sim+0x2B0`, begin and end pointers) and no waiting request
+has it. With a place found, the request's state is 1 and loading starts. **With none free the request waits in
+state 12, for ever and without a word in any log.** Free roam fills 0-29 with its own traffic and Drivatars, so a
+car asked for with a new `CarInit` as it stands never loads: this was seen in game. Asking as kind 6 for one of the
+two driverless places is the next thing to try, and has not been run.
+
+What else is known, offline only:
+
+- **Start from a new CarInit, not a copy of the player's.** A copy carries the player's pool place, parts and
+  livery.
+- The game's own spawn helper (`game+0x4AEF40`) does more than `CreateCar`: it adds the request to a list of its
+  spawner's, and after loading the car cache calls on to hand the car to the world. A car made by `CreateCar` alone
+  may load and still never be shown.
+- How the game takes such a car away again has not been read.
+- A drawn-only car, with no `ForzaCar` behind it, is not the easy route it looks: a car's presentation loads from a
+  request the car fills from its physics (wheel positions, suspension, tyre sizes), so there is nothing to copy for
+  a model that has no car.
 
 ## 7.12 Spawn or drive pedestrians
 
@@ -860,16 +916,19 @@ All RVAs; full address = `0x140000000 + RVA`. Status: P = proven in game, O = of
 | `0x28D930` | `0x14028D930` | apply collidable state (slot 0x130) | pointer / call | P |
 | `0x28D9A0` | `0x14028D9A0` | eventstock handling | call | O |
 | `0x28FA30` | `0x14028FA30` | route-specific cinematic lookup | function | P (data) |
+| `0x295010` | `0x140295010` | ForzaCar slot 62: the car's load request | function | O |
 | `0x2A5F00` | `0x1402A5F00` | StartGriefing | function | O |
 | `0x2A8B50` | `0x1402A8B50` | HOG trigger checks | function | O |
 | `0x2A9400` | `0x1402A9400` | ForzaCar::Update (slot 0x80) | function | P |
 | `0x2AA3FB` | `0x1402AA3FB` | island-only per-wheel value | instruction | O |
+| `0x2CB550` | `0x1402CB550` | CreateCar (ForzaSimulation slot 7) | direct call | O |
 | `0x2CD090` | `0x1402CD090` | garage fit-part | call | O |
 | `0x2F6800` | `0x1402F6800` | SetGameSpeed (slot 17) | call | P |
 | `0x3986A0` | `0x1403986A0` | rolled-over camera rule | function | P |
 | `0x3A9D80` | `0x1403A9D80` | GetEventVisibility | function | P |
 | `0x46E3F0` | `0x14046E3F0` | opponent car pick | call | O |
 | `0x47A6F0` | `0x14047A6F0` | checkpoint tracking | function | O |
+| `0x4AEF40` | `0x1404AEF40` | the game's car spawn helper | function | O |
 | `0x4BD3B0` | `0x1404BD3B0` | track-limit zones | function | O |
 | `0x4C4640` | `0x1404C4640` | stray distances query | function | O |
 | `0x4DA3B0` | `0x1404DA3B0` | cutscene component ready | function | O |
@@ -902,6 +961,8 @@ All RVAs; full address = `0x140000000 + RVA`. Status: P = proven in game, O = of
 | `0xD6F470` | `0x140D6F470` | Event Options: Start | function | P |
 | `0xD709F0` | `0x140D709F0` | Event Options: make row | call | P |
 | `0xD78E50` | `0x140D78E50` | Event Options row builder | function | P |
+| `0xF52390` | `0x140F52390` | CarInit constructor | direct call | O |
+| `0xF562B0` | `0x140F562B0` | CarInit destructor (slot 0) | direct call | O |
 | `0xF5B420` | `0x140F5B420` | collidable requests: make | call | P |
 | `0xF5B890` | `0x140F5B890` | collidable requests: remove | call | P |
 | `0xF5DB40` | `0x140F5DB40` | HOG reset target | function | P |
@@ -916,6 +977,7 @@ All RVAs; full address = `0x140000000 + RVA`. Status: P = proven in game, O = of
 | `0xF79330` | `0x140F79330` | ShowCar | call | O |
 | `0xF80160` | `0x140F80160` | valid-position recorder | function | O |
 | `0xFB28C0` | `0x140FB28C0` | suggested driving line update | function | O |
+| `0xFD08B0` | `0x140FD08B0` | car loading manager: take a new car | function | O |
 | `0x1056210` | `0x141056210` | car physics builder | call | O |
 | `0x105BEEC` | `0x14105BEEC` | clutch reader crash site | - | P (crash) |
 | `0x117DC10` | `0x14117DC10` | CarScene constructor | function | O |
@@ -952,9 +1014,12 @@ Offsets are from the object's start unless said. Status as in 7.1; layouts commo
 | Offset | Type | Meaning | Status |
 |---|---|---|---|
 | `+0x20` | sub-object | `ICameraTarget` (vtable `game+0x2C5CE28`); slots 6, 7: route segment, TrackMatrix | O |
+| `+0x110` | object | the car's `CarInit` (7.11); its model at `+0x8` is the next row | O |
 | `+0x118` | u32 | `Data_Car.Id` | P |
 | `+0x344` | i32 | car index | O |
 | `+0x3F5` | u8 | no-collision byte | O |
+| `+0x660` | object | the car's load request for its presentation, 0xB80 bytes | O |
+| `+0x11D0` | ptr | the `ForzaSimulation` the car is in | O |
 | `+0x11D8` | vector | valid positions for resets (64 bytes each, newest last) | P |
 | `+0x4C08` | ptr | `CCarDynamics` interface (re-read every frame) | P |
 | `+0x4C58` | object | collidable request set; `std::list` at `+8`, last node = `sentinel->prev`; `node+0x10` request, `request+0x10` preset entry, preset name `std::string` at `+0x20` | P |

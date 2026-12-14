@@ -403,7 +403,8 @@ Rules that came out of building these:
   `game+0x1808170`, the remote prediction identity `game+0x9C7300`, light material publication `game+0xF5C900`, the
   headlight animation `game+0xF7BCC0`, and car animation events through `game+0xF5D300(car, "hood:open")`. Remote
   underglow uses the LightManager: CreateLight `game+0x10C7E00`, SetIntensity `game+0x10F0550`, SetPosition
-  `game+0x10F1C30`, SetDirection `game+0x10F0DA0`.
+  `game+0x10F1C30`, SetRotation `game+0x10F0DA0`. The last takes a quaternion, not a direction; the whole
+  interface is in [17.4](17-rendering.md#174-lights).
 - **Hold the start until every car has loaded.** The car-select hold hooks NetworkWaitForCarsLoaded's update
   `game+0x8E0990` (`0x1408E0990`) and NetworkWaitForCountdown `game+0x8E0B90` (`0x1408E0B90`), and relabels the
   "Setting Up Event" and "Waiting for Players" texts (`game+0x5E68C0`, `game+0x5E6950`).

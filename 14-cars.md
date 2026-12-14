@@ -338,6 +338,20 @@ into the shared `_library` (some cars' library files carry their own name). Upda
 models to the new paths. Leave compiled shaders (`.pso`) alone: they name the car only in a debug path, and their
 bytes are checked when they load. Cars cloned this way are proven in game.
 
+**A car can bring changed and new shaders** (proven in game):
+
+- A car's own compiled pixel shaders, changed in place, load and draw. A changed shader needs a correct DXBC
+  checksum, or it is refused.
+- The game reads the **`.durango.pso`** variants. The PC-named ones beside them are never used.
+- A new shader folder (`cars\<car>\shaders\<name>\`: a renamed copy of a library shader, with its `.shaderbin`
+  file table pointed at the car's folder) loads through a new car-local material.
+- A lit shader rewritten to blend (writing the game's two blend targets, with the shaderbin's `BLEN` set to
+  `01 00`) loads, draws and sorts correctly against glass.
+- Check whether a material parameter already does the job before writing a shader: most looks are reachable through
+  the MatI (below). Shaders made at run time, and the constants a car's shaders read, are in
+  [17.2](17-rendering.md#making-a-pixel-shader--game0x1105480-and-game0x10c8690) and
+  [17.3](17-rendering.md#173-the-cars-shader-constants).
+
 ### The zip's own layout
 
 FH2's car zips keep entries in upper-case name order, with local headers carrying no extra fields; each entry's data
@@ -792,7 +806,8 @@ is unknown.
 Tags (named in the exe's table): 00 Light_Enabled (u8), 01 Light_Type (u32: 0 Point, 1 Spot, 2 PointAmbient,
 3 SpotSimple; stock always 1), 02 Light_Colour (3 x f32), 03 Light_Range (3-120 m), 04 Light_Intensity (0.2-1.0),
 05 Light_PenumbraAngle, 06 Light_ConeAngle, 07 Light_AttenuationProfile (4 or 5), 08/09
-Light_ActivationThreshold/Transition, 0a Light_ShadowType (always 0), 0b Light_ProjectedTexture (path with NUL, or a
+Light_ActivationThreshold/Transition, 0a Light_ShadowType (always 0 on the game's cars; 2 gives a light a shadow map
+of its own, [17.5](17-rendering.md#175-shadows-from-lights)), 0b Light_ProjectedTexture (path with NUL, or a
 single 0), 0c Glow_Enabled, 0d-3c the Glow_* settings (Glow_Size ... Glow_Occlusion_DistantPushOut; colours at 11, 1d,
 28, 31), 3d-3f Glow_DistanceFadeStart/End/Amount (unused by stock cars).
 
