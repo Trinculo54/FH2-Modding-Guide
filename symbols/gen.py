@@ -12,7 +12,10 @@ above), best guesses marked with a trailing "?" (slots-guess.txt, names-guess.tx
 names-x360-guess.txt), the remaining
 RTTI virtual functions as Class::vfN, catch blocks and unwind actions as Function$catch$N and
 Function$dtor$N (from the C++ exception data), and finally every other function as sub_<address>, so an
-address never shows as a far-off named function plus a big offset.
+address never shows as a far-off named function plus a big offset. Globals come from names-data.txt.
+
+Types come from RTTI: each class with its bases and vtable, plus what data.py reads from the code (sizes.txt,
+members.txt, objects.txt).
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
 Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
@@ -165,6 +168,7 @@ def vft_mangled(col):
 vtables = []  # (class name, slot targets)
 vt_info = []  # (class TypeDescriptor name, offset in the object, ClassHierarchyDescriptor rva, class name, slot targets)
 vt_cls = {}  # vtable rva -> class name
+vt_rva = {}  # (class TypeDescriptor name, offset in the object, slot targets) -> vtable rva
 for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build keeps vtables in .data
     v0, v1 = vs[3], vs[3] + vs[4]
     for p in range(v0 - v0 % 8, v1 - 8, 8):
@@ -180,6 +184,7 @@ for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build ke
             cls = undecorate(f"??_7{cols[c][0][4:]}6B@").removeprefix("const ").removesuffix("::`vftable'")
             vtables.append((cls, slots))
             vt_info.append((*cols[c], cls, slots))
+            vt_rva[(cols[c][0], cols[c][1], tuple(slots))] = p + 8 - vs[3] + vs[1]
             vt_cls[p + 8 - vs[3] + vs[1]] = cls
 
 done("RTTI vtables")
@@ -565,6 +570,8 @@ for f in found:
         if owner.endswith("::`AVUI type'"):
             add(f, owner[:-len("`AVUI type'")] + "GetStaticType" + GUESS)
 done("guessed names")
+read_names("names-data.txt")  # data.py: globals, and the functions that destroy them at exit
+done("globals and their destructors")
 
 for f, uses in occ.items():
     if len({u[2] for u in uses}) > 1:  # shared by different slots: a folded stub, no one owner
@@ -607,6 +614,196 @@ print("names: " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f"; {len(na
 guessed = re.compile(r"^(?!\?|__imp_)[^@]*" + re.escape(GUESS) + r"($|_x\d|`adjustor|\$| \(or )")  # not mangled names
 print(f"{sum(1 for n in names.values() if guessed.search(n))} of them are guesses, marked {GUESS}")
 
+# ---- 5. types: what RTTI says about each class, and each vtable as a struct of named function pointers ----
+# A class gets its base classes at their offsets and, where it is the one that brings in the vtable pointer,
+# a __vftable member. That member points to <Class>_vtbl, a struct with one function pointer per slot under
+# the slot's name (IDA's naming, which its decompiler follows; other tools show it as a plain struct).
+# RTTI says nothing of data members, so a class is only as large here as its known parts unless sizes.txt
+# gives the size the game allocates for it.
+chd_of = {}  # class TypeDescriptor name -> ClassHierarchyDescriptor rva
+for c, (td, offset, chd) in cols.items():
+    chd_of.setdefault(td, chd)
+for chd in list(chd_of.values()):
+    arr = u32(off(chd) + 12)
+    for k in range(1, u32(off(chd) + 8)):
+        bcd = off(u32(off(arr) + 4 * k))
+        if u32(bcd + 20) & 0x40:  # the record carries its class's own hierarchy
+            chd_of.setdefault(cstr(u32(bcd) + 16), u32(bcd + 24))
+
+
+def direct_bases(chd):  # [(TypeDescriptor name, offset)] of the non-virtual direct bases
+    n, arr = u32(off(chd) + 8), u32(off(chd) + 12)
+    out, k = [], 1
+    while k < n:
+        bcd = off(u32(off(arr) + 4 * k))
+        if i32(bcd + 12) == -1:
+            out.append((cstr(u32(bcd) + 16), i32(bcd + 8)))
+        k += 1 + u32(bcd + 4)
+    return out
+
+
+class_size = {}  # class name -> the size the game allocates for one (data.py)
+path = os.path.join(HERE, "sizes.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    line = line.split(";")[0].split(None, 1)
+    if len(line) == 2:
+        class_size[line[1].strip()] = int(line[0], 16)
+members_of = {}  # class name -> [(offset, class name of the member)] (data.py)
+path = os.path.join(HERE, "members.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    parts = line.rstrip("\n").split(" ; ")
+    first = parts[0].split(None, 1)
+    if len(parts) >= 2 and len(first) == 2 and not line.startswith(";"):
+        members_of.setdefault(first[1], []).append((int(first[0], 16), parts[1]))
+
+q = lambda nm: "'" + nm.replace("'", "''") + "'"
+tpi = []  # the type records after the two fixed ones, as YAML
+T_VOIDFN, T_FNPTR = 0x1001, 0x1002
+tpi.append(f"    - Kind: LF_POINTER\n      Pointer:\n        ReferentType: {T_VOIDFN}\n        Attrs: 65548\n")
+type_of, vtbl_of, extent, udts = {}, {}, {}, []  # per class TypeDescriptor name
+PLACEHOLDER = re.compile(r"^(vf\d+|sub_[0-9A-F]+|vfshared_[0-9A-F]+|stub_.*|_purecall)$")
+
+
+def slot_members(td, slots):  # one name per slot, each a valid and distinct identifier
+    out, used = [], set()
+    for k, f in enumerate(slots):
+        m = slot_name(td, 0, k)
+        if not m:
+            m = split_name(names.get(f, "").split("`adjustor")[0].split(" (or ")[0])[1]
+        m = re.sub(r"_x\d+$", "", m)
+        guess = m.endswith(GUESS) and bool(GUESS)
+        m = m[:-1] if guess else m
+        if m == SDD:
+            m = "scalar_deleting_destructor"
+        elif PLACEHOLDER.match(m) or not re.match(r"^[A-Za-z_~]", m):
+            m = f"vf{k}"
+        m = re.sub(r"[^0-9A-Za-z_]", "_", m) + ("_maybe" if guess else "")
+        if m in used:
+            m = f"{m}_{k}"
+        used.add(m)
+        out.append(m)
+    return out
+
+
+def member(typ, at, nm):
+    return (f"        - Kind: LF_MEMBER\n          DataMember:\n            Attrs: 3\n            Type: {typ}\n"
+            f"            FieldOffset: {at}\n            Name: {q(nm)}\n")
+
+
+def udt(kind, nm, unique, count, fields, size):
+    opts = "[ None, HasUniqueName ]" if unique else "[ None ]"
+    tpi.append(f"    - Kind: {kind}\n      Class:\n        MemberCount: {count}\n        Options: {opts}\n"
+               f"        FieldList: {fields}\n        Name: {q(nm)}\n        UniqueName: {q(unique)}\n"
+               f"        DerivationList: 0\n        VTableShape: 0\n        Size: {size}\n")
+    udts.append((0x1000 + 2 + len(tpi) - 1, nm))
+    return 0x1000 + 2 + len(tpi) - 1
+
+
+def fieldlist(entries):
+    tpi.append("    - Kind: LF_FIELDLIST\n      FieldList:\n" + "".join(entries))
+    return 0x1000 + 2 + len(tpi) - 1
+
+
+def define(td):  # emit a class after its bases and members; returns its type index
+    if td in type_of:
+        return type_of[td]
+    type_of[td] = 0  # a class can't hold itself: this only stops a loop in bad data
+    cls = td_name(td)
+    bases = [(b, at) for b, at in direct_bases(chd_of[td]) if b in chd_of]
+    for b, _ in bases:
+        define(b)
+    slots = vt_at.get((td, 0), ((),))[0]
+    entries, size = [], 0
+    for b, at in sorted(bases, key=lambda x: x[1]):
+        if type_of[b]:
+            entries.append(f"        - Kind: LF_BCLASS\n          BaseClass:\n            Attrs: 3\n"
+                           f"            Type: {type_of[b]}\n            Offset: {at}\n")
+            size = max(size, at + extent[b])
+    if slots:
+        ms = slot_members(td, slots)
+        while sum(12 + len(m) for m in ms) > 60000:  # a field list record holds 64 KB
+            ms.pop()
+        fl = fieldlist([member(T_FNPTR, 8 * k, m) for k, m in enumerate(ms)])
+        vt = udt("LF_STRUCTURE", cls + "_vtbl", "", len(ms), fl, 8 * len(slots))
+        tpi.append(f"    - Kind: LF_POINTER\n      Pointer:\n        ReferentType: {vt}\n        Attrs: 65548\n")
+        vtbl_of[td] = vt
+    if slots or td in shares_vptr:
+        if not any(at == 0 and ((b, 0) in vt_at or b in shares_vptr) for b, at in bases):
+            # no base brings the pointer, so it is this class's. A class with no vtable of its own in the exe
+            # (an interface nothing creates) gets a plain pointer.
+            entries.append(member(vtbl_of[td] + 1 if slots else 0x603, 0, "__vftable"))
+        size = max(size, 8)
+    # an object inside this one, unless it is a base, lies inside one (then it is the base's member, set up
+    # by the base's inlined constructor), overlaps the member before it, or would not fit
+    known = class_size.get(cls, 0) if cls not in bad_size else 0
+    end = 0
+    for at, mcls in sorted(members_of.get(cls, [])):
+        mtd = td_of_name.get(mcls)
+        if not mtd or mtd == td or any(b_at <= at < max(b_at + extent[b], b_at + 1) for b, b_at in bases):
+            continue
+        if any(b == mtd for b, _ in class_bases(chd_of[td])) or not define(mtd):
+            continue
+        if at < end or (known and at + extent[mtd] > known):  # the two ways of measuring disagree
+            n_clash[0] += 1
+            continue
+        entries.append(member(type_of[mtd], at, f"field_{at:X}"))
+        end = at + max(extent[mtd], 1)
+        size = max(size, end)
+    for (t, offset) in vt_at_by_td.get(td, ()):  # a vtable pointer further into the object
+        size = max(size, offset + 8)
+    if known and known >= size:
+        size = known
+        n_sized[0] += 1
+    elif known:
+        n_small[0] += 1
+    extent[td] = size
+    fl = fieldlist(entries) if entries else 0
+    type_of[td] = udt("LF_CLASS" if td.startswith(".?AV") else "LF_STRUCTURE", cls, td, len(entries), fl, size)
+    return type_of[td]
+
+
+vt_at_by_td = {}
+for key in vt_at:
+    vt_at_by_td.setdefault(key[0], []).append(key)
+td_of_name = {td_name(td): td for td in chd_of}
+# a base that sits exactly where a derived class keeps a vtable pointer shares that pointer, so it has
+# virtual functions too, even if the exe holds no vtable for it
+shares_vptr = set()
+for (td, offset), (slots, bases) in vt_at.items():
+    shares_vptr.update(b for b, at in bases[1:] if at == offset)
+# a class is no larger than a class derived from it: a size that says otherwise was read from the wrong place
+bad_size = set()
+for td, chd in chd_of.items():
+    cls = td_name(td)
+    if cls in class_size:
+        for b, at in class_bases(chd)[1:]:
+            if class_size.get(td_name(b), 0) > class_size[cls] - at:
+                bad_size.add(td_name(b))
+n_sized, n_small, n_clash = [0], [0], [0]
+sys.setrecursionlimit(10000)
+for td in sorted(chd_of):
+    define(td)
+
+typed = []  # (rva, type index): each vtable as its struct, and each global whose class is known
+for td, offset, chd, cls, slots in vt_info:
+    owner = td
+    if offset:  # a base's part of the object: the first base at that offset with a vtable of its own
+        owner = next((b for b, at in class_bases(chd)[1:] if at == offset and b in vtbl_of), None)
+    if owner in vtbl_of:
+        typed.append((vt_rva[(td, offset, tuple(slots))], vtbl_of[owner]))
+path = os.path.join(HERE, "objects.txt")
+n_obj = 0
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    line = line.split(";")[0].split(None, 1)
+    if len(line) == 2 and type_of.get(td_of_name.get(line[1].strip())):
+        typed.append((int(line[0], 16), type_of[td_of_name[line[1].strip()]]))
+        n_obj += 1
+n_members = sum(e.count("Name: 'field_") for e in tpi)
+print(f"types: {len(type_of)} classes, {len(vtbl_of)} vtable structs, {n_sized[0]} with a known size "
+      f"({len(bad_size)} sizes larger than a derived class's and {n_small[0]} smaller than the class's known parts "
+      f"are left out), {n_members} objects inside classes ({n_clash[0]} left out: they overlap or do not fit), "
+      f"{n_obj} globals typed, {len(tpi) + 2} type records")
+
 # ---- write the PDB: yaml2pdb for the symbols, then add the section headers it leaves out -------
 dbg = off(dirs[6][0])
 rsds = u32(dbg + 24)  # the first debug entry's PointerToRawData
@@ -617,6 +814,8 @@ guid = "{%08X-%04X-%04X-%s-%s}" % (struct.unpack_from("<IHH", g) + (g[8:10].hex(
 pdbname = os.path.basename(d[rsds + 24:d.index(b"\0", rsds + 24)].decode().replace("\\", "/"))
 
 os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "names.txt"), "w", encoding="utf-8") as f:  # every name, for data.py to read
+    f.write("".join(f"0x{rva:07X} {names[rva]}\n" for rva in sorted(names)))
 yml = os.path.join(OUT, "symbols.yaml")
 with open(yml, "w", encoding="utf-8") as y:
     y.write(f"---\nPdbStream:\n  Age: {age}\n  Guid: '{guid}'\n  Signature: {stamp}\n"
@@ -626,6 +825,7 @@ with open(yml, "w", encoding="utf-8") as y:
             "    - Kind: LF_ARGLIST\n      ArgList:\n        ArgIndices: [ ]\n"
             "    - Kind: LF_PROCEDURE\n      Procedure:\n        ReturnType: 3\n        CallConv: NearC\n"
             "        Options: [ None ]\n        ParameterCount: 0\n        ArgumentList: 4096\n"
+            + "".join(tpi) +
             f"DbiStream:\n  Age: {age}\n  BuildNumber: 36364\n  PdbDllVersion: 25711\n"
             "  Flags: 0\n  MachineType: Amd64\n"
             "  Modules:\n    - Module: 'game'\n      ObjFile: 'game'\n      Modi:\n        Signature: 4\n"
@@ -653,6 +853,14 @@ with open(yml, "w", encoding="utf-8") as y:
                 f"              Flags: [ ]\n              DisplayName: '{nm.replace(chr(39), chr(39) * 2)}'\n"
                 "          - Kind: S_END\n            ScopeEndSym: {}\n")
         at += size + 4
+    for typ, nm in udts:  # the types by name, then the data whose type is known
+        y.write(f"          - Kind: S_UDT\n            UDTSym:\n              Type: {typ}\n"
+                f"              UDTName: {q(nm)}\n")
+    for rva, typ in sorted(typed):
+        i = sec_of(rva)
+        y.write(f"          - Kind: S_GDATA32\n            DataSym:\n              Type: {typ}\n"
+                f"              Offset: {rva - sections[i][1]}\n              Segment: {i + 1}\n"
+                f"              DisplayName: {q(names.get(rva, f'data_{BASE + rva:X}'))}\n")
     y.write("PublicsStream:\n  Records:\n")
     for rva in sorted(names):
         i = sec_of(rva)
