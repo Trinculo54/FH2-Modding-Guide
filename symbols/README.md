@@ -5,8 +5,8 @@ TimeDateStamp 0x565501ED, SizeOfImage 0x3A18000). It carries the exe's own GUID 
 the game's real PDB, with no mismatch override.
 
 It holds names for code and data, function sizes, and types for the game's classes: their base classes,
-vtables, and what else can be read out of the exe. It has no function signatures, local variables or source
-lines, and only the data members described under "Types" below.
+vtables, and the member functions the Xbox 360 build's symbols declare, with their signatures. It has no local
+variables or source lines, and only the data members described under "Types" below.
 
 Instead of `forza_durango_release_final+0x12CC7A0` you see `CollisionWorld::GetPolys+0x70`.
 
@@ -329,8 +329,8 @@ replaced by the developers' name (`AddRef?` is `IncRef`), 605 new guesses, and a
 unwind actions and chunks named after them.
 
 Each line of the two name files reads `<RVA> <name> ; <signature> ; <evidence>`. The signature is the 360
-function's, with its argument and return types, which this PDB has no place for. Pointer sizes and a few
-types differ on PC.
+function's, with its argument and return types; "Declarations from the Xbox 360 build" under "Types" says how
+those reach the PDB.
 
 How far to trust them: every pair of functions that already had the same name in both lists (651 to 714 of
 them, by build) was held back, and the matcher run without them. It found 86 to 140 of them again as sure
@@ -356,6 +356,13 @@ python x360/merge.py names-x360.txt names-x360-guess.txt work/Forza2-pairs.txt w
 
 Unpack and match `default` and `Forza2_PRF` the same way as `Forza2`, and unpack `Forza2_DBG` for `slots.py`.
 `match.py --holdout` runs the test above.
+
+The declarations (signatures, class members and variable types) come from the maps alone, once the PDB is
+built with the names above:
+
+```powershell
+python x360/decls.py Forza2_DBG.map Forza2.map default.map Forza2_PRF.map
+```
 
 ## Global variables
 
@@ -410,8 +417,37 @@ The exe's RTTI describes every class that has virtual functions, and `gen.py` wr
 - **4,307 globals with their class** (`objects.txt`), so a tool can show a global's members.
 
 What is not there: plain data members (numbers, pointers, strings, arrays), which no part of the exe
-describes; function signatures; enums; and classes without virtual functions, unless one is a base of a class
-that has them.
+describes; the values of enums; and full types for classes without virtual functions, unless one is a base of
+a class that has them. Such a class, and every enum, is there by name only.
+
+### Declarations from the Xbox 360 build
+
+The Xbox 360 build's map files hold decorated names, and a decorated name carries the whole declaration: a
+function's return type, its argument types and whether it is static, virtual or const, and a variable's type.
+`x360/decls.py` reads them, and `gen.py` writes them as types:
+
+- **1,743 functions have their signature** (`signatures-x360.txt`), so a tool can show
+  `void CFrictionModifier::Update(float, TCircularArray<CParticleNew> &)` and name the arguments' types in
+  the code. Of the 1,746 found, 947 are functions matched to their Xbox 360 counterpart, so the signature is
+  that function's own. The other 799 have the same class and name as exactly one Xbox 360 function, and take
+  its signature. 476 of the 1,746 belong to names marked as guesses.
+- **664 classes list their member functions** (`classes-x360.txt`): 10,924 of them, with signatures, and 260
+  static data members. `CWorldCollObjMan` shows its 52: `AddInstance`, `AddStreamedInstance`,
+  `BatchRecycleObjects` and so on. These are declarations only: most have no address in the PDB yet, because
+  the function has not been found in the PC exe. They say what to look for.
+- **2,124 globals have their declared type** (`data-x360.txt`), mostly `unsigned int const` for string ids.
+
+How far to trust them:
+
+- A signature for a matched function is as sure as the match. One taken by name is as sure as the name, and
+  it assumes the function kept its arguments between the two versions.
+- A class's list is what the Xbox 360 build declares. The PC game may have dropped some of those functions
+  and added others. A function whose name is overloaded on the Xbox 360 gets no signature unless it was
+  matched (92 left out).
+- The Xbox 360 is a 32-bit machine. Pointers are written as 64-bit here, but a `size_t` reads `unsigned int`
+  in these names and is really 64-bit on PC.
+- Types are read back through dbghelp: signatures, `this`, and a class named in an argument leading to that
+  class's own record. Pointers to functions are all one type, and 3 signatures with array types are not read.
 
 How far to trust it:
 
@@ -427,7 +463,8 @@ How far to trust it:
 ## How the PDB is made
 
 `llvm-pdbutil yaml2pdb` writes the names (as public symbols), the sized functions (as procedures in one
-module), the types, and a data symbol for each vtable and global whose type is known. It leaves out three things debuggers need, which `gen.py` adds while rewriting the PDB's MSF container:
+module, each with its signature where one is known), the types, and a data symbol for each vtable and global
+whose type is known. It leaves out three things debuggers need, which `gen.py` adds while rewriting the PDB's MSF container:
 
 - the exe's section headers and a section map, so section:offset pairs become addresses;
 - section contributions that give each code section to that module, or dbghelp ignores the procedures;

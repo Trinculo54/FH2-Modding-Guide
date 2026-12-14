@@ -15,7 +15,8 @@ Function$dtor$N (from the C++ exception data), and finally every other function 
 address never shows as a far-off named function plus a big offset. Globals come from names-data.txt.
 
 Types come from RTTI: each class with its bases and vtable, plus what data.py reads from the code (sizes.txt,
-members.txt, objects.txt).
+members.txt, objects.txt) and what the Xbox 360 build's symbols declare (x360/decls.py: signatures-x360.txt,
+classes-x360.txt, data-x360.txt).
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
 Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
@@ -704,6 +705,150 @@ def fieldlist(entries):
     return 0x1000 + 2 + len(tpi) - 1
 
 
+# Declarations from the Xbox 360 build's symbols (x360/decls.py) are C++ text: "class CWorldCollObj *",
+# "unsigned int const". These turn that text into type records. A class is referred to through a forward
+# reference, as compilers do, so it does not matter which of two classes is written out first.
+nkey = lambda t: re.sub(r"\s+", " ", re.sub(r"\b(class|struct|enum|union) | __ptr64", "", t)).strip()
+td_key = {nkey(td_name(td)): td for td in chd_of}
+made = {}  # what a record is -> its type index
+PRIM = {"void": 0x03, "char": 0x70, "signed char": 0x10, "unsigned char": 0x20, "short": 0x11, "unsigned short": 0x21,
+        "int": 0x74, "unsigned int": 0x75, "long": 0x12, "unsigned long": 0x22, "__int64": 0x13,
+        "unsigned __int64": 0x23, "float": 0x40, "double": 0x41, "long double": 0x41, "bool": 0x30, "wchar_t": 0x71}
+PRIMS = sorted(PRIM, key=len, reverse=True)
+
+
+def rec(key, text):
+    if key not in made:
+        tpi.append(text)
+        made[key] = 0x1000 + 2 + len(tpi) - 1
+    return made[key]
+
+
+def fwd(word, nm):  # a forward reference to a class, struct or enum by name
+    k = nkey(nm)
+    if word == "enum":
+        return rec(("enum", k), "    - Kind: LF_ENUM\n      Enum:\n        NumEnumerators: 0\n"
+                   f"        Options: [ None, ForwardReference ]\n        FieldList: 0\n        Name: {q(nm)}\n"
+                   "        UniqueName: ''\n        UnderlyingType: 116\n")
+    td = td_key.get(k)
+    kind = "LF_CLASS" if (td or ".?AV" if word == "class" else ".?AU").startswith(".?AV") else "LF_STRUCTURE"
+    return rec(("udt", k), f"    - Kind: {kind}\n      Class:\n        MemberCount: 0\n"
+               f"        Options: [ None, ForwardReference{', HasUniqueName' if td else ''} ]\n        FieldList: 0\n"
+               f"        Name: {q(td_name(td) if td else nm)}\n        UniqueName: {q(td or '')}\n"
+               "        DerivationList: 0\n        VTableShape: 0\n        Size: 0\n")
+
+
+def modifier(t, cv):
+    return rec(("mod", t, tuple(sorted(cv))), f"    - Kind: LF_MODIFIER\n      Modifier:\n        ModifiedType: {t}\n"
+               f"        Modifiers: [ None, {', '.join(sorted(c.capitalize() for c in cv))} ]\n")
+
+
+def pointer(t, attrs=65548):  # 65548 a pointer, 65580 a reference, 65676 an rvalue reference, 66572 a const pointer
+    return rec(("ptr", t, attrs), f"    - Kind: LF_POINTER\n      Pointer:\n        ReferentType: {t}\n        Attrs: {attrs}\n")
+
+
+def parse_type(t):  # C++ type text -> type index, or None where the text is more than this reads
+    t = t.strip()
+    if "(" in t:  # a pointer to a function: all of those are one type here
+        return T_FNPTR if re.search(r"\(__cdecl\s*\*\s*(const)?\)", t) else None
+    if "[" in t or not t:
+        return None
+    cv = set()
+    while t.startswith(("const ", "volatile ")):
+        word, t = t.split(" ", 1)
+        cv.add(word)
+    for word in ("class", "struct", "enum", "union"):
+        if t.startswith(word + " "):
+            depth, i = 0, len(word) + 1
+            while i < len(t):
+                depth += (t[i] == "<") - (t[i] == ">")
+                if depth == 0 and t[i] in " *&":
+                    break
+                i += 1
+            cur, rest = fwd(word, t[len(word) + 1:i]), t[i:]
+            break
+    else:
+        word = next((w for w in PRIMS if t == w or t.startswith((w + " ", w + "*", w + "&"))), None)
+        if word is None:
+            return None
+        cur, rest = PRIM[word], t[len(word):]
+    toks = re.findall(r"const|volatile|__ptr64|__restrict|__unaligned|\*|&&|&", rest)
+    if "".join(toks) != rest.replace(" ", ""):
+        return None
+    pointed = False
+    for tok in toks:
+        if tok in ("const", "volatile"):
+            if not pointed:  # on the thing pointed to; a pointer's own const is dropped
+                cv.add(tok)
+        elif tok in ("*", "&", "&&"):
+            if cv:
+                cur, cv = modifier(cur, cv), set()
+            cur, pointed = pointer(cur, {"*": 65548, "&": 65580, "&&": 65676}[tok]), True
+    return modifier(cur, cv) if cv else cur
+
+
+def proc(kind, cls, ret, args):  # a function's type from its declaration, or None
+    r = parse_type(ret) if ret else 0x03
+    a = [parse_type(x) for x in args]
+    if r is None or None in a:
+        return None
+    al = 0x1000 if not a else rec(("args", tuple(a)), "    - Kind: LF_ARGLIST\n      ArgList:\n"
+                                  f"        ArgIndices: [ {', '.join(map(str, a))} ]\n")
+    words = kind.split()
+    if not cls or not {"static", "member", "virtual"} & set(words):
+        return rec(("proc", r, al), f"    - Kind: LF_PROCEDURE\n      Procedure:\n        ReturnType: {r}\n"
+                   f"        CallConv: NearC\n        Options: [ None ]\n        ParameterCount: {len(a)}\n"
+                   f"        ArgumentList: {al}\n")
+    c = fwd("class", cls)
+    this = 0 if "static" in words else pointer(modifier(c, {"const"}) if "const" in words else c, 66572)
+    return rec(("mfn", r, c, this, al), f"    - Kind: LF_MFUNCTION\n      MemberFunction:\n        ReturnType: {r}\n"
+               f"        ClassType: {c}\n        ThisType: {this}\n        CallConv: NearC\n        Options: [ None ]\n"
+               f"        ParameterCount: {len(a)}\n        ArgumentList: {al}\n        ThisPointerAdjustment: 0\n")
+
+
+decls = {}  # class -> [(member, kind, return or variable type, argument types or None)]
+path = os.path.join(HERE, "classes-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    parts = line.rstrip("\n").split(" ; ")
+    if len(parts) == 5 and not line.startswith(";"):
+        is_data = parts[2].startswith("static ") or parts[2] == "global"
+        decls.setdefault(nkey(parts[0]), []).append(
+            (parts[1], parts[2], parts[3], None if is_data else [a for a in parts[4].split(" | ") if a]))
+ACCESS = {"public": 3, "protected": 2, "private": 1}
+n_decl = [0, 0]  # member functions and static members written into classes
+
+
+def declared(cls):  # the field list entries for what the Xbox 360 build declares in a class
+    out, by_name = [], {}
+    for nm, kind, typ, args in decls.get(nkey(cls), []):
+        words = kind.split()
+        attrs = next((ACCESS[w] for w in words if w in ACCESS), 3)
+        if args is None:
+            t = parse_type(typ)
+            if t is not None:
+                out.append(f"        - Kind: LF_STMEMBER\n          StaticDataMember:\n            Attrs: {attrs}\n"
+                           f"            Type: {t}\n            Name: {q(nm)}\n")
+                n_decl[1] += 1
+            continue
+        t = proc(kind, cls, typ, args)
+        if t is not None:
+            by_name.setdefault(nm, []).append((t, attrs | (8 if "static" in words else 4 if "virtual" in words else 0)))
+    for nm, forms in by_name.items():
+        n_decl[0] += len(forms)
+        if len(forms) == 1:
+            out.append(f"        - Kind: LF_ONEMETHOD\n          OneMethod:\n            Type: {forms[0][0]}\n"
+                       f"            Attrs: {forms[0][1]}\n            VFTableOffset: -1\n            Name: {q(nm)}\n")
+        else:
+            tpi.append("    - Kind: LF_METHODLIST\n      MethodOverloadList:\n        Methods:\n" + "".join(
+                f"          - Type: {t}\n            Attrs: {a}\n            VFTableOffset: -1\n            Name: ''\n"
+                for t, a in forms))
+            out.append(f"        - Kind: LF_METHOD\n          OverloadedMethod:\n            NumOverloads: {len(forms)}\n"
+                       f"            MethodList: {0x1000 + 2 + len(tpi) - 1}\n            Name: {q(nm)}\n")
+    while sum(len(x) for x in out) > 250000:  # stay well inside one 64 KB record (the YAML is about 5 times it)
+        out.pop()
+    return out
+
+
 def define(td):  # emit a class after its bases and members; returns its type index
     if td in type_of:
         return type_of[td]
@@ -757,6 +902,7 @@ def define(td):  # emit a class after its bases and members; returns its type in
     elif known:
         n_small[0] += 1
     extent[td] = size
+    entries += declared(cls)
     fl = fieldlist(entries) if entries else 0
     type_of[td] = udt("LF_CLASS" if td.startswith(".?AV") else "LF_STRUCTURE", cls, td, len(entries), fl, size)
     return type_of[td]
@@ -791,6 +937,18 @@ for td, offset, chd, cls, slots in vt_info:
         owner = next((b for b, at in class_bases(chd)[1:] if at == offset and b in vtbl_of), None)
     if owner in vtbl_of:
         typed.append((vt_rva[(td, offset, tuple(slots))], vtbl_of[owner]))
+sig_type, n_sig = {}, [0, 0]  # function rva -> its type; how many were read, and how many could not be
+path = os.path.join(HERE, "signatures-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    parts = line.rstrip("\n").split(" ; ")
+    first = parts[0].split(None, 1)
+    if len(parts) == 4 and len(first) == 2 and not line.startswith(";"):
+        rva = int(first[0], 16)
+        owner = split_name(re.sub(r"_x\d+$", "", names.get(rva, "")).rstrip(GUESS or None))[0]
+        t = proc(first[1], owner, parts[1], [a for a in parts[2].split(" | ") if a])
+        n_sig[t is None] += 1
+        if t is not None:
+            sig_type[rva] = t
 path = os.path.join(HERE, "objects.txt")
 n_obj = 0
 for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
@@ -799,6 +957,18 @@ for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         typed.append((int(line[0], 16), type_of[td_of_name[line[1].strip()]]))
         n_obj += 1
 n_members = sum(e.count("Name: 'field_") for e in tpi)
+typed_at = {rva for rva, _ in typed}
+n_data = 0
+path = os.path.join(HERE, "data-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    first = line.split(" ; ")[0].split(None, 1)
+    if len(first) == 2 and not line.startswith(";") and int(first[0], 16) not in typed_at:
+        t = parse_type(first[1])
+        if t is not None:
+            typed.append((int(first[0], 16), t))
+            n_data += 1
+print(f"Xbox 360 declarations: {n_sig[0]} function signatures ({n_sig[1]} not read), {n_decl[0]} member functions "
+      f"and {n_decl[1]} static members declared in classes, {n_data} globals typed")
 print(f"types: {len(type_of)} classes, {len(vtbl_of)} vtable structs, {n_sized[0]} with a known size "
       f"({len(bad_size)} sizes larger than a derived class's and {n_small[0]} smaller than the class's known parts "
       f"are left out), {n_members} objects inside classes ({n_clash[0]} left out: they overlap or do not fit), "
@@ -848,7 +1018,7 @@ with open(yml, "w", encoding="utf-8") as y:
         size = -(-(4 + 35 + len(nm.encode()) + 1) // 4) * 4
         y.write(f"          - Kind: S_GPROC32\n            ProcSym:\n              PtrParent: 0\n"
                 f"              PtrEnd: {at + size}\n              PtrNext: 0\n              CodeSize: {end - begin}\n"
-                f"              DbgStart: 0\n              DbgEnd: 0\n              FunctionType: 4097\n"
+                f"              DbgStart: 0\n              DbgEnd: 0\n              FunctionType: {sig_type.get(begin, 4097)}\n"
                 f"              Offset: {begin - sections[i][1]}\n              Segment: {i + 1}\n"
                 f"              Flags: [ ]\n              DisplayName: '{nm.replace(chr(39), chr(39) * 2)}'\n"
                 "          - Kind: S_END\n            ScopeEndSym: {}\n")

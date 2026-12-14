@@ -1,0 +1,1749 @@
+; Function signatures from the Xbox 360 build's symbols, by x360/decls.py:
+; <RVA> <kind> ; <return type> ; <argument types, | between them> ; <why this function>.
+; Generated.
+0x00951B0 public member ;  ;  ; matched
+0x0098460 public member const ; void ;  ; matched, a guess
+0x00FBB40 public static ; char const * ; enum Camera::ECameraTypes::Enum ; matched, a guess
+0x010F6F0 protected member ; void ; bool ; matched, a guess
+0x0112A50 public member ; void ; class std::vector<class TReference<class IDeletionTracker,struct ReferencePolicy<class IDeletionTracker>,struct NonThreadSafeReferencePolicy>,class std::allocator<class TReference<class IDeletionTracker,struct ReferencePolicy<class IDeletionTracker>,struct NonThreadSafeReferencePolicy> > > & ; matched, a guess
+0x01134B0 public member ; void ; class CDynamicRelocationManager * | class X_Script::CScriptScope & | char const * | char const * | unsigned long | struct __vector4 const & | struct proceduralGeometry::CRuntimeAnimatedObjectDebugger::CObjectType::CSettings & ; matched, a guess
+0x01D9FA0 free ; struct granny::file * ; int | void * ; matched, a guess
+0x01E4EB0 free ; struct granny::world_pose * ; int | enum granny::composite_flag | void * ; matched
+0x01E73E0 free ; struct granny::retargeter * ; struct granny::model * | struct granny::model * ; matched, a guess
+0x01ED8C0 free ; struct granny::control * ; struct granny::controlled_animation_builder * ; matched
+0x01EDAF0 free ; void * ; char const * | int | unsigned int | unsigned int ; matched, a guess
+0x01EDC50 free ; void ; char const * | int | void * ; matched, a guess
+0x01EDD50 free ; bool ; enum granny::compression_type | bool | int | void * | int | int | int | void * ; matched, a guess
+0x01EFB30 free ; struct granny::animation_binding * ; struct granny::animation_binding_identifier & ; matched
+0x01F3390 free ; bool ; struct granny::file_reader * | struct granny::file & | int | void * ; matched, a guess
+0x01F34D0 free ; bool ; struct granny::file_reader * | struct granny::grn_section const & | bool | struct granny::grn_pointer_fixup * * ; matched, a guess
+0x01F3600 free ; void ; unsigned int | void * ; matched, a guess
+0x01F3990 free ; struct granny::grn_file_header * ; struct granny::file_reader * | int | bool & | bool & | struct granny::grn_file_magic_value * ; matched
+0x01F3B90 free ; struct granny::file * ; struct granny::file_reader * | struct granny::file * | struct granny::grn_file_magic_value & ; matched
+0x01F42B0 free ; struct granny::file * ; struct granny::file_reader * ; matched
+0x01F47D0 free ; struct granny::file * ; struct granny::file_reader * ; matched
+0x01F5E10 free ; bool ; struct granny::grn_file_magic_value const & | int * | bool * ; matched
+0x01F61C0 free ; bool ; struct granny::file_reader * | struct granny::file & | int ; matched, a guess
+0x01F6EB0 free ; bool ; bool | int | void const * | int | int | int | void * ; matched, a guess
+0x01FD180 free ; struct granny::file_info * ; struct granny::file & ; matched, a guess
+0x0202040 free ; struct granny::spu_animation_binding * ; struct granny::spu_animation_binding_id & ; matched, a guess
+0x02036C0 free ; void ; struct granny::fixed_allocator & | void * ; matched, a guess
+0x0203EC0 free ; unsigned int ; unsigned int | char * | double | double | unsigned int | char const * ; matched
+0x02042C0 free ; unsigned int ; unsigned int | char * | char const * const | char * & ; matched, a guess
+0x0204840 free ; bool ; char const * | char const * ; matched, a guess
+0x0206C20 free ; struct granny::conversion_state * ; int | bool | int | bool | bool | struct granny::file * | struct granny::grn_pointer_fixup * * ; matched, a guess
+0x0209830 free ; bool ; struct granny::conversion_state & | struct granny::grn_pointer_fixup * * | struct granny::grn_mixed_marshalling_fixup * * ; matched, a guess
+0x0209D90 free ; bool ; int | bool | int | bool | bool | struct granny::file * | struct granny::grn_pointer_fixup * * | struct granny::grn_mixed_marshalling_fixup * * ; matched
+0x020A300 free ; bool ; struct granny::file_writer * | int | void const * ; matched, a guess
+0x020AD30 free ; int ; void * | int | unsigned long ; matched, a guess
+0x0215D90 public member ;  ;  ; same name
+0x0215F10 public member ;  ;  ; same name
+0x02175D0 public member ;  ;  ; same name
+0x02185A0 public virtual ;  ;  ; same name
+0x021B330 public static ; void ;  ; matched, a guess
+0x021BB90 public static ; void ;  ; matched, a guess
+0x021BBE0 public static ; void ;  ; matched, a guess
+0x021BD20 public static ; void ;  ; matched, a guess
+0x021BD70 public static ; void ;  ; matched, a guess
+0x0223C90 private member ; bool ;  ; matched
+0x022CA40 public virtual const ; class std::error_condition ; int ; same name
+0x022DD30 public virtual const ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; int ; same name
+0x022DDA0 public virtual const ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; int ; same name
+0x022DE60 public virtual const ; char const * ;  ; same name
+0x022DE70 public virtual const ; char const * ;  ; same name
+0x022DE80 public virtual const ; char const * ;  ; same name
+0x0268520 public member ;  ; struct IPhysicsWorld * | struct CCarPartCollObjInit const & | class CCar * | class TReference<class CGameCollObjMan,struct ReferencePolicy<class CGameCollObjMan>,struct NonThreadSafeReferencePolicy> ; same name
+0x0269040 public member ;  ;  ; matched, a guess
+0x0269610 public member ;  ;  ; same name
+0x0269790 private member ;  ;  ; same name
+0x02698B0 public member ;  ; class CCarThumbnailManager & ; same name
+0x026A2B0 public virtual ;  ;  ; same name
+0x026A6B0 public virtual ;  ;  ; same name
+0x026A7A0 private virtual ;  ;  ; same name
+0x026A8A0 public virtual ;  ;  ; same name
+0x026D660 public member ; void ;  ; matched
+0x026F7F0 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x0270F90 public member ; void ;  ; matched
+0x0273CB0 public member ; void ;  ; matched, a guess
+0x0274920 private member ; void ; bool | enum FileDepot::LoadType ; matched, a guess
+0x0274EA0 free ; void ; struct CarClassDBCacheEntry * | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | int | class CCarDBCache * ; matched
+0x0275190 free ; void ; struct CountryDBCacheEntry * | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | int | class CCarDBCache * ; matched, a guess
+0x02754A0 free ; void ; struct MakeDBCacheEntry * | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | int | class CCarDBCache * ; matched, a guess
+0x02758F0 free ; void ; struct PowertrainDBCacheEntry * | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | int | class CCarDBCache * ; matched, a guess
+0x0278CD0 free ; void ; float * | float * | float ; matched, a guess
+0x02811E0 free ; void ; unsigned int * | unsigned int * | unsigned int * ; same name
+0x02814C0 free ; void ; unsigned int * | unsigned int * ; same name
+0x02815B0 free ; struct std::pair<unsigned int *,unsigned int *> ; unsigned int * | unsigned int * ; same name
+0x0283260 private member ;  ;  ; same name
+0x02832F0 private member ;  ;  ; same name
+0x0283480 public member ;  ;  ; same name
+0x0283560 public member ;  ; class Forza2::CForzaProfile * ; same name
+0x02835D0 public member ;  ;  ; matched
+0x0288C20 public member ;  ;  ; same name
+0x028BE00 public member ; int ;  ; matched
+0x028D750 private member ; void ; int ; matched, a guess
+0x028DAD0 public member ; void ; int ; matched, a guess
+0x0290600 public member ; void ; int | wchar_t const * ; matched, a guess
+0x0290770 public member ; void ; wchar_t const * | int ; matched, a guess
+0x02908E0 public member ; void ; wchar_t const * ; matched, a guess
+0x0292210 public member ; long ;  ; matched, a guess
+0x0292DA0 protected member ; void ; unsigned __int64 ; matched, a guess
+0x0293C70 private member const ; bool ; enum Forza2::OnlineProfileTableName::Enum | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> & ; matched, a guess
+0x0296610 private member ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x02978B0 public virtual ; bool ; enum Core::SYSTEM_EVENT_GROUP | unsigned long | class Core::CSystemEventParam * ; matched
+0x0299070 public virtual ; void ; long | void * ; same name
+0x02990E0 public virtual ; void ; long | void * ; same name
+0x029B540 protected member ; void ; class X_Script::CScriptParams * ; matched, a guess
+0x029D210 private member ; void ;  ; matched, a guess
+0x029D4E0 private member ; void ; int ; matched, a guess
+0x029DAD0 public member ; void ; int | wchar_t const * | short | bool | wchar_t const * | unsigned __int64 | struct Xls::CInstalledParts * | struct Xls::CCarTuneDef * ; matched, a guess
+0x029DCA0 public member ; void ; wchar_t const * | int | short | bool | unsigned __int64 | long | unsigned char * ; matched, a guess
+0x029DF40 public member ; void ; wchar_t const * | unsigned short | bool | unsigned __int64 | long | unsigned char * ; matched, a guess
+0x029E0E0 public member ; void ;  ; matched, a guess
+0x02A1840 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x02A1EC0 private member const ; bool ; int | struct Xls::ForzaProfileAffinity & ; matched, a guess
+0x02A3010 public member ; void ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x02A4040 private member const ; bool ; int | struct Xls::ForzaProfileGarageCar & ; matched
+0x02A6430 private member const ; bool ; int | struct Xls::ForzaProfilePurchasedPart & ; matched, a guess
+0x02AC890 free ; struct _XMMATRIX ; struct __vector4 ; matched, a guess
+0x02BF410 public member ;  ;  ; same name
+0x02BF910 public member ;  ;  ; same name
+0x02BFBD0 public member ;  ;  ; same name
+0x02BFC90 public member ;  ;  ; same name
+0x02BFD10 public member ;  ;  ; same name
+0x02C1AA0 public member ;  ;  ; same name
+0x02C4C50 public virtual ;  ;  ; same name
+0x02C52E0 public virtual ;  ;  ; same name
+0x02C53F0 public virtual ;  ;  ; same name
+0x02C54D0 public member ;  ;  ; same name
+0x02C55C0 public member ;  ;  ; same name
+0x02C5700 public virtual ;  ;  ; same name
+0x02C6A30 public virtual ;  ;  ; same name
+0x02CAA30 public member ; void ; int ; matched, a guess
+0x02CD730 public member ; void ; unsigned long | enum CCarParts::Enum | long | long | unsigned long ; matched, a guess
+0x02CEBC0 public member ; unsigned long ; unsigned long | enum CCarParts::Enum | long | long | bool & ; matched
+0x02D0160 private member ; void ; class IDataItem * ; matched, a guess
+0x02D14A0 public member ; bool ;  ; matched
+0x02D2480 private member const ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x02D33F0 private member ; void ;  ; matched, a guess
+0x02D3620 private member ; void ; unsigned long | unsigned long | unsigned long | unsigned long | unsigned long | enum AspirationTypes::Enum | bool ; matched
+0x02D4E80 protected member ; void ;  ; matched
+0x02D59B0 private member ; void ;  ; matched, a guess
+0x02D5C10 private member ; bool ; class CGameInit * ; matched, a guess
+0x02D6130 public virtual const ; unsigned int ;  ; matched
+0x02D6160 public virtual const ; unsigned int ;  ; same name
+0x02D65E0 private member ; void ;  ; matched, a guess
+0x02DB1B0 public member const ; int ; unsigned long ; matched, a guess
+0x02DB240 public member ; void ; struct Database::IDatabase * | class CCarInGarage const & ; matched, a guess
+0x02DC300 public static ; void ; class CControllerMap & | int | unsigned char | struct CForzaControllerMapping::CButtonToggles & ; matched
+0x02DCCD0 public member ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; enum CCarParts::Enum ; matched, a guess
+0x02DCD20 public member const ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x02DD080 free ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | enum Forza2::OnlineProfileTableName::Enum | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | enum Forza2::OnlineProfileTableAction::Enum ; matched
+0x02DE2B0 public static ; class CTextureHandle ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> ; matched, a guess
+0x02DE4E0 public member ; void ; unsigned long ; matched, a guess
+0x02DE750 free ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | enum Forza2::OnlineProfileTableName::Enum | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | enum Forza2::OnlineProfileTableAction::Enum | bool ; matched
+0x02DE9F0 public member const ; class CInstalledParts ; unsigned long ; matched, a guess
+0x02DFDE0 public member const ; void ; unsigned long & | unsigned long & ; matched
+0x02DFF90 public member ; unsigned long ;  ; matched
+0x02E0210 public member const ; unsigned long ;  ; matched, a guess
+0x02E07C0 public member ; void ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> & ; matched, a guess
+0x02E0A60 public member const ; long ; enum CCarParts::Enum ; matched, a guess
+0x02E0BD0 public member ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; enum CCarParts::Enum | long ; matched
+0x02E1940 public member ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; enum CCarParts::Enum ; matched
+0x02E1A50 private member const ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x02E1D00 public member const ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x02E1FD0 public member const ; unsigned long ;  ; matched, a guess
+0x02E2110 public member ; void ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class CCarTuneDef & ; matched, a guess
+0x02E2CE0 public member ; void ; struct Xls::ContentFlag & ; matched
+0x02E3310 public virtual const ; unsigned int ;  ; same name
+0x02E3320 public virtual const ; unsigned int ;  ; same name
+0x02E3400 protected member ; void ;  ; matched
+0x02E61B0 public member ; void ; unsigned long | unsigned long ; matched, a guess
+0x02E7610 protected member ; bool ; unsigned long ; matched, a guess
+0x02E7E60 public member const ; bool ; unsigned long | enum CCarParts::Enum | long | long ; matched, a guess
+0x02E8690 protected member ; void ;  ; matched, a guess
+0x02E8B00 public member ; class CCarLiveryHandle ; unsigned long | enum LoadPriority::Enum ; matched, a guess
+0x02E8E80 public member ; void ; unsigned long ; matched
+0x02E9AF0 public member ; bool ; class CPropertyBag * ; matched, a guess
+0x02EAA40 public member ; void ; unsigned long ; matched
+0x02EEA80 public virtual ; void ; long | void * ; same name
+0x02EFB00 private member ; bool ; bool ; same name
+0x02F0500 public member ; void ; int ; matched, a guess
+0x02F0870 public member ; void ; unsigned long ; matched
+0x02F1530 public member ; bool ; class TReference<class CCarInGarage,struct ReferencePolicy<class CCarInGarage>,struct NonThreadSafeReferencePolicy> ; matched
+0x02F2FC0 public member ; void ;  ; matched, a guess
+0x02F4530 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x02F5120 public member ; void ; class CInstalledParts const & | bool ; matched
+0x02F6800 public member ; void ; float ; same name
+0x02F6BC0 public member ; void ; enum CCarParts::Enum | long | long | bool ; matched, a guess
+0x02F7740 public member ; void ; class Forza2::CForzaProfile * ; matched, a guess
+0x02FC2B0 private member ; void ;  ; matched, a guess
+0x02FC790 public member ; void ;  ; matched
+0x02FD170 public member ; void ;  ; matched, a guess
+0x02FEB70 private member ; void ; unsigned long ; matched, a guess
+0x02FFA80 public member ; void ; bool ; matched, a guess
+0x031C480 public virtual ;  ;  ; same name
+0x03248A0 private member ; class TReference<struct Forza2::IPlayer,struct ReferencePolicy<struct Forza2::IPlayer>,struct NonThreadSafeReferencePolicy> ; unsigned long | enum CPlayerType::Enum | bool ; matched, a guess
+0x0326890 public member ; void ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> const & ; matched, a guess
+0x032B900 public member ; enum Forza2::FORZA_PROFILE_RESULT ; struct Forza2::IPlayer * | unsigned long | unsigned char ; matched, a guess
+0x0339A10 public member ;  ;  ; matched, a guess
+0x0339B00 public member ;  ; class CLineStripParams const & ; matched, a guess
+0x0339FF0 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x033A090 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x033A130 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x033A1D0 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x033A270 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x033A310 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x033A450 public member ;  ; class CLineStripParams ; same name
+0x033A4E0 public member ;  ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | class CTextureHandle ; same name
+0x033A5B0 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x033A660 public member ;  ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x033A6D0 public member ;  ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x033A7F0 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | enum ELiverySection ; same name
+0x033A8A0 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | class CLiveryRenderParams ; same name
+0x033A950 public member ;  ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | unsigned long | float ; same name
+0x033ACF0 public member ;  ; class CQuadParams const & ; matched, a guess
+0x033AE90 public member ;  ; class CViewport & ; same name
+0x033B0F0 public member ;  ;  ; same name
+0x033CB80 public virtual ;  ;  ; same name
+0x033EBB0 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; same name
+0x033EBD0 public virtual ; void ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | class CTextureHandle ; same name
+0x0340530 public member ; void ;  ; matched
+0x03434D0 protected virtual ; void ; class TReference<class IPresentation,struct ReferencePolicy<class IPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x03435A0 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x0343690 public virtual ; void ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> ; same name
+0x0344580 public virtual ; void ; bool ; same name
+0x0344720 protected virtual ; void ; double ; same name
+0x0346910 public virtual ; void ; bool ; same name
+0x0347F60 public virtual ; enum Transfer::CResourceLocatorResult::Enum ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | enum Transfer::CResourceLocatorMode::Enum ; matched
+0x034A0E0 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x034A240 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x034A330 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x034A420 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x034A510 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x034A700 public virtual ; void ; class CCircleParams ; same name
+0x034CCF0 public virtual ; void ; class CLineParams ; same name
+0x034CDC0 public virtual ; void ; class CLineStripParams ; same name
+0x034CEB0 public virtual ; void ;  ; same name
+0x034CFB0 public virtual ; void ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x034D0F0 public virtual ; void ; class CQuadParams ; same name
+0x034D5E0 protected virtual ; void ; unsigned long | unsigned long ; same name
+0x034D8C0 public virtual ; void ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | unsigned long ; same name
+0x034DB50 protected virtual ; void ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | unsigned long ; same name
+0x034DD10 protected virtual ; void ; int | int | bool ; same name
+0x034E3A0 public virtual ; void ; class CTextureHandle | unsigned char * * | int * ; same name
+0x034E710 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | enum ELiverySection ; same name
+0x034E8A0 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | unsigned long | float ; same name
+0x034E9B0 public virtual ; void ; float ; same name
+0x034EAE0 protected virtual ; void ; enum NUITrackingStateMask ; same name
+0x034EC90 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | class CLiveryRenderParams ; same name
+0x034F280 public virtual ; void ; bool ; same name
+0x034F320 protected virtual ; void ; enum DisplayControl | float | bool ; same name
+0x034F5E0 public virtual ; void ; class CViewport ; same name
+0x03504A0 protected virtual ; void ; enum Core::SYSTEM_EVENT_GROUP | unsigned long | class TReference<class IOSys::CMemoryStream,struct ReferencePolicy<class IOSys::CMemoryStream>,struct NonThreadSafeReferencePolicy> | unsigned long | unsigned long ; same name
+0x0350FB0 public member ; void ; void * | unsigned long ; matched, a guess
+0x03634F0 public member ;  ;  ; same name
+0x0363570 protected member ;  ; unsigned __int64 const & ; same name
+0x0363750 public member ;  ;  ; same name
+0x0365340 public virtual ;  ;  ; same name
+0x03653D0 public virtual ;  ;  ; same name
+0x03654A0 public member ;  ;  ; same name
+0x036BF20 public member ; void ; class TReference<class CCarInGarage,struct ReferencePolicy<class CCarInGarage>,struct NonThreadSafeReferencePolicy> | class CUI4TextElement * | class CUI4TextElement * | class CUI4TextElement * | class CUI4TextElement * | class CUI4TextElement * | class CUI4TextElement * | bool ; matched
+0x0370610 public static ; void ; unsigned long | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & | unsigned long & ; matched
+0x0371260 free ; unsigned char ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int ; matched, a guess
+0x0371580 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int ; matched, a guess
+0x0371760 free ; unsigned char ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int ; matched, a guess
+0x0371A80 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int ; matched, a guess
+0x0371D70 free ; long ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | long ; matched, a guess
+0x0373270 public static ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ; unsigned long ; matched
+0x0375710 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class CInstalledParts * | class CInstalledParts * | class CInstalledParts * | int ; matched, a guess
+0x0375A10 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class CInstalledParts * | class CInstalledParts * | class CInstalledParts * | int ; matched, a guess
+0x0375C90 free ; void ; struct UpgradeWizard::UpgradeWizardCallBack::SearchParams | struct CCarDynamicsInit & | struct CCarDynInitDBData & | struct CCarStatsCalculator * const | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class CGarage const * | float | int | int | int | int | int | long | float | enum CarClass::Enum | int | float ; matched
+0x0376C60 free ; bool ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | enum AspirationTypes::Enum ; matched, a guess
+0x0377950 public member ; void ; unsigned long ; matched, a guess
+0x037BD00 free ; bool const ; struct UpgradeWizard::UpgradeWizardCallBack::SearchParams | struct CCarDynamicsInit & | struct CCarDynInitDBData & | struct CCarStatsCalculator * const | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class CGarage const * | float & | int | int & | int & | int | int | long & | float | enum CarClass::Enum | int | float ; matched
+0x037CB70 private member ; void ;  ; matched, a guess
+0x037DC30 public static ; bool ; struct UpgradeWizard::UpgradeWizardCallBack::SearchParams ; matched
+0x0380C00 public member ; void ; class IOSys::CBinaryStream & ; matched, a guess
+0x0383250 public member ; void ; unsigned long | unsigned long ; matched
+0x0384C00 public member ; void ; float | float ; same name
+0x0385AF0 private member ; void ; enum Forza2::CBadgeTitleRule::Enum | struct Forza2::CPreconditionData::TestData const & | long ; matched
+0x038F9E0 public member ; enum Camera::EFadeCurveType::Enum & ; enum Camera::EFadeCurveType::Enum & | class TEnumTag<enum Camera::EFadeCurveType::Enum> const * | int | char const * ; matched, a guess
+0x0390C50 public member ;  ; class Camera::CMultiCam * ; same name
+0x03915A0 public virtual ;  ;  ; same name
+0x0391610 public virtual ;  ;  ; same name
+0x0391700 public virtual ;  ;  ; same name
+0x0391E80 public member ; void ; class X_Script::CScriptScope * ; matched
+0x0392210 public member ; void ; class X_Script::CScriptScope * ; matched
+0x03933E0 public virtual const ; unsigned long ; struct ABB const * | unsigned long | struct CCollPoly const * * const | unsigned char ; matched
+0x0394080 private member ; void ;  ; matched
+0x03941A0 public static ; void ;  ; matched, a guess
+0x0394A10 public member ; void ;  ; matched, a guess
+0x0395530 public static ; void ;  ; matched, a guess
+0x0395CC0 public static ; void ; class X_Script::CScriptCommand * | class X_Script::CScriptParams & ; matched
+0x0395E30 public static ; void ;  ; matched
+0x0396130 public static ; void ;  ; matched
+0x0396D40 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0396DE0 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0396F50 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0397050 public member ; void ; class IOSys::CBinaryStream & | enum Camera::ECutQueueType::Enum | unsigned long ; matched
+0x0397460 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x03A1EA0 public virtual ;  ;  ; same name
+0x03AB9B0 public member ; void ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x043D030 protected member ; void ;  ; matched, a guess
+0x04B5590 public member ; void ; class IOSys::CBinaryStream & | char const * ; matched, a guess
+0x05162C0 public virtual ; void ;  ; matched, a guess
+0x0541C70 public member ;  ;  ; same name
+0x055A3D0 public member ; void ; char const * | class IPresentation * ; matched, a guess
+0x05645E0 public static ; unsigned long ; unsigned long | bool ; matched, a guess
+0x05DA270 private member ; void ;  ; matched, a guess
+0x068C610 free ; void ; int * | int * | int * ; same name
+0x068C9F0 free ; void ; int * | int * ; same name
+0x068CAE0 free ; struct std::pair<int *,int *> ; int * | int * ; same name
+0x069DC80 public virtual ; void ; class CGameInit & ; matched
+0x06A4E80 private member ; void ;  ; matched, a guess
+0x07446A0 public virtual const ; unsigned int ;  ; matched
+0x074AFA0 public virtual const ; unsigned int ;  ; same name
+0x080F810 public virtual ; bool ; class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & ; same name
+0x0859DB0 public member ;  ; unsigned long | unsigned long ; same name
+0x0859EA0 public member ;  ;  ; same name
+0x0859F00 public member ;  ; char const * | bool ; same name
+0x0859FC0 private member ;  ;  ; same name
+0x085A020 public virtual ;  ;  ; same name
+0x085A0B0 public virtual ;  ;  ; same name
+0x085A170 public virtual ;  ;  ; same name
+0x085AFA0 private member ; void ; enum FileDepot::XMLFiles::Enum | unsigned long ; matched, a guess
+0x092A340 public virtual ;  ;  ; same name
+0x097CBB0 public member ;  ; unsigned char | float ; same name
+0x097CD70 public member ;  ;  ; same name
+0x097CE50 public member ;  ;  ; same name
+0x097D0E0 public member ;  ;  ; same name
+0x097E530 public member ; struct CGameOptions & ; struct CGameOptions const & ; matched, a guess
+0x0980A50 public member const ; class std::vector<struct CRestrictionString,class std::allocator<struct CRestrictionString> > ; struct Database::IDatabase * | struct CCarRestrictionData const & ; matched
+0x0986240 public static ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; struct Database::IDatabase * | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x0986B30 public virtual ; void ;  ; matched, a guess
+0x098A8D0 public member const ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ;  ; matched, a guess
+0x098C8C0 free ; void ; unsigned long | bool | class Forza2::CForzaProfile const * ; matched, a guess
+0x098E110 public member ; void ;  ; matched
+0x0991310 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; matched
+0x0991FA0 public member ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x0992CA0 private member ; void ; class IOSys::CBinaryStream & ; matched, a guess
+0x0995150 private static ; bool ; class CGameManager * | struct CGameOptions const & ; matched
+0x0995700 private static ; bool ; class CGameManager * | struct CGameOptions const & ; matched, a guess
+0x099A420 public member ;  ;  ; same name
+0x099A520 public member ;  ;  ; same name
+0x099A600 public member ;  ; unsigned long | bool ; same name
+0x099A830 public member ;  ; struct CGameOptions const & ; same name
+0x099A9C0 public virtual ;  ;  ; same name
+0x099AB20 public virtual ;  ;  ; same name
+0x09A1590 public virtual ; void ; float ; same name
+0x09A16F0 public virtual ; void ; float ; same name
+0x09A3A00 public member ;  ;  ; same name
+0x09A45F0 free ; long ; int | enum ScoringTarget::Enum | bool | enum ScoringTarget::Enum | long ; matched, a guess
+0x09A4730 free ; int ; int | int | float ; matched, a guess
+0x09A8280 free ; struct _XMMATRIX ; struct __vector4 | struct __vector4 | struct __vector4 ; matched, a guess
+0x09AF3A0 private member ;  ;  ; same name
+0x09BDC20 private member ; void ;  ; matched, a guess
+0x09D7EC0 public virtual ; long ; void const * | unsigned int | unsigned long * ; same name
+0x09E6BC0 public member ;  ;  ; same name
+0x09E6EB0 public member ;  ; class TReference<class Forza::CAuctionHouseConnector,struct ReferencePolicy<class Forza::CAuctionHouseConnector>,struct NonThreadSafeReferencePolicy> const & | struct IUserManager * ; same name
+0x09E75C0 public member ;  ;  ; same name
+0x09E7AF0 public virtual ;  ;  ; same name
+0x09E9350 protected member ; bool ;  ; matched, a guess
+0x09EA310 public member ; bool ; unsigned long | struct Xls::ForzaCar & ; matched
+0x09EA8B0 public member ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> const ; unsigned long ; matched, a guess
+0x09EB0C0 public member ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> const ; unsigned long | unsigned __int64 & | bool ; matched, a guess
+0x09EC8D0 public member ; bool ;  ; matched, a guess
+0x09ECFA0 public virtual ; void ; class TReference<class CAsyncSaveTask,struct ReferencePolicy<class CAsyncSaveTask>,struct NonThreadSafeReferencePolicy> ; matched
+0x09ED7C0 public virtual ; void ; long | class TReference<class CAsyncSaveTask,struct ReferencePolicy<class CAsyncSaveTask>,struct NonThreadSafeReferencePolicy> ; matched
+0x09ED7F0 public virtual ; void ; long | void * ; same name
+0x09ED800 public virtual ; void ; long | void * ; same name
+0x09EDB80 public virtual ; bool ;  ; matched
+0x09EF7F0 public virtual ; void ; long ; same name
+0x09F2950 public member ;  ; unsigned long | struct IUserManager * | class TReference<class Forza::CAuctionHouseConnector,struct ReferencePolicy<class Forza::CAuctionHouseConnector>,struct NonThreadSafeReferencePolicy> const & | bool ; same name
+0x09F2B80 private member ;  ;  ; same name
+0x09F2E30 private member ;  ; unsigned char | unsigned long | unsigned long | class TReference<class Forza::CConsumableAssetManager::ITransaction,struct ReferencePolicy<class Forza::CConsumableAssetManager::ITransaction>,struct NonThreadSafeReferencePolicy> ; same name
+0x09F34E0 protected virtual ;  ;  ; same name
+0x09F3550 public virtual ;  ;  ; same name
+0x09F36F0 private virtual ;  ;  ; same name
+0x09F62D0 public virtual ; unsigned short ;  ; same name
+0x09F6640 public virtual ; void ;  ; same name
+0x09F6DB0 public virtual ; void ; long | void * ; same name
+0x09F6DC0 public virtual ; void ; long | void * ; same name
+0x09F6EC0 protected virtual ; void ; long | void * ; same name
+0x09F6ED0 public virtual ; void ; long | void * ; same name
+0x09F6F00 public virtual ; void ; long | void * ; same name
+0x09F7030 protected virtual ; void ; long | void * ; matched
+0x09F7210 public virtual ; bool ;  ; same name
+0x0A0ED90 public member ;  ;  ; same name
+0x0A0EF20 public member ;  ;  ; same name
+0x0A0FC40 public virtual ;  ;  ; same name
+0x0A2DA60 public virtual ; void ;  ; same name
+0x0A2DB30 public virtual ; void ; class TReference<class CAsyncSaveTask,struct ReferencePolicy<class CAsyncSaveTask>,struct NonThreadSafeReferencePolicy> ; same name
+0x0A2DB40 public virtual ; void ; class TReference<class CAsyncSaveTask,struct ReferencePolicy<class CAsyncSaveTask>,struct NonThreadSafeReferencePolicy> ; same name
+0x0A2E6C0 public virtual ; void ; long | class TReference<class CAsyncSaveTask,struct ReferencePolicy<class CAsyncSaveTask>,struct NonThreadSafeReferencePolicy> ; same name
+0x0A2E6D0 public virtual ; void ; long | class TReference<class CAsyncSaveTask,struct ReferencePolicy<class CAsyncSaveTask>,struct NonThreadSafeReferencePolicy> ; same name
+0x0A2F4D0 public virtual ; bool ;  ; matched
+0x0A2F520 public virtual ; bool ;  ; matched
+0x0A31800 private member ; bool ;  ; matched
+0x0A3BD70 public member ;  ;  ; same name
+0x0A3BE20 public member ;  ;  ; same name
+0x0A3BF50 private member ;  ;  ; same name
+0x0A3C0A0 public member ;  ;  ; same name
+0x0A3C180 public member ;  ;  ; same name
+0x0A3CD60 public member ;  ;  ; same name
+0x0A3CDD0 public member ;  ;  ; same name
+0x0A3CEC0 private virtual ;  ;  ; same name
+0x0A3E880 private member ; void ; struct Forza2::IPlayer * ; matched, a guess
+0x0A3FC00 private member ; bool ; int | struct CScoreboardManager::CScoreboardCallTaskContext * ; matched, a guess
+0x0A3FEB0 private member ; void ;  ; matched, a guess
+0x0A41070 public virtual ; long ; class Xls::Ref<class Xls::IDataFile,class Xls::IDataFile> * ; matched
+0x0A41140 public virtual ; long ; union _LARGE_INTEGER * | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *) ; matched, a guess
+0x0A41F50 private member ; class Network::CTitleServerCallTask * ; class Network::ITitleServerCallHandler * | void * | void * ; matched, a guess
+0x0A42540 private member ; void ; enum Xls::ScoreType | struct _GUID ; matched, a guess
+0x0A433A0 public virtual ; void ; long | void * ; same name
+0x0A43400 public virtual ; void ; long | void * ; same name
+0x0A43440 public virtual ; void ; long | void * ; matched
+0x0A43500 public virtual ; void ; long | void * ; same name
+0x0A44020 public virtual ; long ; void * | unsigned long | unsigned long | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *) ; matched, a guess
+0x0A46980 public member ; void ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x0A481A0 private member ; void ; struct _GUID | int ; matched, a guess
+0x0A48890 public virtual ; long ; void const * | unsigned long | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *) ; matched, a guess
+0x0A4B720 public member ;  ; struct Xls::ForzaStorefrontFileHeader const * | unsigned char * | int ; same name
+0x0A4B780 public virtual ; long ; int & | struct Xls::TaskHandle__ * & | int ; matched
+0x0A8BED0 public member ;  ;  ; same name
+0x0A8BF50 public member ;  ;  ; same name
+0x0A8BFC0 public virtual ;  ;  ; same name
+0x0A8C1C0 public virtual ;  ;  ; same name
+0x0A8CA80 private virtual const ; void ; bool ; matched
+0x0A8CAC0 private virtual const ; void ; bool ; matched
+0x0A8CB00 private virtual const ; void ; bool ; matched
+0x0A8DBF0 public member const ; void ;  ; same name
+0x0A8DD40 public member const ; bool ;  ; same name
+0x0A8F020 private member ; void ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x0A8FCA0 public member const ; bool ;  ; same name
+0x0A944B0 public member ;  ; class TReference<struct Forza2::ILivePresenceUser,struct ReferencePolicy<struct Forza2::ILivePresenceUser>,struct NonThreadSafeReferencePolicy> | long ; same name
+0x0A94560 public member ;  ;  ; same name
+0x0A948C0 private member ;  ;  ; same name
+0x0A94900 private member ;  ;  ; same name
+0x0A94950 public member ;  ; class TReference<class IPresentation,struct ReferencePolicy<class IPresentation>,struct NonThreadSafeReferencePolicy> | class TReference<class IGraphicsStream,struct ReferencePolicy<class IGraphicsStream>,struct NonThreadSafeReferencePolicy> | char const * | unsigned int | bool | bool | bool ; same name
+0x0A96090 public virtual ;  ;  ; same name
+0x0A961E0 private virtual ;  ;  ; same name
+0x0A96280 public virtual ;  ;  ; same name
+0x0A96350 public virtual ;  ;  ; same name
+0x0A9ABF0 public member ;  ; struct Camera::ICameraTarget * ; matched
+0x0A9C6B0 public virtual ; void ; unsigned long | class CViewport ; same name
+0x0A9C870 public virtual ; void ; unsigned long | class CViewport ; same name
+0x0A9CD60 public virtual ; void ; unsigned long ; same name
+0x0A9CE50 public virtual ; void ; unsigned long ; same name
+0x0AA28F0 public virtual ; void ; unsigned long ; same name
+0x0AA2DD0 public virtual ; void ; unsigned long ; same name
+0x0AA5870 public virtual ; void ; unsigned long ; same name
+0x0AA58E0 public virtual ; void ; unsigned long | class CTextureHandle | class CTextureHandle | struct RenderViewLocation | bool | void (__cdecl*)(unsigned long) | unsigned long ; same name
+0x0AA6890 public virtual ; void ; unsigned long | class CTextureHandle | class CTextureHandle | struct RenderViewLocation | bool | void (__cdecl*)(unsigned long) | unsigned long ; same name
+0x0AA7970 private member ; void ; class IOSys::CXMLStream & | struct UI4CarTargetCameraPresetKey & | struct UI4CarTargetCameraPreset & ; matched
+0x0AA7B30 private member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x0AA7C80 private member ; void ; bool | enum FileDepot::LoadType ; matched, a guess
+0x0AA7F80 public virtual ; void ; unsigned long | bool ; same name
+0x0AA7FB0 public virtual ; void ; unsigned long | bool ; same name
+0x0AA80C0 public virtual ; void ; unsigned long | float | float | float | struct _XMMATRIX | class CViewport | unsigned long ; same name
+0x0AA8170 public virtual ; void ; unsigned long | float | float | float | struct _XMMATRIX | class CViewport | unsigned long ; same name
+0x0AA8490 public virtual ; void ; bool ; same name
+0x0AA84A0 public virtual ; void ; bool ; same name
+0x0AA9EA0 public virtual ; void ; float ; same name
+0x0AA9EB0 public virtual ; void ; float ; same name
+0x0B2EFB0 free ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ; int ; matched, a guess
+0x0B30630 public virtual const ; unsigned long ; struct ABB const * | unsigned long | struct CCollPoly const * * const | unsigned char ; matched
+0x0B4FA30 private member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x0B5B0C0 protected member const ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; int | int | int | bool ; matched
+0x0B60540 private member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x0B609B0 private member ; void ; class IOSys::CXMLStream & ; matched
+0x0B60BF0 private member ; void ; class IOSys::CXMLStream & | struct CDemoManager::SDemoConfig & ; matched, a guess
+0x0BC5EA0 public static ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; enum ForzaUI::CControllerLayout::EOptions::Enum | enum EControllerType ; matched
+0x0C4AD20 public static ; void ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & | int & ; matched, a guess
+0x0C5F3A0 free ; bool ; struct Navigation::MapAnimation::TriggerNames const & | struct Navigation::MapAnimation::TriggerValues & ; matched, a guess
+0x0C70820 public static ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ; enum ForzaUI::CAudioOptionsBasic::EOptions_PlaybackSystem::Enum ; matched, a guess
+0x0C8EDB0 protected virtual ; void ; class CControllerRec const * | class CControllerRec const * ; matched, a guess
+0x0CA19B0 public virtual ; void ;  ; matched, a guess
+0x0CA4B10 protected virtual ; void ;  ; matched, a guess
+0x0CC2F40 public member ;  ;  ; matched, a guess
+0x0CEB570 private static ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; enum EGameTypeFilterType::Enum | unsigned char ; matched, a guess
+0x0CEE020 free ; long ; long ; matched, a guess
+0x0CF7530 public virtual ; void ;  ; matched, a guess
+0x0CFD8C0 private member ; void ;  ; matched, a guess
+0x0D26EC0 public virtual ; void ;  ; matched, a guess
+0x0D2A2B0 public static ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ; enum ForzaUI::HudOptionValues::ESpeedometerSettings::Enum ; matched, a guess
+0x0D2A490 public static ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ; enum ForzaUI::HudOptionValues::EUnits::Enum ; matched, a guess
+0x0D3C240 public virtual ; void ;  ; matched
+0x0D4CAC0 public virtual ; void ;  ; matched
+0x0D668D0 public member ;  ; struct _XMARKETPLACE_CONTENTOFFER_INFO const & ; same name
+0x0E24B20 public virtual const ; class TReference<class IDisplayString const ,struct ReferencePolicy<class IDisplayString const >,struct NonThreadSafeReferencePolicy> ; char const * ; matched, a guess
+0x0E3F1B0 protected member ; void ; bool | bool | bool ; matched, a guess
+0x0E625B0 public virtual ; void ; unsigned long | class CVariant | class CVariant ; matched
+0x0E944A0 protected member ; void ; class IOSys::CBinaryStream & ; matched, a guess
+0x0EB3050 public member ; void ; int | class CInstalledParts const & ; matched, a guess
+0x0EB5CE0 free ; class TReference<class IDisplayString const ,struct ReferencePolicy<class IDisplayString const >,struct NonThreadSafeReferencePolicy> ; int ; matched, a guess
+0x0EB5F50 free ; class TReference<class IDisplayString const ,struct ReferencePolicy<class IDisplayString const >,struct NonThreadSafeReferencePolicy> ; int ; matched, a guess
+0x0EB7B50 free ; class TReference<class IDisplayString const ,struct ReferencePolicy<class IDisplayString const >,struct NonThreadSafeReferencePolicy> ; class TReference<class CCarInGarage const ,struct ReferencePolicy<class CCarInGarage const >,struct NonThreadSafeReferencePolicy> const & | class TReference<class CCarInGarage const ,struct ReferencePolicy<class CCarInGarage const >,struct NonThreadSafeReferencePolicy> const & | long | long ; matched
+0x0EDA290 free ; void ; void * ; matched, a guess
+0x0EDB550 free ; long ; struct Xls::TaskHandle__ * ; matched
+0x0EDB8B0 free ; long ; struct Xls::UserData * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0EDBA30 free ; long ; unsigned int | unsigned __int64 const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0EDBB90 public virtual ;  ;  ; matched, a guess
+0x0EDBCC0 public static ; long ; unsigned long | class Xls::Ref<class Xls::Buffer,class Xls::Buffer> * ; matched, a guess
+0x0EDC320 free ; long ; unsigned __int64 | enum Xls::ClanRole | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0EDD0A0 public virtual ; long ; class Xls::ISStream * | unsigned int | unsigned long * | unsigned long * ; matched
+0x0EDD110 public virtual ; long ; unsigned int * ; same name
+0x0EDD120 public virtual ; long ; void * | unsigned int | unsigned long * ; matched
+0x0EDD1D0 public virtual ; long ; int | enum Xls::EOriginSeek | unsigned long * ; same name
+0x0EDD260 public virtual ; long ; void const * | unsigned int | unsigned long * ; matched
+0x0EE8680 public member ;  ;  ; same name
+0x0EE8EF0 public virtual ;  ;  ; same name
+0x0EEA9B0 public virtual ; long ; double * | char * | unsigned int ; matched, a guess
+0x0EEAEE0 private member ; long ;  ; matched
+0x0EEB250 public virtual ; void ; bool | enum Xls::Severity | unsigned long | char const * ; matched
+0x0EEB8D0 public virtual ; long ;  ; matched, a guess
+0x0EF0D60 public member ;  ;  ; matched, a guess
+0x0EF0D90 public virtual ; void ; bool | enum Xls::Severity | unsigned long | char const * ; matched
+0x0EF0ED0 public member ;  ;  ; same name
+0x0EF0F30 public virtual ;  ;  ; same name
+0x0EF0FD0 public virtual ; long ; class Xls::ITransportConfig * ; matched, a guess
+0x0EF11A0 public virtual ; void ; bool | enum Xls::Severity | unsigned long | char const * ; same name
+0x0EF1420 free ; enum Xls::Severity ; char const * ; matched
+0x0EF1540 public virtual ; long ; class Xls::ITransportConfig * ; matched
+0x0EF16C0 public member ; long ; class Xls::ILogEvent * ; matched
+0x0EF18F0 public member ; void ; class Xls::ILogEvent * ; matched
+0x0EF1A70 public member ; void ; class Xls::ILogEvent * ; matched
+0x0EF1CD0 public member ;  ;  ; same name
+0x0EF1D70 public member ;  ; unsigned long | unsigned long ; same name
+0x0EF1E20 public member ;  ;  ; same name
+0x0EF2200 public virtual ;  ;  ; same name
+0x0EF2280 public virtual ;  ;  ; same name
+0x0EF2300 public virtual ;  ;  ; same name
+0x0EF2810 public virtual ; void ;  ; same name
+0x0EF2830 public virtual ; void ;  ; matched
+0x0EF28B0 private member ; void ;  ; matched, a guess
+0x0EF3600 private member ; long ;  ; matched, a guess
+0x0EF3730 public virtual ; void ; class Xls::Buffer * ; matched
+0x0EF3A30 private member ; long ;  ; matched, a guess
+0x0EF3FA0 private member ; long ;  ; matched
+0x0EF4190 private member ; long ;  ; matched
+0x0EF4390 public virtual ; void ; bool | enum Xls::Severity | unsigned long | char const * ; matched, a guess
+0x0EF4420 public virtual ; long ; unsigned long | class Xls::Ref<class Xls::Buffer,class Xls::Buffer> * ; matched
+0x0EF4AA0 protected member ; long ; char const * | int | int | int | int ; matched, a guess
+0x0EF51A0 public member ; long ; unsigned char * | unsigned long | unsigned long * ; matched, a guess
+0x0EF5360 public virtual ; void ; char const * ; same name
+0x0EF5500 public member ; long ; unsigned char * | unsigned long | unsigned long * ; matched
+0x0EF5950 public member ; long ;  ; matched, a guess
+0x0EFAB00 public member ;  ;  ; same name
+0x0EFABB0 public member ;  ;  ; same name
+0x0EFAE60 public virtual ;  ;  ; same name
+0x0EFAF10 public virtual ;  ;  ; same name
+0x0EFC200 public virtual ; long ; char const * | char const * | class Xls::Buffer * | class Xls::CTagBindingTable const * | unsigned char const * | unsigned long | unsigned char * * | bool ; matched, a guess
+0x0EFC6E0 public member ; void ; unsigned long ; matched, a guess
+0x0EFC7B0 public virtual ; void ; unsigned long ; same name
+0x0EFC7E0 public member ; void ; unsigned long ; matched, a guess
+0x0EFC930 public virtual ; void ; unsigned long ; same name
+0x0EFCF20 public virtual ; long ;  ; matched, a guess
+0x0EFE890 public member ;  ;  ; same name
+0x0EFE940 public member ;  ;  ; same name
+0x0EFE990 public member ;  ;  ; same name
+0x0EFEB10 public virtual ;  ;  ; same name
+0x0EFEEC0 public virtual ; long ; class Xls::ITransportConfig * ; same name
+0x0F009F0 public member ;  ;  ; same name
+0x0F00B90 public virtual ;  ;  ; same name
+0x0F00FB0 private member ; long ;  ; matched
+0x0F01140 private member ; long ; unsigned long | unsigned long ; matched, a guess
+0x0F013A0 public member ; long ;  ; matched, a guess
+0x0F013D0 private member ; void ;  ; matched, a guess
+0x0F02140 private member ; long ;  ; matched, a guess
+0x0F02680 private member ; long ; unsigned long | unsigned long ; matched, a guess
+0x0F03EA0 public member ;  ;  ; matched, a guess
+0x0F03EF0 public virtual ;  ;  ; matched, a guess
+0x0F04170 public virtual ;  ;  ; matched, a guess
+0x0F04A90 public member ; long ; class Xls::Buffer * | struct _GUID | int | class Xls::Buffer * ; matched
+0x0F04EF0 public member ;  ;  ; matched
+0x0F05180 public static ; void ;  ; matched, a guess
+0x0F05E70 free ; long ; unsigned int | unsigned int | unsigned int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F05FF0 free ; long ; int | unsigned int * | struct Xls::ForzaAssetCount * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F062F0 free ; long ; unsigned int | unsigned int * | struct Xls::MethodPermission * | unsigned int * | unsigned char * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F06760 free ; void ; bool | void * ; matched, a guess
+0x0F06900 free ; void ; unsigned int | unsigned int | unsigned int | unsigned int | unsigned char const * | void * ; matched, a guess
+0x0F06AE0 free ; long ; struct Xls::UserProfileCheckpoint const * | int | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F06C40 free ; long ; struct Xls::UserProfileCheckpoint const * | int | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F06DA0 free ; long ; unsigned int * | struct Xls::TaskHandle__ * * ; matched
+0x0F06F20 free ; long ; int | wchar_t const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F07080 free ; long ; wchar_t const * | int | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F07350 free ; long ; unsigned int | struct Xls::ForzaProfileAssists const * | unsigned int | struct Xls::ForzaProfileAVOptions const * | unsigned int | struct Xls::ForzaProfileControllerLayout const * | unsigned int | struct Xls::ForzaProfileControllerAdvancedOptions const * | unsigned int | struct Xls::ForzaProfileControllerLayout const * | unsigned int | struct Xls::ForzaProfileControllerAdvancedOptions const * | unsigned int | struct Xls::ForzaProfileControllerLayout const * | unsigned int | struct Xls::ForzaProfileControllerAdvancedOptions const * | unsigned int | struct Xls::ForzaProfileHUDOptions const * | unsigned int | struct Xls::ForzaProfilePhotoModeSettings const * | unsigned int | struct Xls::ForzaProfilePlayerHistory const * | unsigned int | struct Xls::ForzaProfilePlayerRaceHistory const * | unsigned int | struct Xls::ForzaProfileUICounters const * | unsigned int | struct Xls::ForzaProfileShowroom const * | unsigned int | struct Xls::ForzaProfileHeadTrackingSettings const * | unsigned int | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F076C0 free ; long ; int | unsigned int | struct Xls::ForzaProfileAIPlayerHistory const * | unsigned int | struct Xls::ForzaProfileCarGroup const * | unsigned int | int const * | unsigned int | struct Xls::ForzaProfileEventResult const * | unsigned int | struct Xls::ForzaProfileGarageCar const * | unsigned int | int const * | unsigned int | struct Xls::ForzaProfilePurchasedPart const * | unsigned int | int const * | unsigned int | struct Xls::ForzaProfileRaceResult const * | unsigned int | struct Xls::ForzaProfileTrackUsage const * | unsigned int | struct Xls::ForzaProfileContentSeen const * | unsigned int | struct Xls::ForzaProfileAffinity const * | unsigned int | struct Xls::ForzaProfileCarExperienceUnlock const * | unsigned int | struct Xls::ForzaProfileCarExperienceRevealSeen const * | unsigned int | struct Xls::ForzaProfileBadgeTitleProgress const * | unsigned int | struct Xls::ForzaProfileBadgeTitleUnlock const * | unsigned int | struct Xls::ForzaProfileCarPointsOfInterestProgress const * | unsigned int | struct Xls::ForzaProfileCareerHubUnlock const * | unsigned int | struct Xls::ForzaProfileCareerEventUnlock const * | unsigned int | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F079B0 free ; long ; int | wchar_t const * | short | bool | wchar_t const * | unsigned __int64 | struct Xls::CInstalledParts const * | struct Xls::CCarTuneDef const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F07B50 free ; long ; wchar_t const * | int | short | bool | unsigned __int64 | unsigned int | unsigned char const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F07CE0 free ; long ; wchar_t const * | short | bool | unsigned __int64 | unsigned int | unsigned char const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F09320 free ; long ; struct Xls::ForzaGiftFileHeader const * | struct Xls::ForzaStorefrontLivery const * | unsigned int | unsigned int | unsigned char const * | int * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F094D0 free ; long ; struct Xls::ForzaGiftFileHeader const * | struct Xls::ForzaStorefrontTuning const * | unsigned int | unsigned int | unsigned char const * | int * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F09680 free ; long ; struct Xls::ForzaGiftFileHeader const * | struct Xls::ForzaStorefrontLayerGroup const * | unsigned int | unsigned int | unsigned char const * | int * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F09820 public member ;  ;  ; matched
+0x0F09930 public member ; long ; int | struct Xls::MethodPermission & ; matched
+0x0F09D40 public virtual ; void ; long | void * ; same name
+0x0F09D50 public virtual ; void ; long | void * ; same name
+0x0F09D80 public virtual ; void ; long | void * ; same name
+0x0F09D90 public virtual ; void ; long | void * ; matched
+0x0F0A0C0 public member ;  ; class Xls::IUploadStarter * ; matched, a guess
+0x0F0A0F0 public member ;  ; unsigned char const * | int ; matched, a guess
+0x0F0A120 public virtual ;  ;  ; same name
+0x0F0A950 protected member ;  ;  ; matched, a guess
+0x0F0AB20 protected member ;  ;  ; matched, a guess
+0x0F0AD50 protected virtual ;  ;  ; same name
+0x0F0BF70 public virtual ; void ; long | void * ; same name
+0x0F0BFB0 public virtual ; void ; long | void * ; same name
+0x0F0BFF0 public virtual ; void ; long | void * ; same name
+0x0F0C3D0 public virtual ; void ; long | void * ; same name
+0x0F0C4B0 public member ; void ;  ; matched, a guess
+0x0F0D320 free ; long ; int | int | unsigned int * | unsigned char * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0D820 free ; long ; int | bool | unsigned __int64 | struct Xls::ScoreboardRival * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0DD80 free ; long ; unsigned int | unsigned int * | struct Xls::TimeTrialCategoryHeader * | unsigned int | unsigned int * | struct Xls::TimeTrial * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0DF00 free ; long ; int | bool | unsigned __int64 | enum Xls::ScoreType | struct _GUID | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0E080 free ; long ; enum Xls::ScoreType | struct Xls::ScoreboardScoreData const * | struct _GUID * | bool * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0E380 free ; long ; struct _GUID | unsigned int | unsigned char const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0E500 free ; long ; int | int | int | unsigned int * | unsigned char * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0EB50 free ; long ; int | unsigned int * | struct Xls::ForzaStorefrontFile * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F0EFD0 free ; long ; int | unsigned int | int const * | unsigned int * | struct Xls::ForzaStorefrontFile * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F101C0 free ; long ; struct Xls::ForzaStorefrontSearchParams const * | struct Xls::ContentFlag const * | int | unsigned int * | struct Xls::ForzaStorefrontFileLightweightData * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F10350 free ; long ; struct Xls::ForzaStorefrontSearchParams const * | int | unsigned int * | struct Xls::ForzaStorefrontFileLightweightData * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F104D0 free ; long ; struct Xls::ForzaStorefrontSearchParams const * | struct Xls::ContentFlag const * | int | unsigned int * | struct Xls::ForzaStorefrontFileLightweightData * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F10660 free ; long ; struct Xls::ForzaStorefrontSearchParams const * | struct Xls::ContentFlag const * | int | unsigned int * | struct Xls::ForzaStorefrontFileLightweightData * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F10EA0 private member ;  ;  ; same name
+0x0F139C0 free ; long ; unsigned int | int | unsigned int | unsigned char const * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F13C90 free ; long ; unsigned int | unsigned char const * | unsigned int | unsigned char const * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F13FA0 public virtual ; void ; long | struct Xls::ContentInfo const * ; same name
+0x0F13FD0 public virtual ; void ; long | struct Xls::ContentInfo const * ; same name
+0x0F14000 free ; void ; int | unsigned int | unsigned int | unsigned int | unsigned int | void * ; matched
+0x0F14250 free ; void ; int | void * ; matched, a guess
+0x0F14400 free ; void ; unsigned __int64 | struct Xls::ForzaCar const * | int | unsigned __int64 | wchar_t const * | int | unsigned int | unsigned char const * | unsigned int | unsigned char const * | unsigned int | unsigned char const * | unsigned int | unsigned char const * | struct Xls::ForzaCarHistory const * | bool | void * ; matched, a guess
+0x0F146B0 public member ;  ; struct Xls::ForzaStorefrontFileHeader const * | unsigned char * | int ; same name
+0x0F147B0 public virtual ; long ; int & | struct Xls::TaskHandle__ * & | int ; matched
+0x0F14840 public member ;  ; struct Xls::ForzaStorefrontFileHeader const * | unsigned char * | int ; same name
+0x0F14940 public virtual ; long ; int & | struct Xls::TaskHandle__ * & | int ; matched
+0x0F149C0 public member ;  ; class Xls::IUploadStarter * | unsigned char const * | int ; same name
+0x0F14AC0 protected virtual ; int ;  ; same name
+0x0F14AD0 protected virtual ; bool ;  ; matched
+0x0F14B30 free ; long ; struct Xls::ForzaStorefrontFileHeader const * | struct Xls::ForzaStorefrontLivery const * | unsigned int | unsigned int | unsigned char const * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F14CE0 free ; long ; struct Xls::ForzaStorefrontFileHeader const * | struct Xls::ForzaStorefrontTuning const * | unsigned int | unsigned int | unsigned char const * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F14E80 free ; long ; struct Xls::ForzaStorefrontFileHeader const * | struct Xls::ForzaStorefrontLayerGroup const * | unsigned int | unsigned int | unsigned char const * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x0F17790 free ; long ; struct Xls::ForzaStorefrontFileHeader const * | struct Xls::ForzaStorefrontPhoto const * | unsigned int | unsigned int | unsigned char const * | int * | struct Xls::TaskHandle__ * * ; matched
+0x0F17920 free ; long ; struct Xls::ForzaStorefrontFileHeader const * | struct Xls::ForzaStorefrontReplay const * | unsigned int | unsigned int | unsigned char const * | int * | struct Xls::TaskHandle__ * * ; matched
+0x0F17EAE free ; float ; float ; same name
+0x0F17EE4 free ; float ; float ; same name
+0x0F17F0E free ; float ; float ; same name
+0x0F17F1A free ; float ; float ; same name
+0x0F17F2C free ; float ; float | float ; same name
+0x0F1EEE0 private member ;  ;  ; same name
+0x0F1FF70 private virtual ;  ;  ; same name
+0x0F28320 public member ;  ; class RacingAI::CAICar * | bool | int ; matched, a guess
+0x0F39100 free ; void ; struct RacingAI::Interface::TrackMergeInfo & | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> const & | int ; matched
+0x0F39330 free ; void ; struct RacingAI::Interface::TrackPittingInfo & | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> const & | int ; matched
+0x0F39CF0 free ; void ; class RacingAI::CPassingParameters & | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> const & ; matched
+0x0F40340 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0F40520 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0F406E0 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0F407E0 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0F408A0 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x0F513F0 public member ;  ;  ; same name
+0x0F51C60 public member ;  ;  ; matched, a guess
+0x0F53450 public virtual ;  ;  ; matched
+0x0F53DE0 public virtual ;  ;  ; same name
+0x0F546F0 public member ;  ;  ; matched, a guess
+0x0F58E50 public member ; long ; long | long ; matched
+0x0F61E00 public static ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; struct CCar::CInit const & | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched, a guess
+0x0F64790 public static ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; struct CCar::CInit const & | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class CInstalledParts const & ; matched
+0x0F67270 private member ; void ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | bool ; matched, a guess
+0x0F8A9A0 private member ;  ;  ; same name
+0x0F8AAF0 public member ;  ;  ; matched
+0x0F8C0C0 private virtual ;  ;  ; same name
+0x0F8C190 public member ;  ;  ; matched, a guess
+0x0F8C3F0 public virtual ;  ;  ; same name
+0x0F8E730 public virtual ; void ; class TReference<class ICarPresentation,struct ReferencePolicy<class ICarPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x0F8F4D0 public virtual ; void ; class TReference<class ITrackPresentation,struct ReferencePolicy<class ITrackPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x0F912E0 public virtual ; void ; class IPresentationView * | bool | enum MirrorType ; same name
+0x0F91380 public virtual ; void ; class IPresentationView * ; same name
+0x0F923A0 public virtual ; void ; long | long | struct _XMMATRIX ; same name
+0x0F965B0 public virtual ; void ; class TReference<class IPresentationCamera,struct ReferencePolicy<class IPresentationCamera>,struct NonThreadSafeReferencePolicy> ; same name
+0x0F966A0 public virtual ; void ; class TReference<class ICarPresentation,struct ReferencePolicy<class ICarPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x0F97120 public virtual ; void ; class TReference<class IPresentationView,struct ReferencePolicy<class IPresentationView>,struct NonThreadSafeReferencePolicy> ; same name
+0x0F9DF00 public static ; void ; class X_Script::CScriptCommand * | class X_Script::CScriptParams & ; matched, a guess
+0x0F9F130 public virtual ; void ; bool ; same name
+0x0F9F2E0 public virtual ; void ; bool ; same name
+0x0F9F3F0 public virtual ; void ; bool ; same name
+0x0FA32D0 public member const ; void ; int | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class CGameInit & ; matched
+0x0FA9AB0 public virtual ; void ; class IPresentationView * | enum MirrorType ; same name
+0x0FAB230 public virtual ; void ; class CTextureHandle | enum _D3DXIMAGE_FILEFORMAT | struct ID3DXBuffer * * ; same name
+0x0FAC0F0 public virtual ; void ; long | float ; same name
+0x0FAC8D0 public virtual ; void ; unsigned long ; same name
+0x0FACCE0 public virtual ; void ; struct __vector4 ; same name
+0x0FACE90 public virtual ; void ; class TIndex<unsigned long,13> | bool ; same name
+0x0FB0540 public virtual ; void ; long ; same name
+0x0FB23D0 public virtual ; void ; float ; same name
+0x0FB4120 public virtual ; void ; struct CDebugPresentationSettingsData ; same name
+0x0FB5590 public virtual ; void ; bool ; same name
+0x0FB9120 public member ;  ;  ; matched, a guess
+0x0FBA0F0 public member ; void ; class X_Script::CScriptScope * ; matched
+0x0FBB8C0 free ; class TReference<class CRefCountedThread,struct ReferencePolicy<class CRefCountedThread>,struct NonThreadSafeReferencePolicy> ; class CTextureHandle & | class CTextureHandle & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; matched
+0x0FBD2E0 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x0FBD870 public member ; void ; class X_Script::CScriptScope * | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x0FC6730 public member ; void ; struct IGameComponent * ; matched, a guess
+0x0FCBF80 public member ;  ;  ; same name
+0x0FCC790 public virtual ;  ;  ; same name
+0x0FD1600 public member ; bool ; bool | unsigned long ; matched
+0x0FD3D10 free ; void ; class std::map<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,struct CDLCZipMountData,struct std::less<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class std::allocator<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const ,struct CDLCZipMountData> > > & | class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & | char const * ; matched
+0x0FD41E0 free ; void ; class std::set<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,struct std::less<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > & | class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & ; matched, a guess
+0x0FD7680 public member ;  ;  ; same name
+0x0FD8200 public member ;  ;  ; same name
+0x0FDAC40 private virtual ; void ;  ; same name
+0x0FDAC70 public virtual ; void ;  ; same name
+0x0FDB330 public member ; void ;  ; matched, a guess
+0x0FE01F0 public member ;  ; char const * ; same name
+0x0FE1970 public member ;  ;  ; same name
+0x0FE1B30 public virtual ;  ;  ; matched, a guess
+0x0FFEB60 public virtual ; void ; float | float | bool | long | struct __vector4 * | long * ; matched
+0x1006C30 public virtual ; void ; bool * ; same name
+0x1007A30 public virtual ; void ; long * | long * ; same name
+0x10082B0 public virtual ; void ; long * ; same name
+0x1008470 public virtual ; void ; long | float * | float * | bool * ; same name
+0x1008480 public virtual ; void ; long | long * ; same name
+0x1008490 public virtual ; void ; long | long | struct __vector4 * ; matched
+0x10084F0 public virtual ; void ; struct __vector4 * ; matched
+0x1008730 public virtual ; void ; struct __vector4 * | struct __vector4 * ; matched
+0x10088B0 public virtual ; void ; struct __vector4 * ; matched
+0x1009510 public virtual ; void ; void * * ; same name
+0x1015410 public member ; enum FMOD_RESULT ; char const * | class FMOD::ChannelGroup * * ; same name
+0x1017270 public virtual ; void ; struct IAudioManager::CGameUpdate ; matched, a guess
+0x101A250 public virtual ; void ;  ; same name
+0x101AD20 public virtual ; void ; void * | long * ; same name
+0x101E7C0 free ; class std::tr1::function<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl(int)> ; enum CCarParts::Enum ; matched, a guess
+0x101FCF0 public virtual ; void ; bool ; same name
+0x1021030 public virtual ; void ; long | float | float | bool ; same name
+0x1021050 public virtual ; void ; long | long | struct __vector4 * ; matched
+0x10210E0 public virtual ; void ; struct __vector4 * ; matched
+0x1021280 public virtual ; void ; struct __vector4 * | struct __vector4 * ; matched
+0x10212E0 public virtual ; void ; struct __vector4 * ; matched
+0x1021C60 public virtual ; void ; void * ; same name
+0x1030040 public member ;  ;  ; same name
+0x1030180 public member ;  ;  ; same name
+0x1030250 public member ;  ;  ; same name
+0x1030290 protected member ;  ; struct Camera::CCamFollow::CParams const * ; same name
+0x10303C0 public member ;  ;  ; same name
+0x10303F0 public member ;  ;  ; same name
+0x10304F0 public member ;  ;  ; same name
+0x1030520 public member ;  ;  ; same name
+0x1030560 public member ;  ;  ; same name
+0x1030590 public member ;  ;  ; same name
+0x1030940 public member ;  ;  ; matched, a guess
+0x1030B50 public member ;  ;  ; same name
+0x1030CA0 public virtual ;  ;  ; same name
+0x1030D10 public virtual ;  ;  ; same name
+0x1030D80 public virtual ;  ;  ; same name
+0x1035C00 public member ; void ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> const & | int ; matched
+0x1036110 public member ; void ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> const & | int | bool ; matched
+0x1038A20 public static ; void ;  ; matched
+0x1038C00 public static ; void ;  ; matched, a guess
+0x1038D20 public static ; void ;  ; matched
+0x10390A0 public static ; void ;  ; matched
+0x1039360 public static ; void ;  ; matched, a guess
+0x10393C0 public static ; void ;  ; matched, a guess
+0x1039420 public static ; void ;  ; matched
+0x1039830 public static ; void ;  ; matched
+0x1039A70 public static ; void ;  ; matched
+0x1039CA0 public member ; void ; class X_Script::CScriptScope * ; matched
+0x103A150 public member ; void ; class IOSys::CBinaryStream & | bool ; matched
+0x103A420 public member ; void ; class IOSys::CBinaryStream & | bool | bool ; matched
+0x103A560 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x103AA00 public member ; void ; class IOSys::CBinaryStream & | char const * ; matched
+0x103AB20 public member ; void ; class IOSys::CBinaryStream & | bool | bool ; matched
+0x103BF20 public virtual ; void ; float | bool ; same name
+0x103C820 public virtual ; void ; float | bool ; same name
+0x103D7B0 public virtual ; void ; float | bool ; same name
+0x103D8A0 public virtual ; void ; float | bool ; same name
+0x103DD60 public virtual ; void ; float | bool ; same name
+0x103E0E0 private virtual ; void ; float | bool ; same name
+0x103E190 protected virtual ; void ; float | bool ; same name
+0x1042720 private member ;  ; struct Database::IDatabase & ; matched
+0x1042D10 public member ;  ;  ; matched, a guess
+0x10461A0 private member ; void ;  ; matched
+0x1047F00 public static ; void ; struct Database::IDatabase & ; matched, a guess
+0x1047FA0 free ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int | int | void (__cdecl*)(void) ; matched, a guess
+0x10482F0 free ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int | int | void (__cdecl*)(void) ; matched, a guess
+0x1048640 free ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int | int | void (__cdecl*)(void) ; matched, a guess
+0x1048990 free ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int | int | void (__cdecl*)(void) ; matched
+0x1048CE0 free ; class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | enum CCarParts::Enum | int | int | void (__cdecl*)(void) ; matched
+0x10495A0 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int ; matched, a guess
+0x1049BA0 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int ; matched, a guess
+0x1049CF0 free ; void ; class CInstalledParts * | class CInstalledParts const * | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched
+0x104AD50 free ; void ; class CInstalledParts * | class CInstalledParts const * | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104B770 free ; int ; class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int ; matched, a guess
+0x104C720 free ; char const * ; enum CCarParts::Enum ; matched, a guess
+0x104CCA0 free ; int ; enum CCarParts::Enum | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104CE80 free ; int ; enum CCarParts::Enum | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104D050 free ; int ; enum CCarParts::Enum | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104D230 free ; int ; enum CCarParts::Enum | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104D410 free ; int ; enum CCarParts::Enum | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104D5F0 free ; void ; class CInstalledParts * | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | void (__cdecl*)(void) ; matched, a guess
+0x104E2B0 free ; bool ; enum CCarParts::Enum ; matched, a guess
+0x104E390 public member ; void ; class X_Script::CScriptScope * | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; matched
+0x1056210 free ; void ; struct CCarDynamicsInit * | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | struct CCarDynInitDBData const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class CCarPhysicsDefinitionParams * | enum CCarCollisionLoad::Enum | bool | void (__cdecl*)(void) ; matched
+0x1058A20 free ; void ; struct CCarDynamicsInit * | class CInstalledParts * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x105A600 free ; void ; struct CSpoilerAeroInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x105AC00 free ; void ; struct CSuspensionAttributesInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105ADB0 free ; void ; struct CSuspensionAttributesInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105AF50 free ; void ; struct CAssistsInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105B240 free ; void ; struct CBodyAeroInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105BAD0 free ; void ; struct CBrakesInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105BEA0 free ; void ; struct CClutchInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched, a guess
+0x105BFF0 free ; void ; struct CDamageModDefInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x105C3E0 free ; void ; struct CDifferentialsInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x105C8E0 free ; void ; struct CEngineBaseInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105CCF0 free ; void ; struct CCarDynamicsInit * | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> * const ; matched, a guess
+0x105D690 free ; void ; struct CEngineTuningInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105DA70 free ; void ; struct CFixListingInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x105E0C0 free ; void ; struct CGenCurveInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x105E440 free ; void ; struct CIntercoolerInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched, a guess
+0x105E700 free ; void ; struct CMotorBaseInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x105ECB0 free ; void ; struct CCarDynamicsInit * | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> | int | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> * const ; matched, a guess
+0x105EFF0 private member ; void ; class IOSys::CXMLStream & | class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > const & ; matched
+0x1061070 free ; void ; struct CNonUpgradeInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x1061240 free ; void ; struct CSpoilerAeroInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x10613F0 free ; void ; struct CSuspensionInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x1061810 free ; void ; struct CSuspensionAttributesInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x10622C0 free ; void ; struct CSteeringInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x1062710 free ; void ; struct CSuperchargerInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x1062AA0 free ; void ; struct CTireFrictionCurveInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched, a guess
+0x1062C30 free ; void ; struct CTireFrictionCurvesInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x1062F60 free ; void ; struct CTirePhysicsInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IDatabase,struct ReferencePolicy<struct Database::IDatabase>,struct NonThreadSafeReferencePolicy> ; matched
+0x10643B0 free ; void ; struct CTorqueCurveInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x10645C0 free ; void ; struct CTransmissionInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x10648C0 free ; void ; struct CTurboInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x1064D80 free ; void ; struct CWeightInit * | class TReference<struct Database::IRecordSet,struct ReferencePolicy<struct Database::IRecordSet>,struct NonThreadSafeReferencePolicy> ; matched
+0x1066660 private member ; void ; class IOSys::CXMLStream & ; matched
+0x106A580 public member ;  ;  ; same name
+0x106AE50 public virtual ;  ;  ; same name
+0x106BA30 public member ; void ; class X_Script::CScriptScope * | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | float | float | float | float | float | float ; matched
+0x106CBC0 public member ;  ;  ; matched, a guess
+0x106F410 public member ; void ; class X_Script::CScriptScope * | bool | bool ; matched, a guess
+0x106FB20 public member ; void ; class X_Script::CScriptScope * | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & | bool ; matched
+0x106FCE0 public member ; class X_Script::CScriptScope * ; class X_Script::CScriptScope * ; matched
+0x10701B0 public member ; void ; class X_Script::CScriptScope * | char const * | bool ; matched
+0x1073460 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x10735A0 public member ; void ; class IOSys::CXMLStream & | char const * ; matched
+0x1075490 public member ; void ; float ; same name
+0x107C340 public member ;  ;  ; same name
+0x107C390 public member ;  ; unsigned long ; matched, a guess
+0x107C3F0 public member ;  ;  ; matched, a guess
+0x107C7C0 public member ;  ;  ; same name
+0x107C8F0 public member ;  ; int | int | char const * ; matched, a guess
+0x107C920 public member ;  ;  ; same name
+0x107CA30 public member ;  ; enum CTimer::TimerType ; matched, a guess
+0x107CE30 private member ;  ;  ; matched, a guess
+0x107D370 public virtual ;  ;  ; same name
+0x107D6B0 public virtual ;  ;  ; same name
+0x107D780 public virtual ;  ;  ; same name
+0x107D880 public virtual ;  ;  ; same name, a guess
+0x107D8A0 public virtual ;  ;  ; same name
+0x107F200 free ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | int ; matched, a guess
+0x107F8D0 public virtual ; void ; unsigned long | enum Core::ALARM_FREQUENCY | unsigned long | struct Core::ISystemEventSubscriber * | long ; matched
+0x107FD70 protected member ; void ; void (__cdecl*)(void *,class CDeferredQueue::CCommandParams *) | void * | unsigned long | class CDeferredQueue::CCommandParams * | bool ; matched, a guess
+0x1080000 public virtual ; void ; void * | struct Core::ISystemEventSubscriber * | class TReference<class Core::CSystemEventParamOverlapped,struct ReferencePolicy<class Core::CSystemEventParamOverlapped>,struct NonThreadSafeReferencePolicy> | void * ; matched
+0x10813B0 private member ; void ; struct StringRefManager::StringIdx ; matched
+0x1081A90 public member ; void ; unsigned long (__cdecl*)(void *) | void * ; matched, a guess
+0x1082850 public member const ; double ;  ; matched, a guess
+0x1082A30 public virtual ; class X_Script::CScriptOb * ;  ; matched
+0x1082B10 public virtual ; class X_Script::CScriptOb * ;  ; matched
+0x1082B90 public virtual ; class X_Script::CScriptOb * ;  ; matched
+0x1082BF0 public member const ; double ;  ; matched, a guess
+0x1082D40 private member ; struct StringRefManager::StringIdx ; char const * ; matched, a guess
+0x1083010 public virtual ; void * ;  ; matched
+0x1083D50 public static ; struct Core::ISystemEventManager & ;  ; matched
+0x1083DA0 public static ; class StringRefManager & ;  ; matched
+0x1084470 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x1084540 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x1084B00 public member ; void ;  ; matched, a guess
+0x1084DB0 private member ; void ; char const * ; matched, a guess
+0x1085150 public virtual ; void ;  ; matched
+0x1085320 public virtual ; void ;  ; matched
+0x10858B0 public virtual ; void ; void * ; same name
+0x10858C0 public virtual ; void ; unsigned long | struct Core::ISystemEventSubscriber * ; matched
+0x1086330 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x1086480 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x10865D0 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x10865E0 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x10865F0 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x10869A0 public member ; void ; char const * ; matched, a guess
+0x1087E00 public static ; bool ; char const * | char const * | float & ; matched, a guess
+0x108A2C0 public virtual const ; unsigned long ;  ; same name
+0x108BA90 public member ;  ; int (__cdecl*)(int,void *) | char const * | void * ; same name
+0x108BB20 public member ;  ; double (__cdecl*)(double,void *) | char const * | void * ; same name
+0x108BC40 public member ;  ; __int64 (__cdecl*)(__int64,void *) | char const * | void * ; same name
+0x108BCD0 public member ;  ;  ; same name
+0x108BDA0 public member ;  ; class std::map<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class TReference<class Database::CSqliteMemoryFile,struct ReferencePolicy<class Database::CSqliteMemoryFile>,struct NonThreadSafeReferencePolicy>,struct std::less<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class std::allocator<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const ,class TReference<class Database::CSqliteMemoryFile,struct ReferencePolicy<class Database::CSqliteMemoryFile>,struct NonThreadSafeReferencePolicy> > > > & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | bool ; same name
+0x108BE70 public member ;  ; class TReference<class Database::CSqliteMemoryFile,struct ReferencePolicy<class Database::CSqliteMemoryFile>,struct NonThreadSafeReferencePolicy> & ; same name
+0x108BF20 public virtual ;  ;  ; same name
+0x108C010 public virtual ;  ;  ; same name
+0x108C120 public virtual ;  ;  ; same name
+0x108C610 public virtual ; void ; struct sqlite3_context * | int | struct Mem * * ; matched
+0x108C650 public virtual ; void ; struct sqlite3_context * | int | struct Mem * * ; matched
+0x108C7D0 public virtual ; void ; struct sqlite3_context * | int | struct Mem * * ; matched
+0x108D530 public virtual ; bool ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x108DB30 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x108E650 public virtual ; unsigned long ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | bool ; matched, a guess
+0x108E7B0 public virtual ; unsigned long ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | bool ; matched, a guess
+0x108E9E0 free ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & ; matched, a guess
+0x108EBD0 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x108ECA0 public virtual ; void ;  ; matched, a guess
+0x108ECD0 public virtual ; void ;  ; matched
+0x108F080 public virtual ; void ; unsigned long ; matched, a guess
+0x108F140 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x108F310 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x108FFD0 public virtual ; bool ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | bool | class Database::CSecurityInfo * ; matched, a guess
+0x1090570 public virtual ; void ; class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > & ; matched, a guess
+0x1091510 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | enum Database::IDatabaseIO::EImportMode | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x1091DD0 public virtual ; void ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | bool | class Database::CSecurityInfo * ; matched
+0x10934C0 public virtual ; void ; char const * | int (__cdecl*)(int,void *) | void * ; matched, a guess
+0x10935C0 public virtual ; void ; char const * | __int64 (__cdecl*)(__int64,void *) | void * ; matched, a guess
+0x10946F0 public virtual ; bool ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x1096980 public member ;  ;  ; matched, a guess
+0x10969D0 public member ;  ; char const * | char const * ; same name
+0x1096A80 public virtual ;  ;  ; same name
+0x1096AE0 public virtual ;  ;  ; same name
+0x1099D40 public member ; void ;  ; matched, a guess
+0x109A5F0 public member ; void ; char const * ; matched
+0x109B8C0 public member ;  ;  ; same name
+0x109B9F0 public virtual ;  ;  ; same name
+0x109BCF0 public virtual ; void ;  ; matched, a guess
+0x10D9690 public member ; void ;  ; matched
+0x10EC470 public virtual ; void ;  ; matched, a guess
+0x1104E70 public member ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | enum LoadPriority::Enum | class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> * | bool | bool ; matched, a guess
+0x111F2A0 public member ;  ; class CBlitter * ; same name
+0x111F320 public member ;  ;  ; same name
+0x111F380 public member ;  ;  ; same name
+0x111F490 public member ;  ;  ; same name
+0x111F530 public member ;  ;  ; same name
+0x1123500 public member ;  ;  ; same name
+0x1123580 public virtual ;  ;  ; same name
+0x1132A30 public virtual ; unsigned long ;  ; same name
+0x1138E90 public virtual ; bool ;  ; matched
+0x1138EC0 public virtual ; bool ;  ; same name
+0x11392A0 public virtual ; void ;  ; matched
+0x1139360 public virtual ; void ;  ; matched
+0x113E020 public virtual ; void ; char const * ; matched
+0x113E050 public virtual ; void ; char const * ; matched
+0x1140320 public member ; void ;  ; matched, a guess
+0x1140470 public virtual ; void ; class TReference<class IGraphicsStream,struct ReferencePolicy<class IGraphicsStream>,struct NonThreadSafeReferencePolicy> | class CBlitter * | struct D3DTexture * ; matched
+0x11405F0 public virtual ; void ; class TReference<class IGraphicsStream,struct ReferencePolicy<class IGraphicsStream>,struct NonThreadSafeReferencePolicy> | class CBlitter * | struct D3DTexture * ; matched
+0x1144110 public member ; void ; class IOSys::CBinaryStream & | bool ; matched
+0x1144320 protected virtual ; void ; class IOSys::CBinaryStream & | char const * ; matched
+0x114DB20 public member ; void ; class IOSys::CBinaryStream & | char const * ; matched
+0x114E8E0 public member ; void ;  ; matched, a guess
+0x1151330 public virtual ; void ; enum eWaitStatus ; matched
+0x1152880 public virtual ; void ; float ; same name
+0x118B640 public member ; bool ; class IGraphicsStream * | class CRenderParameters & ; matched, a guess
+0x11923E0 public static ; class CLargeShot * ;  ; matched, a guess
+0x119E9B0 public member ; void ;  ; matched, a guess
+0x11ADD20 public member ; void ; class IOSys::CBinaryStream & | char const * ; matched, a guess
+0x11AE990 public member ; void ; struct __vector4 const & | struct __vector4 const & | unsigned long ; matched, a guess
+0x11C1F40 free ; struct __vector4 ;  ; matched
+0x11DF0C0 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | unsigned long ; same name
+0x11DF0F0 public member ;  ;  ; same name
+0x11DF210 public member ;  ; struct FILE_HANDLE | class TReference<class IOSys::CFileVolume,struct ReferencePolicy<class IOSys::CFileVolume>,struct NonThreadSafeReferencePolicy> | enum IOSys::EFileOpenMode | class TReference<class Core::CBuffer,struct ReferencePolicy<class Core::CBuffer>,struct NonThreadSafeReferencePolicy> * | unsigned long | unsigned long | bool ; same name
+0x11DF680 public member ;  ;  ; same name
+0x11DF740 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> ; same name
+0x11E0170 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> const & | int | enum IOSys::CCompressionStream::CODECTYPE ; same name
+0x11E0240 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | unsigned long | unsigned long ; same name
+0x11E0430 public member ;  ; bool ; same name
+0x11E0810 public member ;  ;  ; same name
+0x11E08D0 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> const & ; same name
+0x11E0990 public member ;  ;  ; same name
+0x11E0A90 public member ;  ;  ; same name
+0x11E0B10 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> const & | long ; same name
+0x11E0B40 public member ;  ; void * | long ; same name
+0x11E0B70 public member ;  ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | unsigned long | unsigned long | unsigned long ; same name
+0x11E1D40 public virtual ;  ;  ; same name
+0x11E1E30 public virtual ;  ;  ; same name
+0x11E2050 public virtual ;  ;  ; same name
+0x11E20B0 public virtual ;  ;  ; same name
+0x11E2130 public virtual ;  ;  ; same name
+0x11E2220 public virtual ;  ;  ; same name
+0x11E2320 public virtual ;  ;  ; same name
+0x11E2550 public virtual ;  ;  ; same name
+0x11E2660 public virtual ;  ;  ; same name
+0x11E26D0 public virtual ;  ;  ; same name
+0x11E27B0 public virtual ;  ;  ; same name
+0x11E2820 public virtual ;  ;  ; same name
+0x11E28C0 public virtual ;  ;  ; same name
+0x11E29D0 public virtual ;  ;  ; same name
+0x11E2A50 public virtual ;  ;  ; same name
+0x11E93D0 free ; long ; unsigned char * * | class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> ; matched, a guess
+0x11EABA0 protected virtual ; void ;  ; matched
+0x11EAC40 public virtual const ; unsigned int ;  ; same name
+0x11EC3C0 free ; bool ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> | class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x11EE090 private member ; void ;  ; matched, a guess
+0x11F0480 public virtual ; void ; struct FILE_HANDLE | void * ; matched
+0x11F09C0 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & ; matched
+0x11F1080 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & ; matched
+0x11F1150 public static ; void ; unsigned __int64 | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & ; matched, a guess
+0x11F27F0 protected virtual ; char const * ;  ; same name
+0x11F6A20 private member ; int ;  ; matched, a guess
+0x11F71A0 protected virtual ; bool ;  ; same name
+0x11F9590 protected member ; int ; char * & ; matched, a guess
+0x11FB170 private member ; void ;  ; matched, a guess
+0x11FC400 public virtual ; void ; struct FILE_HANDLE | unsigned long | unsigned char * | unsigned long | unsigned long * | unsigned long | void * | bool * ; matched
+0x11FFA20 private member ; void ;  ; matched, a guess
+0x1202E30 public virtual ; void ; struct FILE_HANDLE | unsigned long | void * | bool * ; matched
+0x1203E30 public virtual ; bool ;  ; matched
+0x1205600 public virtual ; void ; struct FILE_HANDLE | unsigned long | unsigned char * | unsigned long | unsigned long * | unsigned long | void * | bool * ; matched
+0x1207B70 public member ;  ;  ; matched, a guess
+0x1217A50 public member ;  ;  ; same name
+0x1217CE0 public member ;  ;  ; same name
+0x1217E40 public member ;  ;  ; same name
+0x1218050 public member ;  ;  ; same name
+0x12180B0 public member ;  ; class CLiveryNode * ; same name
+0x12183B0 private member ;  ;  ; same name
+0x12186D0 public member ;  ;  ; same name
+0x1219020 public virtual ;  ;  ; same name
+0x1219320 public virtual ;  ;  ; same name
+0x1219430 public virtual ;  ;  ; same name
+0x1219520 public virtual ;  ;  ; same name
+0x1219590 public virtual ;  ;  ; same name
+0x1219740 public virtual ;  ;  ; same name
+0x12197D0 public virtual ;  ;  ; same name
+0x121B800 public virtual ; void ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | class CTextureHandle ; same name
+0x121EFF0 protected member ; void ;  ; matched, a guess
+0x121F740 public virtual const ; unsigned int ;  ; same name
+0x121F770 public virtual const ; unsigned int ;  ; same name
+0x121F7D0 public virtual const ; unsigned int ;  ; same name
+0x121FBD0 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x121FD00 public virtual ; void ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> ; same name
+0x1222910 public member ; class TReference<class CLiveryRenderer,struct ReferencePolicy<class CLiveryRenderer>,struct NonThreadSafeReferencePolicy> ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> & ; matched, a guess
+0x1222980 public member ; class TReference<class CLiveryRenderer,struct ReferencePolicy<class CLiveryRenderer>,struct NonThreadSafeReferencePolicy> ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> & ; matched, a guess
+0x12242C0 public member const ; class CTextureHandle ;  ; matched, a guess
+0x1225010 public virtual const ; unsigned int ;  ; same name
+0x1225020 public virtual const ; unsigned int ;  ; same name
+0x1225040 public virtual const ; unsigned int ;  ; same name
+0x1227620 public virtual ; void ; class TReference<class CLiveryGroup,struct ReferencePolicy<class CLiveryGroup>,struct NonThreadSafeReferencePolicy> | long & ; matched
+0x1227B80 public virtual ; bool ; class TReference<class CLiveryGroup,struct ReferencePolicy<class CLiveryGroup>,struct NonThreadSafeReferencePolicy> | long & ; matched
+0x1227F60 public virtual ; void ; class TReference<class CLiveryLayer,struct ReferencePolicy<class CLiveryLayer>,struct NonThreadSafeReferencePolicy> | long & ; matched
+0x12297D0 protected member ; void ;  ; matched
+0x1229F70 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x122A010 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x122A070 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x122A6A0 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> ; same name
+0x122AB10 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x122BD40 public virtual ; void ;  ; same name
+0x122D2D0 public virtual ; void ; class TReference<class CLiveryNode,struct ReferencePolicy<class CLiveryNode>,struct NonThreadSafeReferencePolicy> | bool ; same name
+0x122E620 public member ; void ; class IOSys::CBinaryStream & | char const * ; same name
+0x122F650 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x122FAF0 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x1230030 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x1230190 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x1231030 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | enum ELiverySection ; same name
+0x1231920 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | unsigned long | float ; same name
+0x1232230 public virtual ; void ; class TReference<class CLivery,struct ReferencePolicy<class CLivery>,struct NonThreadSafeReferencePolicy> | class CLiveryRenderParams ; same name
+0x12334E0 protected member ; void ; bool ; same name
+0x1239770 private member ;  ;  ; same name
+0x1239B10 public virtual ;  ;  ; same name
+0x123AC10 public virtual const ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ;  ; matched
+0x123ACA0 public virtual const ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ;  ; matched
+0x123AD70 public virtual const ; class TReference<class IDisplayString,struct ReferencePolicy<class IDisplayString>,struct NonThreadSafeReferencePolicy> ;  ; matched
+0x123D720 public virtual const ; wchar_t const * ;  ; same name
+0x123D740 public virtual const ; wchar_t const * ;  ; matched
+0x1252770 free ; unsigned long ; struct __vector4 ; matched, a guess
+0x1253660 free ; void ; struct ABB & | struct __vector4 ; matched, a guess
+0x125C020 free ; struct __vector4 ; struct __vector4 | float | float ; matched, a guess
+0x1262C00 public member ;  ;  ; same name
+0x1262CA0 public member ;  ;  ; same name
+0x1266810 public member ; void ; class IOSys::CXMLStream & ; matched
+0x126BFC0 private member ; void ;  ; matched, a guess
+0x126C050 private member ;  ;  ; same name
+0x126D560 public member ; int ;  ; matched, a guess
+0x126DA20 free ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; struct _GUID const & ; matched, a guess
+0x126DD00 free ; float ; float | float ; matched, a guess
+0x126DDA0 public virtual ; void ; class IOSys::CBinaryStream & | char const * ; same name, a guess
+0x1275520 public member ;  ; class TCircularArray<class CParticleNew> & | class Memory::CHeap const * ; same name
+0x1275590 public member ;  ; class TCircularArray<class CParticleNew> & | class Memory::CHeap const * ; same name
+0x12755F0 public member ;  ; unsigned long | bool ; same name
+0x12757C0 public member ;  ; class TCircularArray<class CParticleNew> & | class Memory::CHeap const * ; same name
+0x1278000 public member ;  ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | struct __vector4 const & | struct __vector4 const & | struct __vector4 const & | float | float | float ; same name
+0x127B650 public virtual ;  ;  ; same name
+0x127FCC0 public virtual ; unsigned long ; class TCircularArray<class CParticleNew> & ; matched
+0x127FF20 public virtual ; void ; unsigned long ; matched
+0x1280060 public virtual ; void ; unsigned long ; matched
+0x12800E0 public virtual ; unsigned long ; class TCircularArray<class CParticleNew> & ; matched
+0x1280350 public virtual ; unsigned long ; class TCircularArray<class CParticleNew> & ; matched
+0x1280630 public virtual ; void ; unsigned long ; matched
+0x1280C50 private member ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class IOSys::CXMLStream & | class CParticleSystemNew * ; matched
+0x1282B60 public member const ; float ; float | float ; matched, a guess
+0x1288910 public member ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | int | bool ; matched
+0x128BBD0 free ; void ; class IOSys::CXMLStream & | float & | float & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched, a guess
+0x1293280 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x12934A0 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x12935F0 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x1293680 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x12936F0 public virtual ; void ; class IOSys::CXMLStream & | int | class std::bitset<4> & ; matched
+0x1293CA0 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x1293D70 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x1293E40 public virtual ; void ; class IOSys::CXMLStream & | int | class std::bitset<4> & ; matched
+0x1296940 public member ; void ; class IOSys::CXMLStream & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x129A0A0 public virtual ; void ; float | class TCircularArray<class CParticleNew> & ; matched
+0x129A200 public virtual ; void ; float | class TCircularArray<class CParticleNew> & ; matched
+0x129A4A0 public virtual ; void ; float | class TCircularArray<class CParticleNew> & ; matched
+0x129A580 public virtual ; void ; float | class TCircularArray<class CParticleNew> & ; same name
+0x129A600 public virtual ; void ; float | class TCircularArray<class CParticleNew> & ; matched
+0x129A8A0 public virtual ; void ; float | class TCircularArray<class CParticleNew> & ; matched
+0x12A1C90 free ; float ; float ; matched, a guess
+0x12A6710 public member ; unsigned short * ; unsigned int ; matched, a guess
+0x12A9770 public member ;  ;  ; same name
+0x12A9860 public member ;  ;  ; same name
+0x12A9AE0 public member ;  ;  ; same name
+0x12A9C00 public member ;  ;  ; same name
+0x12A9D00 public member ;  ; enum PhysicsDefinitionVersion::Enum ; same name
+0x12A9D90 public member ;  ;  ; same name
+0x12A9FB0 public member ;  ;  ; same name
+0x12AA0E0 protected member ;  ; enum PhysicsDefinitionType::Enum | enum PhysicsDefinitionVersion::Enum ; matched, a guess
+0x12AA210 public member ;  ; enum PhysicsUpdateType::Enum ; same name
+0x12AA3F0 public member ;  ;  ; same name
+0x12AA4D0 public member ;  ;  ; same name
+0x12AA5A0 public member ;  ;  ; matched
+0x12AACE0 public member ;  ;  ; matched, a guess
+0x12ACCE0 public virtual ;  ;  ; same name
+0x12ACDF0 public virtual ;  ;  ; same name
+0x12ACE70 public virtual ;  ;  ; same name
+0x12ACF30 public virtual ;  ;  ; same name
+0x12AD2B0 public virtual ;  ;  ; same name
+0x12B0100 public virtual const ; unsigned long ;  ; matched
+0x12B0550 public static ; class CPhysicsDefinition * ; enum PhysicsDefinitionType::Enum | enum PhysicsDefinitionVersion::Enum | class CLinearAllocator * ; matched, a guess
+0x12BCB40 public virtual ;  ;  ; matched, a guess
+0x12BFEE0 public virtual ; class CJoint * ; class CJointDefinition const & | struct ICollObj * ; matched
+0x12BFFC0 public virtual ; class CCarDynamicsState * ;  ; matched, a guess
+0x12C0000 public virtual ; class TReference<struct ICollObj,struct ReferencePolicy<struct ICollObj>,struct NonThreadSafeReferencePolicy> ; class CCollObjPhysicsDefinition const & ; matched
+0x12C2550 public virtual ; class TReference<struct ICarDynamics,struct ReferencePolicy<struct ICarDynamics>,struct NonThreadSafeReferencePolicy> ; struct CCarDynamicsInit & | class CVehiclePhysicsDefinition const * ; matched
+0x12C3E60 free ; float ; float | float | float | float | char const * ; matched
+0x12C5290 public virtual ; void ; struct ABB * ; matched
+0x12C5F20 public virtual const ; class alg::dual2_adl::dual2<float> ; unsigned long | struct __vector4 ; matched
+0x12C6300 public virtual ; class TReference<struct ICarDynamics,struct ReferencePolicy<struct ICarDynamics>,struct NonThreadSafeReferencePolicy> ;  ; matched
+0x12C6330 public member ; class TReference<struct ICarDynamics,struct ReferencePolicy<struct ICarDynamics>,struct NonThreadSafeReferencePolicy> ;  ; matched, a guess
+0x12C7080 public virtual ; void ; struct CAIStatsACS * ; same name
+0x12C7120 public virtual ; void ; struct CAllStatsACS * ; same name
+0x12CAF90 public member const ; class alg::dual2_adl::dual2<float> ; float | float ; matched, a guess
+0x12CC450 public virtual const ; unsigned long ; struct ABB const * | unsigned long | struct CCollPoly const * * const | unsigned char ; matched
+0x12CD780 public virtual const ; void ; struct CPhysicsSurfaceToSurfaceCollData & | unsigned long | unsigned long | bool | float ; matched
+0x12CF6A0 public virtual ; void ; class CAutoCarStatsInitParams & ; matched
+0x12CF700 public virtual ; void ; class CAutoCarStatsInitParams & ; matched
+0x12CF740 public virtual ; void ; class CAutoCarStatsInitParams & ; same name
+0x12D21C0 public virtual ; void ;  ; same name
+0x12D53D0 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x12D6300 public virtual ; void ; char const * | bool | bool ; matched
+0x12D8990 public virtual ; void ;  ; matched
+0x12D8A20 public virtual ; bool ; struct __vector4 ; matched
+0x12D8B10 public virtual ; void ;  ; matched
+0x12D8B40 public virtual ; void ;  ; matched
+0x12D8C10 public virtual ; class TReference<struct ICollObj,struct ReferencePolicy<struct ICollObj>,struct NonThreadSafeReferencePolicy> ; struct CCollObjInit const & ; matched
+0x12D9190 public member ; void ; class std::vector<class CCarDynamics *,class std::allocator<class CCarDynamics *> > & ; matched, a guess
+0x12D9790 public virtual const ; struct ICollObj const * ; unsigned long ; matched
+0x12DA910 public member ; void ; class IOSys::CBinaryStream & | enum PhysicsDefinitionVersion::Enum ; matched
+0x12DAB00 public virtual ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12DAE30 protected member ; void ; class IOSys::CBinaryStream & | enum PhysicsDefinitionVersion::Enum ; matched
+0x12DAEE0 public virtual ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12DB000 public member ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12DB220 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x12DB800 public virtual ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12DC2F0 private member ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12DCC80 private member ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12DD040 protected member ; void ; class IOSys::CBinaryStream & | class CLinearAllocator * ; matched
+0x12E12D0 public virtual ; void ; float ; same name
+0x12E2EC0 public virtual ; void ; class std::vector<struct CPhysicsSurface,class std::allocator<struct CPhysicsSurface> > const & | class std::vector<class std::vector<struct CPhysicsSurfaceCategoryComboParams,class std::allocator<struct CPhysicsSurfaceCategoryComboParams> >,class std::allocator<class std::vector<struct CPhysicsSurfaceCategoryComboParams,class std::allocator<struct CPhysicsSurfaceCategoryComboParams> > > > const & ; matched
+0x12E3680 public member ; void ; class CCarTuneDef * ; matched
+0x12E3A90 public member ; void ; struct Xls::CCarTuneSuspTireAttrib * | struct Xls::CCarTuneSuspTireAttrib * | class CCarTuneDef * | int ; matched
+0x12EB020 public virtual ; void ;  ; matched
+0x12EC800 protected virtual ; bool ; float ; matched
+0x12EC870 protected virtual ; bool ; float ; matched
+0x12F0830 public virtual ; bool ; float ; same name
+0x12F3C30 public virtual ; void ;  ; same name
+0x12F9EA0 protected member ;  ; class CPresentation * ; same name
+0x12FA150 public member ;  ; class Default_Presentation::CPresentationType * ; same name
+0x12FA8F0 private member ;  ;  ; matched, a guess
+0x12FABA0 private member ;  ;  ; same name
+0x12FB9F0 protected virtual ;  ;  ; same name
+0x12FBB00 public virtual ;  ;  ; same name
+0x12FBBC0 protected virtual ;  ;  ; same name
+0x12FBC40 private virtual ;  ;  ; same name
+0x12FC240 public virtual ;  ;  ; same name
+0x12FD6C0 protected virtual ; void ; class TReference<class ICarPresentation,struct ReferencePolicy<class ICarPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x12FD990 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDA40 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDB90 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDC40 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDDA0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDE50 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDF00 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FDFB0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE060 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE110 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE1C0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE270 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE320 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE480 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE530 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE5E0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FE690 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FEB60 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FEC20 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FECE0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF1E0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF280 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF3C0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF460 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF500 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF640 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF6E0 protected virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF8C0 private virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FF980 private virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FFA90 private virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FFBE0 private virtual ; void ; class X_Script::CScriptScope * ; matched
+0x12FFCA0 private virtual ; void ; class X_Script::CScriptScope * ; matched
+0x1300070 protected virtual ; void ; class IPresentation * ; matched
+0x13001E0 protected virtual ; void ; class TReference<class ITrackPresentation,struct ReferencePolicy<class ITrackPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x13002E0 public virtual ; void ; class IPresentationView * | bool | enum MirrorType ; same name
+0x13002F0 public virtual ; void ; class IPresentationView * ; same name
+0x1300380 public virtual ; void ; long | long | struct _XMMATRIX ; same name
+0x1301A40 public virtual ; class IPresentation * ;  ; matched
+0x1302470 public virtual const ; unsigned int ;  ; same name
+0x1302730 public virtual ; void ; class TReference<class IPresentationCamera,struct ReferencePolicy<class IPresentationCamera>,struct NonThreadSafeReferencePolicy> ; same name
+0x1302830 public virtual ; void ; class TReference<class ICarPresentation,struct ReferencePolicy<class ICarPresentation>,struct NonThreadSafeReferencePolicy> ; same name
+0x1302BC0 public virtual ; void ; class TReference<class IPresentationView,struct ReferencePolicy<class IPresentationView>,struct NonThreadSafeReferencePolicy> ; same name
+0x1303C80 protected virtual ; void ; struct CDynamicRenderControlInt<17>::DebugMenuInfo & ; same name
+0x1303CC0 protected virtual ; void ; struct CDynamicRenderControlInt<14>::DebugMenuInfo & ; same name
+0x1303CF0 protected virtual ; void ; struct CDynamicRenderControlFloat<27>::DebugMenuInfo & ; same name
+0x1303D00 protected virtual ; void ; struct CDynamicRenderControlFloat<30>::DebugMenuInfo & ; same name
+0x1303D10 protected virtual ; void ; struct CDynamicRenderControlFloat<36>::DebugMenuInfo & ; same name
+0x1303D40 private virtual ; void ; struct CDynamicRenderControlEnum<0,enum FrameRateValue>::DebugMenuInfo & ; same name
+0x1303D90 protected virtual ; void ; struct CDynamicRenderControlFloat<29>::DebugMenuInfo & ; same name
+0x1303DF0 private virtual ; void ; struct CDynamicRenderControlEnum<1,enum TileBuffer::ScenarioID>::DebugMenuInfo & ; same name
+0x1303E10 private virtual ; void ; struct CDynamicRenderControlEnum<2,enum TileBuffer::ScenarioID>::DebugMenuInfo & ; same name
+0x1304190 public virtual ; class TReference<class IPresentation,struct ReferencePolicy<class IPresentation>,struct NonThreadSafeReferencePolicy> ;  ; matched
+0x13042F0 public virtual ; class TReference<class IPresentation,struct ReferencePolicy<class IPresentation>,struct NonThreadSafeReferencePolicy> ; char const * ; matched
+0x13045B0 public virtual ; class TReference<class IPresentation,struct ReferencePolicy<class IPresentation>,struct NonThreadSafeReferencePolicy> ; unsigned int ; matched
+0x1304E10 public virtual const ; char const * ;  ; same name
+0x1304E20 public virtual const ; char const * ;  ; same name
+0x1304E30 public virtual const ; char const * ;  ; same name
+0x1305240 public virtual ; void ; bool ; same name
+0x13059B0 public virtual ; void ;  ; matched
+0x1305E90 public virtual const ; bool ; class IPresentation const * ; same name
+0x1305FC0 public virtual ; void ; class CCarPresentationParameters ; same name
+0x1306250 public virtual ; void ; class CCarPresentationParameters ; same name
+0x1306460 public virtual ; void ; class CTrackPresentationParameters ; same name
+0x1306530 public virtual ; void ; class CTrackPresentationParameters ; same name
+0x13071B0 public virtual const ; char const * ;  ; same name
+0x13071C0 public virtual const ; char const * ;  ; same name
+0x13071E0 public virtual const ; char const * ;  ; same name
+0x1307210 public virtual const ; char const * ;  ; same name
+0x1307220 public virtual const ; char const * ;  ; same name
+0x1307230 public virtual const ; char const * ;  ; same name
+0x1307260 public virtual const ; char const * ;  ; same name
+0x1307270 public virtual const ; char const * ;  ; same name
+0x1307290 public virtual const ; char const * ;  ; same name
+0x13072A0 public virtual const ; char const * ;  ; same name
+0x13072B0 public virtual const ; char const * ;  ; same name
+0x13072C0 public virtual const ; char const * ;  ; same name
+0x13072E0 public virtual const ; char const * ;  ; same name
+0x13072F0 public virtual const ; char const * ;  ; same name
+0x1307300 public virtual const ; char const * ;  ; same name
+0x1307310 public virtual const ; char const * ;  ; same name
+0x1307320 public virtual const ; char const * ;  ; same name
+0x1307330 public virtual const ; char const * ;  ; same name
+0x1307340 public virtual const ; char const * ;  ; same name
+0x1307350 public virtual const ; char const * ;  ; same name
+0x1307370 public virtual const ; char const * ;  ; same name
+0x1307380 public virtual const ; char const * ;  ; same name
+0x13073B0 public virtual const ; char const * ;  ; same name
+0x13073C0 public virtual const ; char const * ;  ; same name
+0x13073D0 public virtual const ; char const * ;  ; same name
+0x13073F0 public virtual const ; char const * ;  ; same name
+0x1307410 public virtual const ; char const * ;  ; same name
+0x1307440 public virtual const ; char const * ;  ; same name
+0x1307480 public virtual const ; char const * ;  ; same name
+0x1307490 public virtual const ; char const * ;  ; same name
+0x13074A0 public virtual const ; char const * ;  ; same name
+0x13074D0 public virtual const ; char const * ;  ; same name
+0x1307800 public virtual ; void ; class CTrackPresentation * ; matched
+0x1307BD0 public virtual ; void ;  ; matched
+0x1308F00 protected virtual ; void ; class IPresentation * ; matched
+0x130A420 public virtual ; void ; class IPresentationView * | enum MirrorType ; same name
+0x130AC10 public virtual ; void ; class IOSys::CXMLStream & ; same name
+0x130AC20 public virtual ; void ; class IOSys::CXMLStream & ; same name
+0x130AC30 public virtual ; void ; class IOSys::CXMLStream & ; matched
+0x130AC80 public virtual ; void ; class IOSys::CXMLStream & ; same name
+0x130ACE0 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x130B310 public member ; void ; class IOSys::CXMLStream & ; matched
+0x130B900 public virtual ; void ; float ; same name
+0x130B910 public virtual ; void ; bool ; same name
+0x130B920 public virtual ; void ; long | float ; same name
+0x130BA00 public virtual ; void ; class CTextureHandle ; same name
+0x130BAD0 public virtual ; void ;  ; same name
+0x130BAF0 public virtual ; void ;  ; same name
+0x130BB10 public virtual ; void ;  ; same name
+0x130BB20 public virtual ; void ;  ; same name
+0x130BB30 public virtual ; void ;  ; same name
+0x130BB50 public virtual ; void ;  ; same name
+0x130BB60 public virtual ; void ;  ; same name
+0x130BBC0 public virtual ; void ;  ; same name
+0x130BDB0 public virtual ; void ; bool ; same name
+0x130BE60 public virtual ; void ; enum EFrustum ; same name
+0x130BE70 public virtual ; void ; unsigned long ; same name
+0x130BE90 public virtual ; void ; class TReference<class IPresentation,struct ReferencePolicy<class IPresentation>,struct NonThreadSafeReferencePolicy> ; matched
+0x130BF40 public virtual ; void ; float ; same name
+0x130BFF0 public virtual ; void ; bool ; same name
+0x130C010 public virtual ; void ; struct __vector4 ; same name
+0x130C0F0 public virtual ; void ; class TIndex<unsigned long,13> | bool ; same name
+0x130C220 public virtual ; void ; class IPresentationRenderer * ; same name
+0x130C370 public virtual ; void ; int ; same name
+0x130C380 public virtual ; void ; struct __vector4 | struct __vector4 ; same name
+0x130C3A0 public virtual ; void ; bool ; same name
+0x130C3B0 public virtual ; void ; struct _XMMATRIX ; same name
+0x130C510 public virtual ; void ; bool ; same name
+0x130C590 public virtual ; void ; bool ; same name
+0x130C770 public virtual ; void ;  ; same name
+0x130C910 public virtual ; void ;  ; matched
+0x130C9B0 public virtual ; void ; long ; same name
+0x130C9F0 public virtual ; void ; float ; same name
+0x130CF20 public virtual ; void ; struct CDebugPresentationSettingsData ; same name
+0x131C7F0 public member ; void ; class ITrackPresentation & ; matched, a guess
+0x131CDF0 public member ;  ;  ; same name
+0x131D0B0 public member ;  ; class CCarLiveryHandle ; same name
+0x131D1C0 public member ;  ; class CTextureHandle ; same name
+0x131D300 public member ;  ; class CTextureHandle ; same name
+0x131D3A0 public member ;  ; class CTextureHandle ; same name
+0x131D440 public member ;  ; class CTextureHandle ; same name
+0x131D4E0 public member ;  ; class CCarLiveryHandle ; same name
+0x131D560 public member ;  ; class CTextureHandle ; same name
+0x131D690 public member ;  ; class CTextureHandle ; same name
+0x131D7B0 public member ;  ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; same name
+0x131D840 public member ;  ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; same name
+0x131D8D0 public member ;  ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; same name
+0x131DB10 public member ;  ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | float ; same name
+0x131DF50 public member ;  ; class TReference<class IPresentationCamera,struct ReferencePolicy<class IPresentationCamera>,struct NonThreadSafeReferencePolicy> | float ; same name
+0x131E3A0 public member ;  ; class CTextureHandle | bool | enum MirrorType ; same name
+0x131E450 public member ;  ; enum ECarPart | class CCarPartMaterialAttributes | bool | enum ECarPartMaterialHint ; same name
+0x131E9B0 public member ;  ; class Threads::CCriticalSection * ; same name
+0x131EA00 public member ;  ;  ; matched, a guess
+0x131EA80 public member ;  ; class CPresentation * ; same name
+0x131FD50 protected member ;  ; class CPresentation * ; same name
+0x1321E20 public virtual ;  ;  ; same name
+0x1321E90 public virtual ;  ;  ; same name
+0x1322410 public virtual ;  ;  ; same name
+0x1322420 public virtual ;  ;  ; same name
+0x1322460 public virtual ;  ;  ; same name
+0x13228E0 protected virtual ;  ;  ; same name
+0x1327250 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; matched
+0x132AF50 public virtual ; void ; unsigned long | struct __vector4 | float | struct __vector4 | struct __vector4 | struct __vector4 ; same name
+0x132B390 public virtual ; void ; long | long | struct _XMMATRIX ; same name
+0x132B670 public virtual ; void ; unsigned long | int | struct __vector4 | struct __vector4 | struct __vector4 | int ; same name
+0x132BF80 public virtual ; void ; struct __vector4 | struct __vector4 | struct __vector4 | struct __vector4 | float | bool ; same name
+0x132E100 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; matched
+0x1330000 public virtual ; void ; struct __vector4 | struct __vector4 | struct __vector4 | int | float | struct _XMMATRIX | float | float | float | struct surfaceParticleData::smokeTypeValues ; same name
+0x1330470 public virtual ; void ; bool ; same name
+0x1330630 public virtual ; void ; bool ; same name
+0x1330AC0 protected member ; void ;  ; matched
+0x1331120 public virtual ; void ; float | bool ; same name
+0x1333F50 public virtual ; void ; bool | bool ; same name
+0x13346E0 public virtual ; void ; enum IPresentationCamera::ECameraHandedness ; same name
+0x13348B0 public virtual ; void ; enum IPresentationCamera::ECameraHandedness ; same name
+0x1334AF0 public virtual ; void ; enum IPresentationCamera::ECameraHandedness ; same name
+0x1336C20 protected virtual ; bool ;  ; matched
+0x1337B30 protected virtual ; bool ;  ; matched, a guess
+0x1338350 protected virtual ; bool ;  ; matched
+0x13387B0 public member ; void ;  ; matched, a guess
+0x133B710 public virtual ; void ; class CCarPresentationParameters ; same name
+0x133D3C0 public virtual ; void ; class CCarLiveryHandle ; same name
+0x133F880 public virtual ; void ; class CPresentationCollisionData ; same name
+0x133FB90 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | float ; same name
+0x1342310 public virtual ; void ; int ; same name
+0x13423A0 public virtual ; void ; struct __vector4 * ; same name
+0x134B4B0 public virtual ; void ; float | bool | bool ; same name
+0x134B540 public virtual ; void ; class CTextureHandle ; same name
+0x134B630 public virtual ; void ; struct SAnalogGaugeInfoParams ; same name
+0x134B6C0 public virtual ; void ; enum AnalogGauge::Enum | float ; same name
+0x134B9F0 public virtual ; void ; float ; same name
+0x134BB70 public virtual ; void ; class CTextureHandle ; same name
+0x134BC60 public virtual ; void ; float ; same name
+0x134BD70 public virtual ; void ; class TReference<class IPresentationCamera,struct ReferencePolicy<class IPresentationCamera>,struct NonThreadSafeReferencePolicy> | float ; same name
+0x134BF10 public virtual ; void ; bool ; same name
+0x134C010 public virtual ; void ; bool ; same name
+0x134C0E0 public virtual ; void ; enum IPresentationCamera::ECameraType ; same name
+0x134C4D0 public virtual ; void ; class CTextureHandle ; same name
+0x134C5C0 public virtual ; void ; bool ; same name
+0x134C640 public virtual ; void ; class CTextureHandle ; same name
+0x134CA20 public virtual ; void ; bool ; same name
+0x134CB10 public virtual ; void ; struct D3DXCOLOR ; same name
+0x134CB80 public virtual ; void ; struct D3DXCOLOR ; same name
+0x134CBF0 public virtual ; void ; float | float ; same name
+0x134CEE0 public virtual ; void ; float ; same name
+0x134D000 public virtual ; void ; class ICarPresentation * ; same name
+0x134D1D0 public virtual ; void ; bool ; same name
+0x134D2D0 public virtual ; void ; bool ; same name
+0x134D350 public virtual ; void ; float ; same name
+0x134D3D0 public virtual ; void ; bool ; same name
+0x134D5F0 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > | class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > ; same name
+0x134DA40 public virtual ; void ; class CCarLiveryHandle ; same name
+0x134DB20 public virtual ; void ; enum ECarPart | class CCarPartMaterialAttributes | bool | enum ECarPartMaterialHint ; same name
+0x134DC00 public virtual ; void ; class CTextureHandle | bool | enum MirrorType ; same name
+0x134DD10 public virtual ; void ; bool ; same name
+0x134DDA0 public virtual ; void ; class TIndex<unsigned long,13> | bool ; same name
+0x134E690 public virtual ; void ; int | struct _XMMATRIX | struct __vector4 ; same name
+0x134E9E0 public virtual ; void ; int | int | struct __vector4 | float ; same name
+0x134ED80 public virtual ; void ; struct _XMMATRIX ; same name
+0x134EE60 public virtual ; void ; struct _XMMATRIX ; same name
+0x134F140 public virtual ; void ; float | float | float | float ; same name
+0x134F480 public virtual ; void ; int | float ; same name
+0x134F6E0 public virtual ; void ; struct __vector4 | struct __vector4 ; same name
+0x134F770 public virtual ; void ; bool | bool ; same name
+0x134F800 public virtual ; void ; class CTextureHandle ; same name
+0x134FB20 public virtual ; void ; float | struct __vector4 | float ; same name
+0x134FEA0 public virtual ; void ; struct __vector4 | float ; same name
+0x134FFB0 public virtual ; void ; unsigned long ; same name
+0x13501C0 public virtual ; void ; int | float | float | struct __vector4 ; same name
+0x1350270 public virtual ; void ; int | float ; same name
+0x1350300 public virtual ; void ; int | struct _XMMATRIX ; same name
+0x13503B0 public virtual ; void ; int | float | float ; same name
+0x1350450 public virtual ; void ; unsigned short | float ; same name
+0x1350550 public virtual ; void ; int ; same name
+0x1350640 public virtual ; void ; bool ; same name
+0x13506D0 public virtual ; void ; struct _XMMATRIX ; same name
+0x1350840 public virtual ; void ; bool ; same name
+0x13509D0 public virtual ; void ; struct __vector4 ; same name
+0x1350A50 public virtual ; void ; struct __vector4 ; same name
+0x1350C50 public virtual ; void ; struct _XMMATRIX ; same name
+0x1350D20 public virtual ; void ; struct _XMMATRIX ; same name
+0x1350DF0 public virtual ; void ; class CViewport ; same name
+0x1350F30 public virtual ; void ; class CTextureHandle ; same name
+0x1351020 public virtual ; void ; class CTextureHandle ; same name
+0x1351190 public virtual ; void ; float | float ; same name
+0x13535C0 public virtual ; void ;  ; same name
+0x13536A0 public member ; void ;  ; matched, a guess
+0x1353720 public virtual ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; same name
+0x13573D0 public virtual ; void ; float | float | struct __vector4 ; same name
+0x135CD80 public member ;  ;  ; matched, a guess
+0x1374470 public member ;  ;  ; same name
+0x1377D30 public virtual ;  ;  ; same name
+0x1377FD0 public virtual ;  ;  ; same name
+0x13C58B0 private member ;  ; class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & ; same name
+0x13C59F0 public member ;  ;  ; same name
+0x13C5B10 public member ;  ; class TReference<class IOSys::CRedirectStream,struct ReferencePolicy<class IOSys::CRedirectStream>,struct NonThreadSafeReferencePolicy> ; same name
+0x13C5E00 private virtual ;  ;  ; same name
+0x13C5F60 public virtual ;  ;  ; same name
+0x13C5F90 public virtual ;  ;  ; same name
+0x13C6070 public virtual ;  ;  ; same name
+0x13C6EE0 public member ; void ; unsigned long | unsigned short | unsigned char | unsigned long ; matched, a guess
+0x13C6FC0 public virtual ; void ;  ; matched
+0x13C6FF0 public virtual ; void ; class std::map<unsigned short,struct Replay::IReplayObject *,struct std::less<unsigned short>,class std::allocator<struct std::pair<unsigned short const ,struct Replay::IReplayObject *> > > const & | struct Replay::CReplayUpdateDescription const * ; matched
+0x13C73C0 public static ; void ; class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & ; matched, a guess
+0x13C7660 public member ; unsigned long ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> & | unsigned long | enum Replay::STREAM_BUFFERING_TYPE | enum Replay::StreamReadType::Enum | void * ; matched, a guess
+0x13C8040 public virtual ; void ;  ; matched
+0x13C8440 public virtual const ; unsigned long ;  ; same name
+0x13C8450 public virtual ; void ; unsigned long ; matched
+0x13C88E0 public virtual const ; bool ;  ; same name
+0x13C8E10 public virtual ; enum Replay::REPLAY_STREAM_ERROR ; class std::auto_ptr<class Replay::CReplayPacket> & ; matched
+0x13C8F20 public virtual ; void ; unsigned long | bool ; matched
+0x13C8F50 public virtual ; void ; unsigned long | bool ; matched
+0x13C9020 public virtual ; void ; unsigned long | bool ; matched
+0x13C9060 public virtual ; void ; float ; matched
+0x13C95A0 public virtual ; enum Replay::REPLAY_STREAM_ERROR ; class std::auto_ptr<class Replay::CReplayPacket> & | float | bool ; matched
+0x13C9A20 public virtual ; void ; float ; matched
+0x13C9E20 public virtual ; class TReference<class IOSys::CBinaryStream,struct ReferencePolicy<class IOSys::CBinaryStream>,struct NonThreadSafeReferencePolicy> ;  ; matched
+0x13CA600 public virtual ; void ; bool ; matched
+0x13CA6A0 public virtual ; void ;  ; matched
+0x13CA8C0 public virtual ; void ; struct Replay::ReplayStreamStats & ; matched
+0x13CAA10 public virtual ; void ;  ; matched
+0x13CAAB0 public virtual ; void ; unsigned char ; matched
+0x13CAB50 public virtual ; void ; class std::vector<unsigned long,class std::allocator<unsigned long> > const & ; same name
+0x13CAB60 public virtual ; class IOSys::CRedirectStream * ;  ; same name
+0x13CABB0 public virtual ; void ; enum IOSys::EReadDirection ; same name
+0x13CAF60 public virtual ; void ;  ; same name
+0x13CB010 public virtual ; void ;  ; matched
+0x13CB090 public virtual ; unsigned long ; class IOSys::CBinaryStream & | bool & ; matched
+0x13CB170 public virtual ; unsigned long ; class IOSys::CBinaryStream & | bool & ; matched
+0x13CB3E0 public virtual ; unsigned long ; class IOSys::CBinaryStream & | bool & ; matched
+0x13CBB30 public virtual const ; unsigned long ; class IOSys::CBinaryStream & ; matched
+0x13CBC40 public virtual const ; unsigned long ; class IOSys::CBinaryStream & ; matched
+0x13CD9B0 public member ;  ;  ; same name
+0x13CDA50 public member ;  ;  ; same name
+0x13CDAC0 public member ;  ;  ; same name
+0x13CDEE0 public member ;  ;  ; same name
+0x13CE0C0 public virtual ;  ;  ; same name
+0x13D1AE0 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x13D1BD0 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x13D1C50 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x13D1D30 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x13D1D70 public virtual ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ;  ; matched, a guess
+0x13D64D0 public virtual ; bool ; class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & ; same name
+0x13D6500 public virtual ; bool ; class TReference<struct IOSys::IVolume,struct ReferencePolicy<struct IOSys::IVolume>,struct NonThreadSafeReferencePolicy> & ; same name
+0x13DE460 free ; class CXMLHandle & ; enum FileDepot::XMLFiles::Enum ; matched, a guess
+0x13E3E80 public member ; void ; class IOSys::CBinaryStream & ; matched
+0x13E5370 public member ;  ; bool ; same name
+0x13E5470 public virtual ;  ;  ; same name
+0x13E5760 public virtual ; void ; unsigned long | class IUI4TransactionCallbackInterface * ; matched
+0x13E5870 public virtual ; void ; unsigned long | class IUI4TransactionCallbackInterface * ; matched
+0x160A950 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x1648A20 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x16B5620 public member ; void ; class IOSys::CXMLStream & ; matched, a guess
+0x1757A80 private member ; void ;  ; matched, a guess
+0x18098F0 free ; class IObjectManager * ;  ; matched, a guess
+0x183BF70 public member ; void ; char const * ; matched
+0x18AC1B0 public member ;  ;  ; matched, a guess
+0x18EA180 public virtual ; void ;  ; same name
+0x18EB890 public virtual ; void ; float ; matched
+0x18EB910 public virtual ; void ; float ; matched
+0x1931B70 public member ; void ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | unsigned long ; matched, a guess
+0x193A920 public member const ; unsigned long ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > ; matched, a guess
+0x193F5B0 private member ; enum Navigation::MapAnimation::Ease::Enum ; class IOSys::CXMLStream & ; matched, a guess
+0x1942100 public member ; void ; class IOSys::CXMLStream & | class Delegate<bool __cdecl(struct Navigation::MapAnimation::TriggerNames const &,struct Navigation::MapAnimation::TriggerValues &)> const & ; matched, a guess
+0x19424B0 private member ; float ; class IOSys::CXMLStream & | float | class Delegate<bool __cdecl(struct Navigation::MapAnimation::TriggerNames const &,struct Navigation::MapAnimation::TriggerValues &)> const & ; matched
+0x1962A80 public member ;  ;  ; matched, a guess
+0x1963AC0 public member ;  ;  ; same name
+0x1963BE0 public member ;  ;  ; same name
+0x1963FA0 public member ;  ;  ; same name
+0x1964130 public member ;  ;  ; same name
+0x19647D0 public virtual ;  ;  ; same name
+0x1964930 public virtual ;  ;  ; same name
+0x1964B20 public virtual ;  ;  ; same name
+0x1964C20 public virtual ;  ;  ; same name
+0x1964DC0 public virtual ;  ;  ; same name
+0x1965020 public virtual ;  ;  ; same name
+0x1965090 public virtual ;  ;  ; same name
+0x1965280 public virtual ;  ;  ; same name
+0x19653E0 public virtual ;  ;  ; same name
+0x1966720 public virtual const ; unsigned int ;  ; same name
+0x1966DD0 public virtual ; void ;  ; matched
+0x19672A0 public virtual ; void ; int ; matched
+0x1967E30 public virtual const ; unsigned int ;  ; same name
+0x19680F0 public virtual ; bool ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & ; matched
+0x1968310 public virtual ; bool ; class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const & | bool ; matched
+0x19694D0 private member ; bool ; class IOSys::CXMLStream & | enum CAmbientAudio::LoadingSource::Enum | class TReference<class IAudioCueProject,struct ReferencePolicy<class IAudioCueProject>,struct NonThreadSafeReferencePolicy> ; matched
+0x196B700 public member ; bool ;  ; matched
+0x196BBC0 public virtual ; void ; int ; matched
+0x196BCF0 public virtual ; void ; class IOSys::CXMLStream & | int ; matched
+0x196C030 public virtual ; void ; class TReference<struct CAmbientAudioUpdate,struct ReferencePolicy<struct CAmbientAudioUpdate>,struct NonThreadSafeReferencePolicy> const & ; matched
+0x196C1A0 public virtual ; void ; int ; matched
+0x196C610 public virtual ; void ;  ; matched
+0x196CEA0 private member ; void ;  ; matched, a guess
+0x196DC40 public virtual ; void ; class IOSys::CXMLStream & | int ; matched
+0x196DEB0 public virtual ; void ; class IOSys::CXMLStream & | int ; matched
+0x196E140 public member ; void ; class IOSys::CXMLStream & ; matched
+0x196E5D0 public virtual ; void ; int ; same name
+0x196EB40 private member ; void ; enum IOSys::EFileOpenMode ; matched, a guess
+0x196EF90 private member ; void ; enum IOSys::EFileOpenMode ; matched, a guess
+0x196F2B0 private member ; void ; enum IOSys::EFileOpenMode | class IOSys::CXMLStream & ; matched
+0x196F4C0 public virtual ; void ; int ; same name
+0x196FFD0 public virtual ; void ; class IOSys::CXMLStream & | int ; matched
+0x1970010 private member ; void ;  ; matched, a guess
+0x19700D0 private member ; void ;  ; matched, a guess
+0x1970480 public virtual ; void ; bool ; matched
+0x1970550 public virtual ; void ;  ; matched
+0x1971290 public virtual ; void ; int | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > | struct __vector4 ; matched
+0x1972D10 public virtual ; void ; int ; same name
+0x1986DD0 free ; long ; int ; matched, a guess
+0x1986E70 free ; long ; int ; matched, a guess
+0x1986F10 free ; long ; int ; matched, a guess
+0x1987200 free ; long ; int | unsigned char * | unsigned long | char const * | unsigned long | void * | unsigned char ; matched, a guess
+0x1987670 free ; long ; short | int | unsigned int * | struct Xls::XlsNotification * | int | unsigned int * | unsigned char * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x1987850 free ; long ; short * | int * | struct Xls::TaskHandle__ * * ; matched, a guess
+0x1987A80 public member ;  ;  ; same name
+0x1987C90 public virtual ;  ;  ; same name
+0x1988290 public static ; long ; class Xls::Ref<class Xls::ContentManager,class Xls::IPumpable> * ; matched, a guess
+0x1989840 public member ;  ;  ; same name
+0x19898C0 public member ;  ;  ; same name
+0x19898F0 public member ;  ; bool | unsigned int ; matched, a guess
+0x1989920 public member ;  ;  ; same name
+0x1989A00 public member ;  ;  ; same name
+0x1989A60 public member ;  ;  ; same name
+0x1989AC0 public member ;  ;  ; same name
+0x1989E00 public virtual ;  ;  ; same name
+0x1989ED0 public virtual ;  ;  ; matched, a guess
+0x1989EE0 public virtual ;  ;  ; matched, a guess
+0x1989F00 public virtual ;  ;  ; same name
+0x1989FD0 public virtual ;  ;  ; same name
+0x198A060 public virtual ;  ;  ; same name
+0x198A0F0 public virtual ;  ;  ; same name
+0x198A180 public virtual ;  ;  ; same name
+0x198AB80 public virtual ; void ;  ; matched
+0x198ADE0 public virtual ; long ;  ; matched
+0x198AE40 public virtual ; long ;  ; matched
+0x198AF00 public virtual ; long ;  ; matched
+0x198AFF0 public virtual ; long ;  ; matched
+0x198B200 public virtual ; long ;  ; matched
+0x198B2D0 public virtual ; long ;  ; matched
+0x198B590 public virtual ; long ; unsigned char * | unsigned long | struct Xls::TaskHandle__ * * ; matched
+0x198B690 public virtual ; long ; unsigned char * | unsigned long | struct Xls::TaskHandle__ * * ; matched
+0x198B7D0 public virtual ; long ; unsigned char * | unsigned long | struct Xls::TaskHandle__ * * ; same name
+0x198B7E0 public virtual ; long ; class Xls::Ref<class Xls::Buffer,class Xls::Buffer> * ; matched
+0x198B880 public virtual ; long ; unsigned char * | unsigned long | struct Xls::TaskHandle__ * * ; matched
+0x198B980 public virtual ; long ; unsigned char * | unsigned long | struct Xls::TaskHandle__ * * ; matched
+0x198BAC0 public virtual ; long ; unsigned char * | unsigned long | struct Xls::TaskHandle__ * * ; matched
+0x198BC20 public virtual ; unsigned long ;  ; same name
+0x198BC60 public member ; long ; class Xls::ILogEvent * | char const * | char const * | unsigned char * | unsigned long | unsigned long ; matched, a guess
+0x198BE90 public member ; long ; class Xls::ILogEvent * | char const * | char const * | class Xls::Buffer * ; matched, a guess
+0x198C050 public virtual ; long ; class Xls::ILogEvent * | int | int | void (__cdecl*)(void *) | void * | unsigned char ; matched
+0x198C110 public virtual ; long ; class Xls::ILogEvent * | int | unsigned char | unsigned char * | unsigned long | void (__cdecl*)(void *) | void * ; matched
+0x198C1B0 public virtual ; long ; class Xls::IContentMetadataAdapter * | class Xls::ILogEvent * | int | int | bool | void (__cdecl*)(void *) | void * | unsigned char ; matched
+0x198C3A0 public virtual ; long ; char const * | char const * | class Xls::IContentMetadataAdapter * | class Xls::ILogEvent * | int | int | bool | void (__cdecl*)(void *) | void * | unsigned char ; matched
+0x198C460 public virtual ; long ; char const * | class Xls::ILogEvent * | int | unsigned char | unsigned char * | unsigned long | void (__cdecl*)(void *) | void * ; matched
+0x198C610 public virtual ; long ; class Xls::IContentMetadataAdapter * | class Xls::ILogEvent * | int | void (__cdecl*)(void *) | char const * ; matched
+0x198C670 public virtual ; long ; class Xls::ILogEvent * | int | void (__cdecl*)(void *) | char const * ; matched
+0x198C8D0 public virtual ; bool ;  ; same name
+0x198C8E0 public virtual ; bool ;  ; same name
+0x198CB60 public member ; long ;  ; matched, a guess
+0x198CCA0 public member ; long ;  ; matched, a guess
+0x198CE00 public virtual ; void ; bool | enum Xls::Severity | unsigned long | char const * ; same name
+0x198CE20 public virtual ; void ;  ; same name
+0x198CE30 public virtual ; void ;  ; matched
+0x198CE50 public virtual ; long ; class Xls::Buffer * | int | int ; matched
+0x198CF40 public virtual ; long ; class Xls::Buffer * | int | int ; matched
+0x198CF90 public virtual ; long ; int | int ; matched
+0x198D030 public virtual ; long ; int | int ; matched
+0x198D0A0 public virtual ; void ; unsigned long ; same name
+0x198D0F0 public virtual ; void ; unsigned long ; same name
+0x198D140 public virtual ; long ;  ; same name
+0x198D150 public virtual ; long ;  ; same name
+0x198D160 public virtual ; void ; unsigned long ; same name
+0x198D1B0 public virtual ; void ; unsigned long ; same name
+0x198D460 public virtual ; long ;  ; same name
+0x198D480 public virtual ; long ;  ; same name
+0x198DCF0 public member ; long ;  ; matched, a guess
+0x198DF20 public member ; long ;  ; matched, a guess
+0x198E2C0 public member ; long ;  ; matched, a guess
+0x198E560 public member ; long ;  ; matched, a guess
+0x198E960 public member ;  ;  ; same name
+0x198EA30 public virtual ;  ;  ; same name
+0x198EB70 public virtual ; long ; union _LARGE_INTEGER * | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *) ; matched, a guess
+0x198EE10 public virtual ; void ; unsigned long ; same name
+0x198EF60 public virtual ; void ; unsigned long ; same name
+0x198F350 public virtual ; long ; void * | unsigned long | unsigned long | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *) ; matched, a guess
+0x198F5E0 public member ; void ;  ; matched, a guess
+0x198F690 public virtual ; long ; void const * | unsigned long | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *) ; matched, a guess
+0x198F970 free ; long ; int | unsigned int | unsigned int | bool | bool * | unsigned int * | unsigned char * | unsigned int * | unsigned long | struct Xls::TaskHandle__ * * ; matched, a guess
+0x198FB30 free ; long ; int | unsigned int | unsigned int | unsigned int | unsigned char const * | unsigned int * | unsigned long | struct Xls::TaskHandle__ * * ; matched, a guess
+0x1991790 public virtual const ; class Xls::ILogEvent * ;  ; same name
+0x19917A0 public virtual const ; bool ; char const * | char const * * | char const * * | int & ; matched
+0x1991840 public virtual const ; char const * ; char const * | char const * ; matched
+0x19918E0 public virtual const ; int ;  ; same name
+0x19918F0 public virtual const ; bool ; char const * | char const * ; matched
+0x1991980 public virtual const ; bool ; char const * ; matched
+0x19919E0 public virtual const ; bool ; char const * ; matched
+0x19928E0 free ; float ; float ; same name
+0x19928EC free ; float ; float ; same name
+0x19928F2 free ; float ; float ; same name
+0x1997740 public member ; enum FMOD_RESULT ; char const * | unsigned int | struct FMOD_CREATESOUNDEXINFO * | class FMOD::Sound * * ; same name
+0x199F510 public member ; enum FMOD_RESULT ; int | class FMOD::Sound * * ; same name
+0x199FBE0 public member ; enum FMOD_RESULT ; void * * ; same name
+0x19AAF40 free ; enum FMOD_RESULT ; struct FMOD_OS_CRITICALSECTION * ; matched, a guess
+0x19AAFB0 free ; enum FMOD_RESULT ; struct FMOD_OS_CRITICALSECTION * ; matched, a guess
+0x19AB6E0 free ; enum FMOD_RESULT ; char const * | unsigned int (__cdecl*)(void *) | void * | enum FMOD_THREAD_PRIORITY | void * | int | void * * ; matched, a guess
+0x19AB8B0 free ; enum FMOD_RESULT ; unsigned int ; matched, a guess
+0x19AF220 public member ; void * ; int | char const * | int | unsigned int | bool ; matched, a guess
+0x19AF570 public member ; void * ; int | char const * | int | unsigned int ; matched, a guess
+0x19AF6B0 public member ; void ; void * | char const * | int ; matched, a guess
+0x19AF920 public member ; void * ; void * | int | char const * | int | unsigned int ; matched, a guess
+0x19E1C60 public member ; enum FMOD_RESULT ; enum FMOD_TAGTYPE | char const * | void * | unsigned int | enum FMOD_TAGDATATYPE | bool ; matched
+0x19E1F10 public member ; enum FMOD_RESULT ; void * | unsigned int ; matched, a guess
+0x19E2190 public member ; enum FMOD_RESULT ; enum FMOD_TAGTYPE | char const * | void * | unsigned int | enum FMOD_TAGDATATYPE ; matched, a guess
+0x19E3A30 public member ; enum FMOD_RESULT ;  ; matched, a guess
+0x19EF8F0 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x19FDF70 private member ; enum FMOD_RESULT ; int | float ; matched
+0x1A198C0 public member ;  ;  ; matched, a guess
+0x1A19B20 public member ; enum FMOD_RESULT ; class FMOD::SystemI * | class FMOD::Output * | int ; matched, a guess
+0x1A19C50 public member ; enum FMOD_RESULT ; int | class FMOD::ChannelReal * | class FMOD::DSPI * ; matched, a guess
+0x1A1B8F0 public member ; enum FMOD_RESULT ; unsigned int | struct FMOD::FMOD_DSP_DESCRIPTION_EX * * ; matched, a guess
+0x1A1B930 public member ; enum FMOD_RESULT ; int | unsigned int * ; matched, a guess
+0x1A1B9B0 public member ; enum FMOD_RESULT ; int * ; matched, a guess
+0x1A1C8B0 public member ; enum FMOD_RESULT ; char const * ; matched, a guess
+0x1A20A20 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A219C0 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A28D30 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A28E40 private member ; enum FMOD_RESULT ; unsigned int | struct FMOD_CREATESOUNDEXINFO * ; matched
+0x1A300C0 public member ; enum FMOD_RESULT ; char const * | int | bool ; matched
+0x1A30490 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A30700 private member ; enum FMOD_RESULT ; unsigned int | struct FMOD_CREATESOUNDEXINFO * ; matched, a guess
+0x1A315E0 public member ; enum FMOD_RESULT ; unsigned char | bool | unsigned char | bool ; matched, a guess
+0x1A32180 public member ; enum FMOD_RESULT ; bool ; matched
+0x1A32960 public member ; enum FMOD_RESULT ; void * | int ; matched, a guess
+0x1A362A0 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A363B0 private member ; enum FMOD_RESULT ; unsigned int | struct FMOD_CREATESOUNDEXINFO * ; matched, a guess
+0x1A38E80 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A394A0 private member ; enum FMOD_RESULT ; void * | unsigned int | unsigned int * ; matched
+0x1A396D0 private member ; enum FMOD_RESULT ;  ; matched, a guess
+0x1A39850 free ; void ; void * | void * ; matched, a guess
+0x1A39930 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A399D0 private member ; enum FMOD_RESULT ; char * | int * | char * | int * ; matched, a guess
+0x1A39B80 private member ; enum FMOD_RESULT ; char * | int | int * ; matched, a guess
+0x1A39E00 private member ; enum FMOD_RESULT ; unsigned int | struct FMOD_CREATESOUNDEXINFO * ; matched
+0x1A3A0D0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3A470 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3A7D0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3AC60 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3AF20 private member ; enum FMOD_RESULT ;  ; matched, a guess
+0x1A3B0B0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3B950 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A3BA60 private member ; enum FMOD_RESULT ; unsigned int | struct FMOD_CREATESOUNDEXINFO * ; matched, a guess
+0x1A3ECB0 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A3EDC0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3F1C0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3F660 private member ; enum FMOD_RESULT ;  ; matched
+0x1A3F7A0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A401D0 private member ; enum FMOD_RESULT ;  ; matched
+0x1A40610 public static ; struct FMOD::FMOD_CODEC_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A40870 private member ; enum FMOD_RESULT ; unsigned int | struct FMOD_CREATESOUNDEXINFO * ; matched
+0x1A43B40 private member ; enum FMOD_RESULT ; bool ; matched, a guess
+0x1A44860 public static ; struct FMOD::FMOD_OUTPUT_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A44C50 public static ; struct FMOD::FMOD_OUTPUT_DESCRIPTION_EX * ;  ; matched, a guess
+0x1A68270 public member ; enum FMOD_RESULT ; bool ; matched, a guess
+0x1A68A20 public member ; enum FMOD_RESULT ;  ; matched, a guess
+0x1B7B300 public virtual ; long ; class Xls::ITransportConfig * ; matched, a guess
+0x1B7B4D0 public member ;  ;  ; same name
+0x1B7B5A0 public virtual ;  ;  ; same name
+0x1B7B7F0 public virtual ; long ; class Xls::Ref<class Xls::IDataFile,class Xls::IDataFile> * ; matched, a guess
+0x1B7BFB0 protected member ;  ;  ; same name
+0x1B7C520 public virtual ; void ; class Xls::ILogEvent * ; matched
+0x1B7FEC2 free ; float ; float | float ; same name
+0x1B7FEC8 free ; float ; float ; same name
+0x1B82780 public member ;  ;  ; same name
+0x1B82830 public virtual ; long ; class Xls::ITransportConfig * ; matched, a guess
+0x1B82A40 public member ; long ;  ; matched, a guess
+0x1B82CC0 public virtual ; int ; unsigned int ; same name
+0x1B82CF0 public virtual ; int ; void * ; same name
+0x1B82D10 public virtual ; int ; unsigned int | void * | long ; same name
+0x1B82D40 public virtual ; int ; unsigned int | struct _OVERLAPPED * | unsigned long * | int | unsigned long * ; matched
+0x1B82D70 public virtual ; int ; unsigned int | struct _WSABUF * | unsigned long | unsigned long * | unsigned long * | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *,unsigned long) ; matched
+0x1B82DC0 public virtual ; int ; unsigned int | struct _WSABUF * | unsigned long | unsigned long * | unsigned long * | struct sockaddr * | int * | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *,unsigned long) ; matched
+0x1B82E30 public virtual ; int ; void * ; same name
+0x1B82E40 public virtual ; int ; unsigned int | struct _WSABUF * | unsigned long | unsigned long * | unsigned long | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *,unsigned long) ; matched
+0x1B82E90 public virtual ; int ; unsigned int | struct _WSABUF * | unsigned long | unsigned long * | unsigned long | struct sockaddr const * | int | struct _OVERLAPPED * | void (__cdecl*)(unsigned long,unsigned long,struct _OVERLAPPED *,unsigned long) ; matched
+0x1B82F00 public virtual ; int ; void * ; same name
+0x1B82F10 public virtual ; void ; int ; same name
+0x1B82F20 public virtual ; int ; unsigned short | struct WSAData * ; same name
+0x1B82F30 public virtual ; unsigned long ; unsigned long | void * const * | int | unsigned long | int ; matched
+0x1B82F60 public virtual ; int ; unsigned int | struct fd_set * ; same name
+0x1B82F70 public virtual ; unsigned int ; unsigned int | struct sockaddr * | int * ; same name
+0x1B82F90 public virtual ; int ; unsigned int | struct sockaddr const * | int ; same name
+0x1B82FB0 public virtual ; int ; unsigned int ; same name
+0x1B82FC0 public virtual ; int ; unsigned int | struct sockaddr const * | int ; same name
+0x1B82FE0 public virtual ; char const * ;  ; same name
+0x1B82FF0 public virtual ; int ; unsigned int | struct sockaddr * | int * ; same name
+0x1B83010 public virtual ; int ; unsigned int | struct sockaddr * | int * ; same name
+0x1B83030 public virtual ; int ; unsigned int | int | int | char * | int * ; matched
+0x1B83060 public virtual ; unsigned long ; char const * ; same name
+0x1B83070 public virtual ; int ; unsigned int | long | unsigned long * ; same name
+0x1B83090 public virtual ; int ; unsigned int | int ; same name
+0x1B830A0 public virtual ; int ; unsigned int | char * | int | int ; same name
+0x1B830C0 public virtual ; int ; unsigned int | char * | int | int | struct sockaddr * | int * ; matched
+0x1B83100 public virtual ; int ; int | struct fd_set * | struct fd_set * | struct fd_set * | struct timeval const * ; matched
+0x1B83130 public virtual ; int ; unsigned int | char const * | int | int ; same name
+0x1B83150 public virtual ; int ; unsigned int | char const * | int | int | struct sockaddr const * | int ; matched
+0x1B83190 public virtual ; int ; unsigned int | int | int | char const * | int ; matched
+0x1B831C0 public virtual ; int ; unsigned int | int ; same name
+0x1B831D0 public virtual ; unsigned int ; int | int | int ; same name
