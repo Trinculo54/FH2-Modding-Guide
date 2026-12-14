@@ -949,6 +949,31 @@ for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         n_sig[t is None] += 1
         if t is not None:
             sig_type[rva] = t
+# An override takes the arguments of the virtual function it overrides. So a virtual function whose name is
+# known takes the signature the Xbox 360 build declares under that name in the class or one of the bases it
+# shares the vtable with, when that class declares one virtual function of that name.
+virt = {}  # (class, method) -> (kind, return type, argument types)
+for ck, lst in decls.items():
+    forms = {}
+    for nm, kind, typ, args in lst:
+        if args is not None and "virtual" in kind.split():
+            forms.setdefault(nm, []).append((kind, typ, args))
+    virt.update({(ck, nm): v[0] for nm, v in forms.items() if len(v) == 1})
+n_over = 0
+for td, offset, chd, cls, slots in vt_info:
+    if offset:
+        continue
+    line = [nkey(td_name(b)) for b, at in class_bases(chd) if at == 0]
+    for f in slots:
+        nm = names.get(f, "")
+        if f in sig_type or nm.endswith(GUESS) or "`" in nm or "~" in nm or " (or " in nm:
+            continue
+        owner, method = split_name(re.sub(r"_x\d+$", "", nm))
+        form = next((virt[(b, method)] for b in line if (b, method) in virt), None) if nkey(owner) in line else None
+        t = proc(form[0], owner, form[1], form[2]) if form else None
+        if t is not None:
+            sig_type[f] = t
+            n_over += 1
 path = os.path.join(HERE, "objects.txt")
 n_obj = 0
 for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
@@ -967,7 +992,8 @@ for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         if t is not None:
             typed.append((int(first[0], 16), t))
             n_data += 1
-print(f"Xbox 360 declarations: {n_sig[0]} function signatures ({n_sig[1]} not read), {n_decl[0]} member functions "
+print(f"Xbox 360 declarations: {n_sig[0]} function signatures ({n_sig[1]} not read) and {n_over} more for overrides, "
+      f"{sum(1 for b, e, _ in pdata if b in sig_type)} of them on sized functions, {n_decl[0]} member functions "
       f"and {n_decl[1]} static members declared in classes, {n_data} globals typed")
 print(f"types: {len(type_of)} classes, {len(vtbl_of)} vtable structs, {n_sized[0]} with a known size "
       f"({len(bad_size)} sizes larger than a derived class's and {n_small[0]} smaller than the class's known parts "

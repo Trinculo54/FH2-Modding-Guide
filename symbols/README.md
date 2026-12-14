@@ -426,11 +426,14 @@ The Xbox 360 build's map files hold decorated names, and a decorated name carrie
 function's return type, its argument types and whether it is static, virtual or const, and a variable's type.
 `x360/decls.py` reads them, and `gen.py` writes them as types:
 
-- **1,743 functions have their signature** (`signatures-x360.txt`), so a tool can show
+- **1,550 functions have their signature** (`signatures-x360.txt`), so a tool can show
   `void CFrictionModifier::Update(float, TCircularArray<CParticleNew> &)` and name the arguments' types in
   the code. Of the 1,746 found, 947 are functions matched to their Xbox 360 counterpart, so the signature is
   that function's own. The other 799 have the same class and name as exactly one Xbox 360 function, and take
-  its signature. 476 of the 1,746 belong to names marked as guesses.
+  its signature. 476 of the 1,746 belong to names marked as guesses. `gen.py` adds 131 more: an override
+  takes the arguments of the virtual function it overrides, so a virtual function whose name is known takes
+  the signature a base class declares under that name. Of those 1,874 in all, 1,550 are in the PDB. The rest
+  are small functions without unwind data, which have a name here but no procedure record to carry a type.
 - **664 classes list their member functions** (`classes-x360.txt`): 10,924 of them, with signatures, and 260
   static data members. `CWorldCollObjMan` shows its 52: `AddInstance`, `AddStreamedInstance`,
   `BatchRecycleObjects` and so on. These are declarations only: most have no address in the PDB yet, because
