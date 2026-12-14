@@ -452,7 +452,7 @@ Read from the exe and the game's pixel shaders (offline only, apart from the car
 - **Address:** `game+0x11941D0` (`0x1411941D0`), called once a frame for each view from `game+0xF975E3`
   (`0x140F975E3`; the colour-grade manager is `[r14+0x6C0]`). **Kind:** call site (`hook_call`).
   **Byte check (from `game+0xF975D8`):** `48 8D 55 C0 49 8B 8E C0 06 00 00 E8 E8 CB 1F 00`.
-  **Status:** offline only (built and checked against the exe; not yet seen in game).
+  **Status:** proven in game.
 - **Does:** gives the view the cube of colours the final-picture shader looks every pixel up in
   (`txColourGrading`), after tone mapping and before the vignette and the camera's colour matrix. The answer holds a
   handle to the 3D texture, a "there is one" byte at `+0x38`, and the scale and offset the shader reads it with at
@@ -605,8 +605,8 @@ out sharp over a blurred car in photo mode, which is worth knowing before you ad
 
 ## 17.9 Big Shot: very large pictures
 
-**Status:** offline only. All of this is read from the exe and checked against it; none of it has been seen working
-in game yet.
+**Status:** proven in game: pictures many screens wide and high, taken and saved this way, and the game's own
+photos without their watermark.
 
 The game still carries Forza's old **Big Shot** renderer: asked for a picture so many screens wide and high, the
 render thread draws it a piece at a time, smooths each piece over the same samples photo mode uses, and writes the
@@ -718,10 +718,10 @@ site, F function, I instruction, D direct call, R reference only.
 | `game+0xFE3590` | `0x140FE3590` | R | the director's slot 47 | proven in game |
 | `game+0x1034F90` | `0x141034F90` | R | a camera's slot 47 | proven in game |
 | `game+0x103E814` | `0x14103E814` | R | the camera update clearing and re-summing the five values | proven in game |
-| `game+0x11941D0` | `0x1411941D0` | R | the colour-grade manager giving a view its colour cube | offline only |
-| `game+0xF975E3` | `0x140F975E3` | C | its call, once a frame for each view | offline only |
-| `game+0x1103A60` | `0x141103A60` | D | make a 3D texture from memory | offline only |
-| `game+0x5D2900` | `0x1405D2900` | D | copy one texture handle over another | offline only |
+| `game+0x11941D0` | `0x1411941D0` | R | the colour-grade manager giving a view its colour cube | proven in game |
+| `game+0xF975E3` | `0x140F975E3` | C | its call, once a frame for each view | proven in game |
+| `game+0x1103A60` | `0x141103A60` | D | make a 3D texture from memory | proven in game |
+| `game+0x5D2900` | `0x1405D2900` | D | copy one texture handle over another | proven in game |
 | **Motion blur** | | | | |
 | `game+0xFA5CB0` | `0x140FA5CB0` | R | the render function for a view | proven in game |
 | `game+0xFA5E33` | `0x140FA5E33` | I | "is this frame blurred" stored (`sil`) | proven in game |
@@ -746,18 +746,18 @@ site, F function, I instruction, D direct call, R reference only.
 | `game+0x10E09F3` | `0x1410E09F3` | I | the sub-frame's time stored | proven in game |
 | `game+0x13AEB00` | `0x1413AEB00` | R | wheels turned for a sub-frame | offline only |
 | **Big Shot** | | | | |
-| `game+0x34ABA60` | `0x1434ABA60` | P | pointer to `CForza` | offline only |
-| `game+0x2E6CCA8` | `0x142E6CCA8` | P | the render thread's game-side interface, vtable | offline only |
-| `game+0xFA9F70` | `0x140FA9F70` | D | `RequestLargeShot` (slot 38) | offline only |
-| `game+0x226C06` | `0x140226C06` | R | `CForza::Update` reading the busy byte | offline only |
-| `game+0xDCF3E0` | `0x140DCF3E0` | F | `PhotoModeScene::Update` (slot 153) | offline only |
-| `game+0x34DCF0` | `0x14034DCF0` | D | photo mode's blend started again | offline only |
-| `game+0x1199060` | `0x141199060` | F | the picture file opened | offline only |
-| `game+0x1191F10` | `0x141191F10` | F | one piece written | offline only |
-| `game+0x118E330` | `0x14118E330` | F | the picture file closed | offline only |
-| `game+0x11938E0` | `0x1411938E0` | R | the sample count | offline only |
-| `game+0xDBCDF0` | `0x140DBCDF0` | F | `PhotoModeScene` `WatermarkLeft` | offline only |
-| `game+0xDBCE70` | `0x140DBCE70` | F | `PhotoModeScene` `WatermarkTop` | offline only |
+| `game+0x34ABA60` | `0x1434ABA60` | P | pointer to `CForza` | proven in game |
+| `game+0x2E6CCA8` | `0x142E6CCA8` | P | the render thread's game-side interface, vtable | proven in game |
+| `game+0xFA9F70` | `0x140FA9F70` | D | `RequestLargeShot` (slot 38) | proven in game |
+| `game+0x226C06` | `0x140226C06` | R | `CForza::Update` reading the busy byte | proven in game |
+| `game+0xDCF3E0` | `0x140DCF3E0` | F | `PhotoModeScene::Update` (slot 153) | proven in game |
+| `game+0x34DCF0` | `0x14034DCF0` | D | photo mode's blend started again | proven in game |
+| `game+0x1199060` | `0x141199060` | F | the picture file opened | proven in game |
+| `game+0x1191F10` | `0x141191F10` | F | one piece written | proven in game |
+| `game+0x118E330` | `0x14118E330` | F | the picture file closed | proven in game |
+| `game+0x11938E0` | `0x1411938E0` | R | the sample count | proven in game |
+| `game+0xDBCDF0` | `0x140DBCDF0` | F | `PhotoModeScene` `WatermarkLeft` | proven in game |
+| `game+0xDBCE70` | `0x140DBCE70` | F | `PhotoModeScene` `WatermarkTop` | proven in game |
 
 ## 17.11 Structures and offsets for this system
 

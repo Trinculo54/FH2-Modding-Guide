@@ -362,11 +362,11 @@ game-control lock (double pointer `game+0x34B3678`), the event context (UIContex
 - The button itself is action `PHOTO_MODE_TOGGLE` (15), read by `States::WaitForPause::Update` (`game+0x964810`).
 - **Conflicts:** Extra Options hooks `game+0x964C00` and `game+0x963703`; avoid both. Online photo mode is FH2MP work
   in progress (it NOPs the `je` and hooks this test); see [chapter 12](12-online.md).
-- **The conditions one by one** (offline only), for a mod that has to ask them itself because the readiness call is
+- **The conditions one by one** (proven in game), for a mod that has to ask them itself because the readiness call is
   taken: the tutorial's stage `game+0xA65D90` must be 3 or more; on Storm Island (`game+0x296150`) the island's
   stage `game+0xA65F60` must be 2 or more; the busy check is `game+0xB53070`; the settings object's getter is
   `game+0x2959A0`.
-- **Online, three more things stand in the way** (offline only):
+- **Online, three more things stand in the way** (all three answers below are proven in game):
   - *The world doesn't stop.* A network session clears the game manager's "a pause stops the simulation" byte
     (`gm+0x29`), and the set-paused routine (`game+0x2EF310`, vtable slot 0xC8) tells the simulation about a pause
     only while it is set. Set it before the pause that opens photo mode and clear it after the unpause that ends
