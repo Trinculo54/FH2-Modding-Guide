@@ -4,10 +4,12 @@ Names come from, best first: names.txt, the exe's exports and imports, RTTI vtab
 (what the game's own reflection code registers), names-found.txt (from mod source and notes), names-lib.txt
 and names-libref.txt (library code matched by its bytes, and what that code calls), names-code.txt
 (constructors, destructors and thunks, from what the
-code does), "Class::Method" strings, destructors (from vtable slot 0), one-line functions the linker folded
+code does), "Class::Method" strings, destructors (from vtable slot 0), names-x360.txt and slots-x360.txt
+(the Xbox 360 build's names for code both games have), one-line functions the linker folded
 (stub_return_0: named after what they do, whatever an earlier source said), virtual functions whose name is
 known for another class of the same hierarchy (slots.txt, slots-reflect.txt, slots-code.txt and the names
-above), best guesses marked with a trailing "?" (slots-guess.txt and names-guess.txt), the remaining
+above), best guesses marked with a trailing "?" (slots-guess.txt, names-guess.txt and
+names-x360-guess.txt), the remaining
 RTTI virtual functions as Class::vfN, catch blocks and unwind actions as Function$catch$N and
 Function$dtor$N (from the C++ exception data), and finally every other function as sub_<address>, so an
 address never shows as a far-off named function plus a big offset.
@@ -82,11 +84,11 @@ def add(rva, name):
 GUESS = "?"  # ends a name that is a best guess from reading the code (names-guess.txt, slots-guess.txt)
 
 
-def read_names(fn, mark=""):  # "<RVA> <name>" lines, the name is the rest of the line (templates have spaces); ; starts a comment
+def read_names(fn, mark="", skip=()):  # "<RVA> <name>" lines, the name is the rest of the line (templates have spaces); ; starts a comment
     path = os.path.join(HERE, fn)
     for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         line = line.split(";")[0].split(None, 1)
-        if len(line) == 2:
+        if len(line) == 2 and int(line[0], 16) not in skip:
             add(int(line[0], 16), line[1].strip() + mark)
 
 
@@ -341,6 +343,14 @@ for tgt in dtors:
     if cls:  # none: no vtable store to tell whose destructor it is
         add(tgt, f"{cls}::~{last_part(cls)}")
 done("destructors")
+# x360/merge.py: the Xbox 360 build's name for a function matched to this one. A function several vtables share
+# is left to the hierarchy step below, which names it after its most basic class (slots-x360.txt has its slot).
+n_vt = {}
+for _, _, _, _, slots in vt_info:
+    for f in set(slots):
+        n_vt[f] = n_vt.get(f, 0) + 1
+read_names("names-x360.txt", skip={f for f, n in n_vt.items() if n > 1})
+done("Xbox 360 build")
 
 # ---- 3d. virtual functions: a name known for one class's slot holds for every class of its hierarchy ----
 # A derived class's vtable starts with its base's slots in the same order, so slot N means the same virtual
@@ -454,7 +464,9 @@ def vote(key, rank, method):
 
 
 exact, prefixes = {}, []  # class name -> [(rank, slot, method)]; and the same for "Name<*>" patterns
-for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt"), (2, "slots-code.txt"), (4, "slots-guess.txt")):  # "<slot> <Class>::<Method>" lines
+# "<slot> <Class>::<Method>" lines. The Xbox 360 build's layouts rank below every name this exe gives itself.
+for rank, fn in ((0, "slots.txt"), (2, "slots-reflect.txt"), (2, "slots-code.txt"), (3.5, "slots-x360.txt"),
+                 (4, "slots-guess.txt")):
     path = os.path.join(HERE, fn)
     for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
         line = line.split(";")[0].split(None, 1)
@@ -476,7 +488,7 @@ for td, offset, chd, cls, slots in vt_info:
     for k, f in enumerate(slots):
         occ.setdefault(f, []).append((len(slots), cls, k, td, offset))
 size_of = {b: e - b for b, e, _ in pdata}
-RANK = {"names.txt": 1, "reflection": 2}
+RANK = {"names.txt": 1, "reflection": 2, "Xbox 360 build": 3.5}
 NOT_A_METHOD = re.compile(r"^(vf|vfunc|vfn|slot|fn|func|sub|unk|method)_?\d*$|_x\d+$|[`~<$?@ ]", re.I)
 SDD = "`scalar deleting destructor'"
 for f, uses in occ.items():
@@ -535,6 +547,7 @@ for f, cls, method in thunks:  # the function a thunk jumps to is the class's ov
     add(f, f"{names.get(target, f'{cls}::{method}')}`adjustor{{{n}}}'")
 done("virtual functions named through their hierarchy")
 read_names("names-guess.txt", GUESS)
+read_names("names-x360-guess.txt", GUESS)  # x360/merge.py: matched on one piece of evidence only
 # a function that does nothing but return a class's AVUI::Type object (lea rax,[type]; ret)
 path = os.path.join(HERE, "functions-found.txt")
 found = [int(line.split(";")[0], 16) for line in open(path, encoding="utf-8") if line.split(";")[0].strip()] if os.path.exists(path) else []
