@@ -83,7 +83,7 @@ At each address the first of these wins:
      (`CTrackPresentationDeferred::CParams1ITrackPresentationResetObjectPose`), and the small function queued
      with it calls that method through the real object's vtable. That function is
      ``CTrackPresentationDeferred::ResetObjectPose`deferred call'``, and the vtable offset it uses gives the
-     interface's slot for the method (`slots-code.txt`, used in step 10). The slot is only taken where the
+     interface's slot for the method (`slots-code.txt`, used in step 12). The slot is only taken where the
      queueing class's own method sits in the same slot.
    - **The UI library's types:** AVUI keeps an `AVUI::Type` object for each UI class, built at start-up from
      the class's name. The object is ``Class::`AVUI type'``, the function that builds it
@@ -96,7 +96,11 @@ At each address the first of these wins:
    function itself.
 9. **Destructors `gen.py` finds itself:** the same shapes as above, for slot 0 only, when `names-code.txt` is
    missing.
-10. **Shared one-line functions:** the linker keeps one copy of identical functions, so every `return 0;` in
+10. **`names-x360.txt`:** the developers' own names for single functions, carried over from the symbols of
+    the game's Xbox 360 version, which shares its older code with this one (see "Names from the Xbox 360
+    build" below). They come after every name this exe gives itself, so they only fill gaps. A function that
+    several vtables share is left to step 12.
+11. **Shared one-line functions:** the linker keeps one copy of identical functions, so every `return 0;` in
     the game is a single function that sits in thousands of unrelated vtables. A name taken from one of its
     uses would be wrong for all the others, so a one-line function found in different slots of different
     vtables is named after what it does, whatever an earlier source called it: `stub_do_nothing` (in about
@@ -104,34 +108,36 @@ At each address the first of these wins:
     (returns the 8 bytes at +0x18 of its first argument), `stub_call_virtual_at_98` (calls the virtual function
     at offset 0x98 of its first argument's vtable), `stub_return_float_0.5`. About 215 of them. A second
     function that does the same thing has its address on the end.
-11. **Virtual functions named through their hierarchy:** a derived class's vtable starts with its base's
+12. **Virtual functions named through their hierarchy:** a derived class's vtable starts with its base's
     slots in the same order, so when slot N has a name in one class, the function in slot N of every related
-    class is its version of the same method. The names come from four places: `slots.txt`, hand-kept vtable
+    class is its version of the same method. The names come from five places: `slots.txt`, hand-kept vtable
     layouts taken from headers (`std::function`'s holder, `shared_ptr`'s control block, C++/CX objects);
     `slots-reflect.txt`, the virtual methods the reflection code registers; `slots-code.txt`, the interface
-    methods the deferred calls go to; and any name above that belongs to a function sitting in a vtable. So
+    methods the deferred calls go to; `slots-x360.txt`, the Xbox 360 build's vtable layouts for classes both
+    versions have; and any name above that belongs to a function sitting in a vtable. So
     one known `Update` names the `Update` of every class derived from the same base. `A (or B)` is one body
     the linker merged for two slots. ``Name`adjustor{N}'`` is the small thunk a second base class's vtable
     holds, which moves the object pointer back by N and jumps to `Name`. Where none of those knows a slot,
     a guess from `slots-guess.txt` is used and marked (see "Guessed names" below).
-12. **Guessed names:** `names-guess.txt`, best guesses for single functions (see "Guessed names" below).
-13. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
+13. **Guessed names:** `names-guess.txt`, best guesses for single functions, and `names-x360-guess.txt`,
+    Xbox 360 names that rest on one piece of evidence (see "Guessed names" below).
+14. **RTTI virtual functions:** `Class::vfN`, named after the most basic class that has the function in slot N.
     `_xN` means N vtables share it. `vfshared_...` means it sits in different slots and is not one of the
     one-line shapes above, so it has no owner.
-14. **Catch blocks and unwind actions:** a function with a `try` block, or with objects to destroy when an
+15. **Catch blocks and unwind actions:** a function with a `try` block, or with objects to destroy when an
     exception passes through, has small pieces of code for that ("funclets") which the linker puts far away
     from it. The C++ exception data lists them for each function, so they are named after it:
     `Function$catch$0`, `Function$dtor$0`, `$dtor$1` and so on, numbered by address. About 89,000 of them, and
     72,000 had no symbol at all. One the linker merged for several functions has no single owner and reads
     `dtor$<address>_xN` or `catch$<address>_xN`, N being how many functions use it. A "Class::Method" string
     that only a catch block uses names the function the catch block belongs to.
-15. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
+16. **Everything else:** `sub_<address>`, for each function in `.pdata` and for each function without unwind
     data that `derive.py` saw called, jumped to or pointed at (`functions-found.txt`, about 10,400 small leaf
     functions). Without these, an address in an unnamed function would show as the nearest name plus a big,
     misleading offset.
 
 Of about 417,000 names, some 108,000 are RTTI records, 89,000 are catch blocks and unwind actions, some
-79,000 are real names of code and vtables, and about 16,000 are guesses, marked `?` (12,000 functions and the
+82,000 are real names of code and vtables, and about 17,000 are guesses, marked `?` (12,000 functions and the
 catch blocks and chunks named after them); the rest are `vfN` and `sub_` placeholders.
 
 ### Guessed names
@@ -145,8 +151,8 @@ States::AdvanceIE::Enter?
 AVUI::Object::operator new?
 ```
 
-A guess is used only where no other source has a name, so a real name always wins. There are two files, and
-each line says why:
+A guess is used only where no other source has a name, so a real name always wins. There are three files,
+and each line says why:
 
 - **`slots-guess.txt`:** what a virtual function slot of a base class is. One line names that slot in every
   derived class, so about 50 guesses name about 11,700 functions that were `Class::vfN`. The class in such a
@@ -157,12 +163,14 @@ each line says why:
 - **`names-guess.txt`:** single functions, starting with the ones the rest of the game calls most. Here the
   class can be a guess too, and two are made up because the exe has no name for them (`RTTI::Value`,
   `RTTI::TypeHandle`); the file says so.
+- **`names-x360-guess.txt`:** a name from the Xbox 360 build for a function matched on one piece of evidence
+  only: one string, or one place it is called from (see "Names from the Xbox 360 build" below).
 - `gen.py` adds one kind itself: a function that only returns a class's `AVUI::Type` object is
   `Class::GetStaticType?` (about 280).
 
 To add one, read the function (and for a slot, two or three classes' versions of it), then add a line with the
 reason after a `;`. To promote a guess you have confirmed, move its line to `names.txt` or `slots.txt`. To
-build a PDB without guesses, rename the two files away. To drop the mark, set `GUESS = ""` in `gen.py`.
+build a PDB without guesses, rename the three files away. To drop the mark, set `GUESS = ""` in `gen.py`.
 
 Pieces split off a function (about 22,500) are named after it: `Parent$chunk1`, `$chunk2` and so on, by
 address. Most continue the same function's code, split where its unwind state changes.
@@ -256,6 +264,82 @@ python libref.py "C:\path\to\forza_durango_release_final.exe" sqlite3.obj deflat
 
 That writes `names-libref.txt`: about 560 more SQLite and zlib names. Give it several builds of a library to
 cover more. It's for C libraries only, where every symbol in the object is the library's own.
+
+## Names from the Xbox 360 build
+
+Forza Horizon 2 for the Xbox 360 is a different game inside: another studio built it on the previous game's
+engine. Both versions still carry the older Forza code, though: collision and physics, the presentation
+layer and its deferred calls, liveries, replays, particles, ambient audio, file reading, the Xbox Live client
+(`Xls`), SQLite, granny and FMOD. Development builds of the 360 version from October 2014 are in circulation
+with their linker map files, which give every function's full decorated name. The scripts in `x360/` carry a
+name over to the PC exe where they can show the two functions are the same one. The builds themselves are not
+in this repository.
+
+Of 8,782 classes with a vtable in the 360 build and 24,726 in the PC exe, 738 have the same name, and 493 of
+those have the same number of virtual functions.
+
+- **`slots-x360.txt`** (`x360/slots.py`): the vtable layout of each of those 493 classes, 1,012 slots. A slot
+  gets a line only when the 360 function in it belongs to that class or one of its bases, so a pure virtual
+  and a one-line function the linker folded with another class's get none. In the 38 of those slots where
+  this exe already had a name, 15 agree. The other 23 are a hand-made name (`GetPolys`, which the developers
+  called `GetPolysABB`) or a one-line function the PC linker folded with an unrelated one.
+- **`names-x360.txt`** and **`names-x360-guess.txt`** (`x360/match.py`, then `x360/merge.py`): single
+  functions, each paired with a 360 function on evidence that carries a weight:
+
+  | Evidence | Weight |
+  |---|---|
+  | They sit in the same slot of a class both versions have, with the same number of slots | 2 |
+  | A string only these two functions load | 1, or 2 for two or more strings |
+  | The same set of two or more strings, though other functions load some of them | 1.5 |
+  | They make the same run of direct, indirect and import calls | 0.5 for two or three calls, 1 for four or more |
+  | A sure pair calls them at the same place | 1, or 2 from two or more pairs |
+  | Their callees are sure pairs, position by position | 1, or 1.5 for three or more |
+  | They are the only callers of a sure pair | 1 |
+
+  A pair is sure at 2 or more and a guess from 1. Strings that both load, with none in common, take 1 off. The
+  matcher runs over three optimised 360 builds, and a function keeps a name only if every build that paired it
+  offers that name. A pair that rests on one caller pair alone is a guess whatever its weight. A name is
+  dropped when its class has a vtable on the 360 and none in the PC exe: that class is not in this game.
+
+`names-x360.txt` has 2,801 names. 2,169 of them are static initializers, such as
+``Main_StringTable::`dynamic initializer for 'IDS_Sync_Car''``: the start-up function that builds one global,
+so the name says what that global is. They are taken as sure on their one string, because on both sides the
+function is a few instructions that load the string and make one call. The other 632 are ordinary functions:
+about 140 C functions, nearly all SQLite's, about 90 in `Xls`, and the rest spread over the replay, camera,
+physics, render-settings and audio classes, granny and FMOD. `names-x360-guess.txt` has 674.
+
+In the PDB that comes to 3,060 functions that were `sub_` or `vfN` and now have a name, 356 earlier guesses
+replaced by the developers' name (`AddRef?` is `IncRef`), 605 new guesses, and about 3,900 catch blocks,
+unwind actions and chunks named after them.
+
+Each line of the two name files reads `<RVA> <name> ; <signature> ; <evidence>`. The signature is the 360
+function's, with its argument and return types, which this PDB has no place for. Pointer sizes and a few
+types differ on PC.
+
+How far to trust them: every pair of functions that already had the same name in both lists (651 to 714 of
+them, by build) was held back, and the matcher run without them. It found 86 to 140 of them again as sure
+pairs and got 1 or 2 wrong, each time on one caller pair alone, which is why that evidence is now always a
+guess. As guesses it found 74 to 76, with 0 to 3 wrong. That test only covers code the two versions share.
+Where the PC game's code was rewritten, a string can pair a function with its counterpart in the old design;
+the class check removes the ones it can see, and the rest is why a single string makes a guess.
+
+Most of the shared code is still unnamed. About 10,000 of the 360 build's functions belong to the 738 shared
+classes, and a function that is not virtual and loads no string can only be reached through calls, where the
+two compilers inline differently.
+
+To make the files again you need the 360 builds' `.map` and `.xex` files, capstone and pycryptodome. Build the
+PDB without the three `x360` name files first (move them away), so the matcher isn't fed its own results:
+
+```powershell
+python x360/xexunpack.py Forza2.xex work/Forza2.bin
+llvm-pdbutil dump -publics out/forza_durango_release_final.pdb > work/pc-publics.txt
+python x360/slots.py Forza2_DBG.map work/Forza2_DBG.bin "C:\path\to\forza_durango_release_final.exe" work/pc-publics.txt slots-x360.txt
+python x360/match.py Forza2.map work/Forza2.bin "C:\path\to\forza_durango_release_final.exe" work/pc-publics.txt work/Forza2
+python x360/merge.py names-x360.txt names-x360-guess.txt work/Forza2-pairs.txt work/default-pairs.txt work/Forza2_PRF-pairs.txt
+```
+
+Unpack and match `default` and `Forza2_PRF` the same way as `Forza2`, and unpack `Forza2_DBG` for `slots.py`.
+`match.py --holdout` runs the test above.
 
 ## How the PDB is made
 
