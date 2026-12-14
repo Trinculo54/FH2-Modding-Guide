@@ -12,7 +12,11 @@ above), best guesses marked with a trailing "?" (slots-guess.txt, names-guess.tx
 names-x360-guess.txt), the remaining
 RTTI virtual functions as Class::vfN, catch blocks and unwind actions as Function$catch$N and
 Function$dtor$N (from the C++ exception data), and finally every other function as sub_<address>, so an
-address never shows as a far-off named function plus a big offset.
+address never shows as a far-off named function plus a big offset. Globals come from names-data.txt.
+
+Types come from RTTI: each class with its bases and vtable, plus what data.py reads from the code (sizes.txt,
+members.txt, objects.txt) and what the Xbox 360 build's symbols declare (x360/decls.py: signatures-x360.txt,
+classes-x360.txt, data-x360.txt).
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
 Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
@@ -165,6 +169,7 @@ def vft_mangled(col):
 vtables = []  # (class name, slot targets)
 vt_info = []  # (class TypeDescriptor name, offset in the object, ClassHierarchyDescriptor rva, class name, slot targets)
 vt_cls = {}  # vtable rva -> class name
+vt_rva = {}  # (class TypeDescriptor name, offset in the object, slot targets) -> vtable rva
 for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build keeps vtables in .data
     v0, v1 = vs[3], vs[3] + vs[4]
     for p in range(v0 - v0 % 8, v1 - 8, 8):
@@ -180,6 +185,7 @@ for vs in (s for s in sections if s[0] in (".rdata", ".data")):  # this build ke
             cls = undecorate(f"??_7{cols[c][0][4:]}6B@").removeprefix("const ").removesuffix("::`vftable'")
             vtables.append((cls, slots))
             vt_info.append((*cols[c], cls, slots))
+            vt_rva[(cols[c][0], cols[c][1], tuple(slots))] = p + 8 - vs[3] + vs[1]
             vt_cls[p + 8 - vs[3] + vs[1]] = cls
 
 done("RTTI vtables")
@@ -565,6 +571,8 @@ for f in found:
         if owner.endswith("::`AVUI type'"):
             add(f, owner[:-len("`AVUI type'")] + "GetStaticType" + GUESS)
 done("guessed names")
+read_names("names-data.txt")  # data.py: globals, and the functions that destroy them at exit
+done("globals and their destructors")
 
 for f, uses in occ.items():
     if len({u[2] for u in uses}) > 1:  # shared by different slots: a folded stub, no one owner
@@ -607,6 +615,391 @@ print("names: " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f"; {len(na
 guessed = re.compile(r"^(?!\?|__imp_)[^@]*" + re.escape(GUESS) + r"($|_x\d|`adjustor|\$| \(or )")  # not mangled names
 print(f"{sum(1 for n in names.values() if guessed.search(n))} of them are guesses, marked {GUESS}")
 
+# ---- 5. types: what RTTI says about each class, and each vtable as a struct of named function pointers ----
+# A class gets its base classes at their offsets and, where it is the one that brings in the vtable pointer,
+# a __vftable member. That member points to <Class>_vtbl, a struct with one function pointer per slot under
+# the slot's name (IDA's naming, which its decompiler follows; other tools show it as a plain struct).
+# RTTI says nothing of data members, so a class is only as large here as its known parts unless sizes.txt
+# gives the size the game allocates for it.
+chd_of = {}  # class TypeDescriptor name -> ClassHierarchyDescriptor rva
+for c, (td, offset, chd) in cols.items():
+    chd_of.setdefault(td, chd)
+for chd in list(chd_of.values()):
+    arr = u32(off(chd) + 12)
+    for k in range(1, u32(off(chd) + 8)):
+        bcd = off(u32(off(arr) + 4 * k))
+        if u32(bcd + 20) & 0x40:  # the record carries its class's own hierarchy
+            chd_of.setdefault(cstr(u32(bcd) + 16), u32(bcd + 24))
+
+
+def direct_bases(chd):  # [(TypeDescriptor name, offset)] of the non-virtual direct bases
+    n, arr = u32(off(chd) + 8), u32(off(chd) + 12)
+    out, k = [], 1
+    while k < n:
+        bcd = off(u32(off(arr) + 4 * k))
+        if i32(bcd + 12) == -1:
+            out.append((cstr(u32(bcd) + 16), i32(bcd + 8)))
+        k += 1 + u32(bcd + 4)
+    return out
+
+
+class_size = {}  # class name -> the size the game allocates for one (data.py)
+path = os.path.join(HERE, "sizes.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    line = line.split(";")[0].split(None, 1)
+    if len(line) == 2:
+        class_size[line[1].strip()] = int(line[0], 16)
+members_of = {}  # class name -> [(offset, class name of the member)] (data.py)
+path = os.path.join(HERE, "members.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    parts = line.rstrip("\n").split(" ; ")
+    first = parts[0].split(None, 1)
+    if len(parts) >= 2 and len(first) == 2 and not line.startswith(";"):
+        members_of.setdefault(first[1], []).append((int(first[0], 16), parts[1]))
+
+q = lambda nm: "'" + nm.replace("'", "''") + "'"
+tpi = []  # the type records after the two fixed ones, as YAML
+T_VOIDFN, T_FNPTR = 0x1001, 0x1002
+tpi.append(f"    - Kind: LF_POINTER\n      Pointer:\n        ReferentType: {T_VOIDFN}\n        Attrs: 65548\n")
+type_of, vtbl_of, extent, udts = {}, {}, {}, []  # per class TypeDescriptor name
+PLACEHOLDER = re.compile(r"^(vf\d+|sub_[0-9A-F]+|vfshared_[0-9A-F]+|stub_.*|_purecall)$")
+
+
+def slot_members(td, slots):  # one name per slot, each a valid and distinct identifier
+    out, used = [], set()
+    for k, f in enumerate(slots):
+        m = slot_name(td, 0, k)
+        if not m:
+            m = split_name(names.get(f, "").split("`adjustor")[0].split(" (or ")[0])[1]
+        m = re.sub(r"_x\d+$", "", m)
+        guess = m.endswith(GUESS) and bool(GUESS)
+        m = m[:-1] if guess else m
+        if m == SDD:
+            m = "scalar_deleting_destructor"
+        elif PLACEHOLDER.match(m) or not re.match(r"^[A-Za-z_~]", m):
+            m = f"vf{k}"
+        m = re.sub(r"[^0-9A-Za-z_]", "_", m) + ("_maybe" if guess else "")
+        if m in used:
+            m = f"{m}_{k}"
+        used.add(m)
+        out.append(m)
+    return out
+
+
+def member(typ, at, nm):
+    return (f"        - Kind: LF_MEMBER\n          DataMember:\n            Attrs: 3\n            Type: {typ}\n"
+            f"            FieldOffset: {at}\n            Name: {q(nm)}\n")
+
+
+def udt(kind, nm, unique, count, fields, size):
+    opts = "[ None, HasUniqueName ]" if unique else "[ None ]"
+    tpi.append(f"    - Kind: {kind}\n      Class:\n        MemberCount: {count}\n        Options: {opts}\n"
+               f"        FieldList: {fields}\n        Name: {q(nm)}\n        UniqueName: {q(unique)}\n"
+               f"        DerivationList: 0\n        VTableShape: 0\n        Size: {size}\n")
+    udts.append((0x1000 + 2 + len(tpi) - 1, nm))
+    return 0x1000 + 2 + len(tpi) - 1
+
+
+def fieldlist(entries):
+    tpi.append("    - Kind: LF_FIELDLIST\n      FieldList:\n" + "".join(entries))
+    return 0x1000 + 2 + len(tpi) - 1
+
+
+# Declarations from the Xbox 360 build's symbols (x360/decls.py) are C++ text: "class CWorldCollObj *",
+# "unsigned int const". These turn that text into type records. A class is referred to through a forward
+# reference, as compilers do, so it does not matter which of two classes is written out first.
+nkey = lambda t: re.sub(r"\s+", " ", re.sub(r"\b(class|struct|enum|union) | __ptr64", "", t)).strip()
+td_key = {nkey(td_name(td)): td for td in chd_of}
+made = {}  # what a record is -> its type index
+PRIM = {"void": 0x03, "char": 0x70, "signed char": 0x10, "unsigned char": 0x20, "short": 0x11, "unsigned short": 0x21,
+        "int": 0x74, "unsigned int": 0x75, "long": 0x12, "unsigned long": 0x22, "__int64": 0x13,
+        "unsigned __int64": 0x23, "float": 0x40, "double": 0x41, "long double": 0x41, "bool": 0x30, "wchar_t": 0x71}
+PRIMS = sorted(PRIM, key=len, reverse=True)
+
+
+def rec(key, text):
+    if key not in made:
+        tpi.append(text)
+        made[key] = 0x1000 + 2 + len(tpi) - 1
+    return made[key]
+
+
+def fwd(word, nm):  # a forward reference to a class, struct or enum by name
+    k = nkey(nm)
+    if word == "enum":
+        return rec(("enum", k), "    - Kind: LF_ENUM\n      Enum:\n        NumEnumerators: 0\n"
+                   f"        Options: [ None, ForwardReference ]\n        FieldList: 0\n        Name: {q(nm)}\n"
+                   "        UniqueName: ''\n        UnderlyingType: 116\n")
+    td = td_key.get(k)
+    kind = "LF_CLASS" if (td or ".?AV" if word == "class" else ".?AU").startswith(".?AV") else "LF_STRUCTURE"
+    return rec(("udt", k), f"    - Kind: {kind}\n      Class:\n        MemberCount: 0\n"
+               f"        Options: [ None, ForwardReference{', HasUniqueName' if td else ''} ]\n        FieldList: 0\n"
+               f"        Name: {q(td_name(td) if td else nm)}\n        UniqueName: {q(td or '')}\n"
+               "        DerivationList: 0\n        VTableShape: 0\n        Size: 0\n")
+
+
+def modifier(t, cv):
+    return rec(("mod", t, tuple(sorted(cv))), f"    - Kind: LF_MODIFIER\n      Modifier:\n        ModifiedType: {t}\n"
+               f"        Modifiers: [ None, {', '.join(sorted(c.capitalize() for c in cv))} ]\n")
+
+
+def pointer(t, attrs=65548):  # 65548 a pointer, 65580 a reference, 65676 an rvalue reference, 66572 a const pointer
+    return rec(("ptr", t, attrs), f"    - Kind: LF_POINTER\n      Pointer:\n        ReferentType: {t}\n        Attrs: {attrs}\n")
+
+
+def parse_type(t):  # C++ type text -> type index, or None where the text is more than this reads
+    t = t.strip()
+    if "(" in t:  # a pointer to a function: all of those are one type here
+        return T_FNPTR if re.search(r"\(__cdecl\s*\*\s*(const)?\)", t) else None
+    if "[" in t or not t:
+        return None
+    cv = set()
+    while t.startswith(("const ", "volatile ")):
+        word, t = t.split(" ", 1)
+        cv.add(word)
+    for word in ("class", "struct", "enum", "union"):
+        if t.startswith(word + " "):
+            depth, i = 0, len(word) + 1
+            while i < len(t):
+                depth += (t[i] == "<") - (t[i] == ">")
+                if depth == 0 and t[i] in " *&":
+                    break
+                i += 1
+            cur, rest = fwd(word, t[len(word) + 1:i]), t[i:]
+            break
+    else:
+        word = next((w for w in PRIMS if t == w or t.startswith((w + " ", w + "*", w + "&"))), None)
+        if word is None:
+            return None
+        cur, rest = PRIM[word], t[len(word):]
+    toks = re.findall(r"const|volatile|__ptr64|__restrict|__unaligned|\*|&&|&", rest)
+    if "".join(toks) != rest.replace(" ", ""):
+        return None
+    pointed = False
+    for tok in toks:
+        if tok in ("const", "volatile"):
+            if not pointed:  # on the thing pointed to; a pointer's own const is dropped
+                cv.add(tok)
+        elif tok in ("*", "&", "&&"):
+            if cv:
+                cur, cv = modifier(cur, cv), set()
+            cur, pointed = pointer(cur, {"*": 65548, "&": 65580, "&&": 65676}[tok]), True
+    return modifier(cur, cv) if cv else cur
+
+
+def proc(kind, cls, ret, args):  # a function's type from its declaration, or None
+    r = parse_type(ret) if ret else 0x03
+    a = [parse_type(x) for x in args]
+    if r is None or None in a:
+        return None
+    al = 0x1000 if not a else rec(("args", tuple(a)), "    - Kind: LF_ARGLIST\n      ArgList:\n"
+                                  f"        ArgIndices: [ {', '.join(map(str, a))} ]\n")
+    words = kind.split()
+    if not cls or not {"static", "member", "virtual"} & set(words):
+        return rec(("proc", r, al), f"    - Kind: LF_PROCEDURE\n      Procedure:\n        ReturnType: {r}\n"
+                   f"        CallConv: NearC\n        Options: [ None ]\n        ParameterCount: {len(a)}\n"
+                   f"        ArgumentList: {al}\n")
+    c = fwd("class", cls)
+    this = 0 if "static" in words else pointer(modifier(c, {"const"}) if "const" in words else c, 66572)
+    return rec(("mfn", r, c, this, al), f"    - Kind: LF_MFUNCTION\n      MemberFunction:\n        ReturnType: {r}\n"
+               f"        ClassType: {c}\n        ThisType: {this}\n        CallConv: NearC\n        Options: [ None ]\n"
+               f"        ParameterCount: {len(a)}\n        ArgumentList: {al}\n        ThisPointerAdjustment: 0\n")
+
+
+decls = {}  # class -> [(member, kind, return or variable type, argument types or None)]
+path = os.path.join(HERE, "classes-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    parts = line.rstrip("\n").split(" ; ")
+    if len(parts) == 5 and not line.startswith(";"):
+        is_data = parts[2].startswith("static ") or parts[2] == "global"
+        decls.setdefault(nkey(parts[0]), []).append(
+            (parts[1], parts[2], parts[3], None if is_data else [a for a in parts[4].split(" | ") if a]))
+ACCESS = {"public": 3, "protected": 2, "private": 1}
+n_decl = [0, 0]  # member functions and static members written into classes
+
+
+def declared(cls):  # the field list entries for what the Xbox 360 build declares in a class
+    out, by_name = [], {}
+    for nm, kind, typ, args in decls.get(nkey(cls), []):
+        words = kind.split()
+        attrs = next((ACCESS[w] for w in words if w in ACCESS), 3)
+        if args is None:
+            t = parse_type(typ)
+            if t is not None:
+                out.append(f"        - Kind: LF_STMEMBER\n          StaticDataMember:\n            Attrs: {attrs}\n"
+                           f"            Type: {t}\n            Name: {q(nm)}\n")
+                n_decl[1] += 1
+            continue
+        t = proc(kind, cls, typ, args)
+        if t is not None:
+            by_name.setdefault(nm, []).append((t, attrs | (8 if "static" in words else 4 if "virtual" in words else 0)))
+    for nm, forms in by_name.items():
+        n_decl[0] += len(forms)
+        if len(forms) == 1:
+            out.append(f"        - Kind: LF_ONEMETHOD\n          OneMethod:\n            Type: {forms[0][0]}\n"
+                       f"            Attrs: {forms[0][1]}\n            VFTableOffset: -1\n            Name: {q(nm)}\n")
+        else:
+            tpi.append("    - Kind: LF_METHODLIST\n      MethodOverloadList:\n        Methods:\n" + "".join(
+                f"          - Type: {t}\n            Attrs: {a}\n            VFTableOffset: -1\n            Name: ''\n"
+                for t, a in forms))
+            out.append(f"        - Kind: LF_METHOD\n          OverloadedMethod:\n            NumOverloads: {len(forms)}\n"
+                       f"            MethodList: {0x1000 + 2 + len(tpi) - 1}\n            Name: {q(nm)}\n")
+    while sum(len(x) for x in out) > 250000:  # stay well inside one 64 KB record (the YAML is about 5 times it)
+        out.pop()
+    return out
+
+
+def define(td):  # emit a class after its bases and members; returns its type index
+    if td in type_of:
+        return type_of[td]
+    type_of[td] = 0  # a class can't hold itself: this only stops a loop in bad data
+    cls = td_name(td)
+    bases = [(b, at) for b, at in direct_bases(chd_of[td]) if b in chd_of]
+    for b, _ in bases:
+        define(b)
+    slots = vt_at.get((td, 0), ((),))[0]
+    entries, size = [], 0
+    for b, at in sorted(bases, key=lambda x: x[1]):
+        if type_of[b]:
+            entries.append(f"        - Kind: LF_BCLASS\n          BaseClass:\n            Attrs: 3\n"
+                           f"            Type: {type_of[b]}\n            Offset: {at}\n")
+            size = max(size, at + extent[b])
+    if slots:
+        ms = slot_members(td, slots)
+        while sum(12 + len(m) for m in ms) > 60000:  # a field list record holds 64 KB
+            ms.pop()
+        fl = fieldlist([member(T_FNPTR, 8 * k, m) for k, m in enumerate(ms)])
+        vt = udt("LF_STRUCTURE", cls + "_vtbl", "", len(ms), fl, 8 * len(slots))
+        tpi.append(f"    - Kind: LF_POINTER\n      Pointer:\n        ReferentType: {vt}\n        Attrs: 65548\n")
+        vtbl_of[td] = vt
+    if slots or td in shares_vptr:
+        if not any(at == 0 and ((b, 0) in vt_at or b in shares_vptr) for b, at in bases):
+            # no base brings the pointer, so it is this class's. A class with no vtable of its own in the exe
+            # (an interface nothing creates) gets a plain pointer.
+            entries.append(member(vtbl_of[td] + 1 if slots else 0x603, 0, "__vftable"))
+        size = max(size, 8)
+    # an object inside this one, unless it is a base, lies inside one (then it is the base's member, set up
+    # by the base's inlined constructor), overlaps the member before it, or would not fit
+    known = class_size.get(cls, 0) if cls not in bad_size else 0
+    end = 0
+    for at, mcls in sorted(members_of.get(cls, [])):
+        mtd = td_of_name.get(mcls)
+        if not mtd or mtd == td or any(b_at <= at < max(b_at + extent[b], b_at + 1) for b, b_at in bases):
+            continue
+        if any(b == mtd for b, _ in class_bases(chd_of[td])) or not define(mtd):
+            continue
+        if at < end or (known and at + extent[mtd] > known):  # the two ways of measuring disagree
+            n_clash[0] += 1
+            continue
+        entries.append(member(type_of[mtd], at, f"field_{at:X}"))
+        end = at + max(extent[mtd], 1)
+        size = max(size, end)
+    for (t, offset) in vt_at_by_td.get(td, ()):  # a vtable pointer further into the object
+        size = max(size, offset + 8)
+    if known and known >= size:
+        size = known
+        n_sized[0] += 1
+    elif known:
+        n_small[0] += 1
+    extent[td] = size
+    entries += declared(cls)
+    fl = fieldlist(entries) if entries else 0
+    type_of[td] = udt("LF_CLASS" if td.startswith(".?AV") else "LF_STRUCTURE", cls, td, len(entries), fl, size)
+    return type_of[td]
+
+
+vt_at_by_td = {}
+for key in vt_at:
+    vt_at_by_td.setdefault(key[0], []).append(key)
+td_of_name = {td_name(td): td for td in chd_of}
+# a base that sits exactly where a derived class keeps a vtable pointer shares that pointer, so it has
+# virtual functions too, even if the exe holds no vtable for it
+shares_vptr = set()
+for (td, offset), (slots, bases) in vt_at.items():
+    shares_vptr.update(b for b, at in bases[1:] if at == offset)
+# a class is no larger than a class derived from it: a size that says otherwise was read from the wrong place
+bad_size = set()
+for td, chd in chd_of.items():
+    cls = td_name(td)
+    if cls in class_size:
+        for b, at in class_bases(chd)[1:]:
+            if class_size.get(td_name(b), 0) > class_size[cls] - at:
+                bad_size.add(td_name(b))
+n_sized, n_small, n_clash = [0], [0], [0]
+sys.setrecursionlimit(10000)
+for td in sorted(chd_of):
+    define(td)
+
+typed = []  # (rva, type index): each vtable as its struct, and each global whose class is known
+for td, offset, chd, cls, slots in vt_info:
+    owner = td
+    if offset:  # a base's part of the object: the first base at that offset with a vtable of its own
+        owner = next((b for b, at in class_bases(chd)[1:] if at == offset and b in vtbl_of), None)
+    if owner in vtbl_of:
+        typed.append((vt_rva[(td, offset, tuple(slots))], vtbl_of[owner]))
+sig_type, n_sig = {}, [0, 0]  # function rva -> its type; how many were read, and how many could not be
+path = os.path.join(HERE, "signatures-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    parts = line.rstrip("\n").split(" ; ")
+    first = parts[0].split(None, 1)
+    if len(parts) == 4 and len(first) == 2 and not line.startswith(";"):
+        rva = int(first[0], 16)
+        owner = split_name(re.sub(r"_x\d+$", "", names.get(rva, "")).rstrip(GUESS or None))[0]
+        t = proc(first[1], owner, parts[1], [a for a in parts[2].split(" | ") if a])
+        n_sig[t is None] += 1
+        if t is not None:
+            sig_type[rva] = t
+# An override takes the arguments of the virtual function it overrides. So a virtual function whose name is
+# known takes the signature the Xbox 360 build declares under that name in the class or one of the bases it
+# shares the vtable with, when that class declares one virtual function of that name.
+virt = {}  # (class, method) -> (kind, return type, argument types)
+for ck, lst in decls.items():
+    forms = {}
+    for nm, kind, typ, args in lst:
+        if args is not None and "virtual" in kind.split():
+            forms.setdefault(nm, []).append((kind, typ, args))
+    virt.update({(ck, nm): v[0] for nm, v in forms.items() if len(v) == 1})
+n_over = 0
+for td, offset, chd, cls, slots in vt_info:
+    if offset:
+        continue
+    line = [nkey(td_name(b)) for b, at in class_bases(chd) if at == 0]
+    for f in slots:
+        nm = names.get(f, "")
+        if f in sig_type or nm.endswith(GUESS) or "`" in nm or "~" in nm or " (or " in nm:
+            continue
+        owner, method = split_name(re.sub(r"_x\d+$", "", nm))
+        form = next((virt[(b, method)] for b in line if (b, method) in virt), None) if nkey(owner) in line else None
+        t = proc(form[0], owner, form[1], form[2]) if form else None
+        if t is not None:
+            sig_type[f] = t
+            n_over += 1
+path = os.path.join(HERE, "objects.txt")
+n_obj = 0
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    line = line.split(";")[0].split(None, 1)
+    if len(line) == 2 and type_of.get(td_of_name.get(line[1].strip())):
+        typed.append((int(line[0], 16), type_of[td_of_name[line[1].strip()]]))
+        n_obj += 1
+n_members = sum(e.count("Name: 'field_") for e in tpi)
+typed_at = {rva for rva, _ in typed}
+n_data = 0
+path = os.path.join(HERE, "data-x360.txt")
+for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    first = line.split(" ; ")[0].split(None, 1)
+    if len(first) == 2 and not line.startswith(";") and int(first[0], 16) not in typed_at:
+        t = parse_type(first[1])
+        if t is not None:
+            typed.append((int(first[0], 16), t))
+            n_data += 1
+print(f"Xbox 360 declarations: {n_sig[0]} function signatures ({n_sig[1]} not read) and {n_over} more for overrides, "
+      f"{sum(1 for b, e, _ in pdata if b in sig_type)} of them on sized functions, {n_decl[0]} member functions "
+      f"and {n_decl[1]} static members declared in classes, {n_data} globals typed")
+print(f"types: {len(type_of)} classes, {len(vtbl_of)} vtable structs, {n_sized[0]} with a known size "
+      f"({len(bad_size)} sizes larger than a derived class's and {n_small[0]} smaller than the class's known parts "
+      f"are left out), {n_members} objects inside classes ({n_clash[0]} left out: they overlap or do not fit), "
+      f"{n_obj} globals typed, {len(tpi) + 2} type records")
+
 # ---- write the PDB: yaml2pdb for the symbols, then add the section headers it leaves out -------
 dbg = off(dirs[6][0])
 rsds = u32(dbg + 24)  # the first debug entry's PointerToRawData
@@ -617,6 +1010,8 @@ guid = "{%08X-%04X-%04X-%s-%s}" % (struct.unpack_from("<IHH", g) + (g[8:10].hex(
 pdbname = os.path.basename(d[rsds + 24:d.index(b"\0", rsds + 24)].decode().replace("\\", "/"))
 
 os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "names.txt"), "w", encoding="utf-8") as f:  # every name, for data.py to read
+    f.write("".join(f"0x{rva:07X} {names[rva]}\n" for rva in sorted(names)))
 yml = os.path.join(OUT, "symbols.yaml")
 with open(yml, "w", encoding="utf-8") as y:
     y.write(f"---\nPdbStream:\n  Age: {age}\n  Guid: '{guid}'\n  Signature: {stamp}\n"
@@ -626,6 +1021,7 @@ with open(yml, "w", encoding="utf-8") as y:
             "    - Kind: LF_ARGLIST\n      ArgList:\n        ArgIndices: [ ]\n"
             "    - Kind: LF_PROCEDURE\n      Procedure:\n        ReturnType: 3\n        CallConv: NearC\n"
             "        Options: [ None ]\n        ParameterCount: 0\n        ArgumentList: 4096\n"
+            + "".join(tpi) +
             f"DbiStream:\n  Age: {age}\n  BuildNumber: 36364\n  PdbDllVersion: 25711\n"
             "  Flags: 0\n  MachineType: Amd64\n"
             "  Modules:\n    - Module: 'game'\n      ObjFile: 'game'\n      Modi:\n        Signature: 4\n"
@@ -648,11 +1044,19 @@ with open(yml, "w", encoding="utf-8") as y:
         size = -(-(4 + 35 + len(nm.encode()) + 1) // 4) * 4
         y.write(f"          - Kind: S_GPROC32\n            ProcSym:\n              PtrParent: 0\n"
                 f"              PtrEnd: {at + size}\n              PtrNext: 0\n              CodeSize: {end - begin}\n"
-                f"              DbgStart: 0\n              DbgEnd: 0\n              FunctionType: 4097\n"
+                f"              DbgStart: 0\n              DbgEnd: 0\n              FunctionType: {sig_type.get(begin, 4097)}\n"
                 f"              Offset: {begin - sections[i][1]}\n              Segment: {i + 1}\n"
                 f"              Flags: [ ]\n              DisplayName: '{nm.replace(chr(39), chr(39) * 2)}'\n"
                 "          - Kind: S_END\n            ScopeEndSym: {}\n")
         at += size + 4
+    for typ, nm in udts:  # the types by name, then the data whose type is known
+        y.write(f"          - Kind: S_UDT\n            UDTSym:\n              Type: {typ}\n"
+                f"              UDTName: {q(nm)}\n")
+    for rva, typ in sorted(typed):
+        i = sec_of(rva)
+        y.write(f"          - Kind: S_GDATA32\n            DataSym:\n              Type: {typ}\n"
+                f"              Offset: {rva - sections[i][1]}\n              Segment: {i + 1}\n"
+                f"              DisplayName: {q(names.get(rva, f'data_{BASE + rva:X}'))}\n")
     y.write("PublicsStream:\n  Records:\n")
     for rva in sorted(names):
         i = sec_of(rva)
