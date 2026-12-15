@@ -700,6 +700,11 @@ def udt(kind, nm, unique, count, fields, size):
     return 0x1000 + 2 + len(tpi) - 1
 
 
+def gap(n):  # n bytes of an object that nothing describes
+    return rec(("gap", n), f"    - Kind: LF_ARRAY\n      Array:\n        ElementType: 32\n        IndexType: 35\n"
+               f"        Size: {n}\n        Name: ''\n")
+
+
 def fieldlist(entries):
     tpi.append("    - Kind: LF_FIELDLIST\n      FieldList:\n" + "".join(entries))
     return 0x1000 + 2 + len(tpi) - 1
@@ -858,7 +863,7 @@ def define(td):  # emit a class after its bases and members; returns its type in
     for b, _ in bases:
         define(b)
     slots = vt_at.get((td, 0), ((),))[0]
-    entries, size = [], 0
+    entries, data, size = [], [], 0  # data: (offset, length, field) of each data member
     for b, at in sorted(bases, key=lambda x: x[1]):
         if type_of[b]:
             entries.append(f"        - Kind: LF_BCLASS\n          BaseClass:\n            Attrs: 3\n"
@@ -876,7 +881,7 @@ def define(td):  # emit a class after its bases and members; returns its type in
         if not any(at == 0 and ((b, 0) in vt_at or b in shares_vptr) for b, at in bases):
             # no base brings the pointer, so it is this class's. A class with no vtable of its own in the exe
             # (an interface nothing creates) gets a plain pointer.
-            entries.append(member(vtbl_of[td] + 1 if slots else 0x603, 0, "__vftable"))
+            data.append((0, 8, member(vtbl_of[td] + 1 if slots else 0x603, 0, "__vftable")))
         size = max(size, 8)
     # an object inside this one, unless it is a base, lies inside one (then it is the base's member, set up
     # by the base's inlined constructor), overlaps the member before it, or would not fit
@@ -891,8 +896,8 @@ def define(td):  # emit a class after its bases and members; returns its type in
         if at < end or (known and at + extent[mtd] > known):  # the two ways of measuring disagree
             n_clash[0] += 1
             continue
-        entries.append(member(type_of[mtd], at, f"field_{at:X}"))
         end = at + max(extent[mtd], 1)
+        data.append((at, end - at, member(type_of[mtd], at, f"field_{at:X}")))
         size = max(size, end)
     for (t, offset) in vt_at_by_td.get(td, ()):  # a vtable pointer further into the object
         size = max(size, offset + 8)
@@ -902,6 +907,29 @@ def define(td):  # emit a class after its bases and members; returns its type in
     elif known:
         n_small[0] += 1
     extent[td] = size
+    # The rest of the object is written as byte arrays named gap_<offset>. Ghidra lays a class out from its
+    # members and fills what lies between them itself, one small field at a time, which takes it minutes for
+    # a large class and an hour for the largest. With nothing left to fill, it does not.
+    taken = sorted([(at, at + extent[b]) for b, at in bases if type_of[b]] + [(at, at + n) for at, n, _ in data])
+    at = 0
+    for lo, hi in taken + [(size, size)]:
+        if lo > at:
+            data.append((at, lo - at, member(gap(lo - at), at, f"gap_{at:X}")))
+            n_gap[0] += 1
+        at = max(at, hi)
+    data.sort(key=lambda d: d[:2])
+    # Ghidra leaves base classes out of the layout unless told otherwise, so it still fills the bases' part
+    # of a class that has members of its own. Where that part is very large, the class keeps its bases and
+    # its size and loses its own members.
+    at = filled = 0
+    for lo, n, _ in data:
+        filled += max(lo - at, 0)
+        at = max(at, lo + n)
+    if filled > 0x8000:
+        n_far[0] += 1
+        n_far[1] += sum("Name: 'field_" in text for _, _, text in data)
+        data = []
+    entries += [text for _, _, text in data]
     entries += declared(cls)
     fl = fieldlist(entries) if entries else 0
     type_of[td] = udt("LF_CLASS" if td.startswith(".?AV") else "LF_STRUCTURE", cls, td, len(entries), fl, size)
@@ -925,7 +953,7 @@ for td, chd in chd_of.items():
         for b, at in class_bases(chd)[1:]:
             if class_size.get(td_name(b), 0) > class_size[cls] - at:
                 bad_size.add(td_name(b))
-n_sized, n_small, n_clash = [0], [0], [0]
+n_sized, n_small, n_clash, n_gap, n_far = [0], [0], [0], [0], [0, 0]
 sys.setrecursionlimit(10000)
 for td in sorted(chd_of):
     define(td)
@@ -998,7 +1026,8 @@ print(f"Xbox 360 declarations: {n_sig[0]} function signatures ({n_sig[1]} not re
 print(f"types: {len(type_of)} classes, {len(vtbl_of)} vtable structs, {n_sized[0]} with a known size "
       f"({len(bad_size)} sizes larger than a derived class's and {n_small[0]} smaller than the class's known parts "
       f"are left out), {n_members} objects inside classes ({n_clash[0]} left out: they overlap or do not fit), "
-      f"{n_obj} globals typed, {len(tpi) + 2} type records")
+      f"{n_obj} globals typed, {n_gap[0]} unknown stretches written as gap_ byte arrays ({n_far[0]} classes "
+      f"with over 32 KB of base classes keep no members of their own, {n_far[1]} objects), {len(tpi) + 2} type records")
 
 # ---- write the PDB: yaml2pdb for the symbols, then add the section headers it leaves out -------
 dbg = off(dirs[6][0])
