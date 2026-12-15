@@ -734,6 +734,107 @@ through `game+0xD9F9F0`; tiles are found with `game+0xCBDB20`. The Achievements 
 platform's. Tiles use `A_ControlTemplate_IconTile` (`Shared_TiledMenus.xaml`), and a tile's `Tag` takes a binding,
 which is how the platform puts a line on a tile (`set_page_tile_text`).
 
+### The tiled menus: shared files, movement and what a page must keep
+
+**Status:** proven in game unless marked: a full restyle of the tiled menus (rounded tiles, another selection
+outline, another tab strip and layout, other movement) was run in game.
+
+**Six shared files give every tiled menu its look.** Replace them with `set_file` and the pause menu, the garage,
+the pre-race menu and other mods' pages all change together:
+
+| File in `UI.zip` | What it holds |
+|---|---|
+| `Resources\Anthem\Shared_TiledMenus.xaml` | the tiles: `A_Style_Button_BaseTile` and the sizes `A_Style_Button_Tile_1x1`, `_1x2`, `_2x1`, `_2x2`; titles, the selection bar, the lock; how tiles move |
+| `Resources\Anthem\Shared_FeaturedLiveTile.xaml` | the featured tile in the middle of most pause tabs |
+| `Resources\Anthem\Shared_Infographics.xaml` | the stat tiles (speed zones, bonus boards and the like) |
+| `Resources\Anthem\Global_Transforms.xaml` | the lean of every menu (`A_Style_ContentControl_ScreenTilt`) |
+| `Resources\Anthem\Shared_Bars.xaml` | the bar of button prompts at the bottom |
+| `Controls\PlayerBarControl.xaml` | the top bar: wristband, name, car, credits |
+
+- **Gotcha: replace them as a set or not at all.** They use one another's styles, so a new style in one and the
+  stock file beside it is a missing resource key, and that crashes the menu as it opens. Each file has one owner
+  ([4.7](04-game-data.md#who-owns-which-ui-files)): if another mod already has one of them, leave all six alone and
+  log which.
+- **Make the files from the player's own `UI.zip`** by rule (find this, change that, and stop if the count of
+  places is wrong), not by shipping edited copies. A different `UI.zip` then stops the build instead of making half
+  a menu.
+- Forza Horizon 4's UI is this same system two games on. Its values and resource names (corner sizes, colours,
+  timings) carry over; its pages don't, because each page is also a C++ class and FH2 hasn't got FH4's.
+
+**What the engine can draw.** A tile's surface is a `local:FZMaterial` with a preset. The stock files have these
+kinds of preset, and no others: plain (`FZMaterialPreset`), additive, glass (`FZMaterialPresetGlass`: it blurs
+and tints what is behind it), rounded (`FZMaterialPresetRoundtangle`, with a `CornerRadius` that takes one number
+or four, such as `"0,0,8,8"`), rounded glass, and a screen shadow.
+
+- There is no gradient and no outline (stroke) material. An outline is a rounded material behind a smaller one.
+- Glass can't take the colour out of a picture: for a greyed background, use a stronger blur under a half
+  see-through grey.
+- A title that is too long shrinks to fit in a `Viewbox` that only scales down.
+- 3D turns work on a tile: set `local:ZPanel.Transform` to a `RotateTransform3D` with an `AxisAngleRotation3D`
+  and animate `(local:ZPanel.Transform).(RotateTransform3D.Rotation).(AxisAngleRotation3D.Angle)`. `CenterY` at
+  half the tile's height turns it over on its middle line.
+- Key frames that work in a storyboard: `LinearDoubleKeyFrame`, `DiscreteDoubleKeyFrame`, `SplineDoubleKeyFrame`
+  with a `KeySpline`, and `EasingDoubleKeyFrame` with `QuadraticEase`, `CubicEase`, `QuarticEase` or `CircleEase`.
+- **The nearest resource wins.** A panel may hold resources of its own, and an element inside it finds those before
+  the page's of the same key. That is the way to restyle a template whose name you can't change (one the game's
+  code or the platform asks for by name): put a template of the same key in the panel around it.
+
+**How a tiled menu moves.** The game's code plays storyboards it finds by name, so a restyle keeps the names and
+changes what they do:
+
+| Storyboard | Where | When |
+|---|---|---|
+| `transition_in`, `transition_out_forward`, `transition_out_back` (`local:UIStoryboard`, with a `DurationOverride`) | a style's resources; the stock ones are in `Resources\Anthem\Global_Transitions.xaml` | a menu opens; closes going deeper; closes going back |
+| `PART_ANIMATION_Left`, `PART_ANIMATION_On`, `PART_ANIMATION_Right` | `A_Style_FrameworkElement_TransitionStyle` in `Shared_TiledMenus.xaml` | the pause menu changes tab: the old tab's tiles leave to one side and the new tab's come on |
+| `SelectItemStory`, `DeselectItemStory` | `Shared_TiledMenus.xaml` | a tile is chosen or left |
+
+- A base tile's `RenderTransform` is a `TransformGroup` of scale, skew, rotate and translate, in that order, and the
+  stock storyboards address it by place:
+  `(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)`
+  for the slide, `Children[0]` for the scale. Keep the four in that order.
+- The stock opening and closing storyboards fade the element and move it along `local:ZPanel.ZOffset`, towards
+  or away from the viewer.
+- **The code staggers the tiles itself.** It starts each tile's storyboard late by seeking it to a negative time
+  (`game+0x1423845`, `game+0x1425260`, `game+0x142B600`; offline only): a little more for each place in the grid,
+  and a whole gap between the old tab and the new one. So a storyboard needs no wait of its own, and a wait written
+  into it is added to the game's.
+
+**The pace is set by tunables, not by the XAML.** The game's start-up code registers five numbers under
+`UI/TiledMenu/`, and a tiled menu copies the first three into itself when it is made (`game+0x1414A1E`):
+
+| Tunable | Record | Stock |
+|---|---|---|
+| `MenuTransitionGap`: the wait between the old tab's tiles and the new tab's, ms | `game+0x367EED8` | 400 |
+| `TileTransitionGap`: the extra wait for each place in the grid, ms | `game+0x367FC50` | 8 |
+| `DelayBeforeNextTransition` | `game+0x367FC98` | |
+| `SubsequentTileSelectionDelay` | `game+0x3680C48` | |
+| `ThumbstickDirectionSelectionChangeDelay` | `game+0x367F158` | |
+
+What the last three do, and their stock numbers, were not looked into. A record is a pointer to its kind
+(`game+0x2C62588` for these whole numbers), eight bytes the registry fills, then
+the value at `+0x10` and its default at `+0x14`.
+
+- **Lets a mod:** change a tunable in memory with no hook. Wait for the game, then look until the record's first
+  eight bytes are the kind pointer (the game fills records in as it starts), check that the value and the default
+  are both the stock number, and write the value. `MenuTransitionGap` was set to 125 this way in game, to go with
+  tab storyboards 125 ms long.
+- **Byte check (`game+0x1414A1E`):** `8B 05 C4 A4 26 02 89 87 D8 00 00 00 8B 05 30 B2 26 02 89 87 D4 00 00 00`
+  (the two gaps read into the menu at `+0xD8` and `+0xD4`).
+- **Gotcha:** a menu takes the numbers when it is made, so write them before the first menu opens.
+
+**What the pause menu's page must keep.** `Scenes\Anthem\A_PauseMenu.xaml` is the platform's file (above), so a
+mod can't replace it with `set_file`; these rules are for whoever writes that page:
+
+- **Every `PART_...` name stays.** The game's code looks them up by name: 82 `PART_Button_...` tiles, and for each
+  of the 10 tabs a `PART_GROUP_<tab>` button and a `PART_SCOPE_<tab>` canvas that holds its tiles.
+- **The tabs stay Buttons.** They can be restyled freely.
+- **Navigation is a grid, 6 by 2 on each tab.** A tile's `local:TileMenuNavigationManager.GridX` and `GridY` say
+  where it is and `GridWidth` and `GridHeight` how many cells it covers. Tiles may be drawn anywhere and at any
+  size, but the game's code needs every cell of the grid to be under some tile.
+- A tile's state is `local:TileMenuNavigationManager.TileState`; bind to it from a tile's template to draw a locked
+  tile.
+- The stat tiles are drawn for their own squares and don't survive being drawn at another size.
+
 ### A row of your own on the online Event Options screen — game+0xD78E50
 
 - **Address:** `game+0xD78E50` (`0x140D78E50`), builds every row of `A_OnlineEventOptions` (scene 0x77, class
@@ -1024,6 +1125,11 @@ means `hook_instruction` only. "EO" marks a site Extra Options hooks or patches.
 | `game+0x2DF06C0`, `game+0x2DF07B0` | `0x142DF06C0`, `0x142DF07B0` | HUD options loaded / buttons slots | pointer | proven in game | platform |
 | `game+0xDC8A60` | `0x140DC8A60` | settings page tile wiring | function | proven in game | platform |
 | `game+0xDC6E30` | `0x140DC6E30` | pause menu tile wiring | function | proven in game | platform (EO also) |
+| `game+0x1414A1E` | `0x141414A1E` | a tiled menu taking its timing tunables as it is made | reference | proven in game | |
+| `game+0x367EED8` | `0x14367EED8` | tunable `UI/TiledMenu/MenuTransitionGap` (value at `+0x10`) | data | proven in game | |
+| `game+0x367FC50` | `0x14367FC50` | tunable `UI/TiledMenu/TileTransitionGap` | data | offline only | |
+| `game+0x2C62588` | `0x142C62588` | the kind a whole-number tunable's record points at | data | proven in game | |
+| `game+0x1423845`, `game+0x1425260`, `game+0x142B600` | `0x141423845` ... | tiles' storyboards started late, by place in the grid | reference | offline only | |
 | `game+0xDBD635`, `game+0xDBF185` | `0x140DBD635`, `0x140DBF185` | Achievements tiles' calls | call site | proven in game | platform |
 | `game+0xDBD720`, `0xDBDD00`, `0xDBDD60`, `0xDBFE40` | `0x140DBD720` ... | Marketplace tile handlers | function | proven in game | platform |
 | `game+0xD78E50` | `0x140D78E50` | online Event Options row builder | inline detour | proven in game | |

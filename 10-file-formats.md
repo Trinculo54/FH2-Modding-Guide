@@ -683,6 +683,10 @@ All of these are needed, and all are proven in game:
   Keep the top left of `_Big` empty: the Autoshow writes the make and model there. Name built at `game+0x26E290`
   (`0x14026E290`).
 - **Car AO maps**: R8, 255 = open.
+- **Colour grading maps** (`media\PostEffects.zip`, `ColourGradingMaps\default`, `DryDay`, `NightGeneric` and
+  `Wet.swatchbin`): 16 x 16 x 16, RGBA8, not sRGB, 5 mips, pixel data at 0x53. Red runs along x, green along y, blue
+  along the slices, and each slice is Xbox-tiled. What they do to the picture is in
+  [17.10](17-rendering.md#tone-curve-grading-vignette-and-the-colour-matrix).
 
 ## 10.9 Materials (`.materialbin`, MatI, `MTPR`)
 
@@ -733,11 +737,13 @@ Useful hashes: car paint colour `0xC0CB2820`, glass colour `0x1925D9BF`, emissiv
 ## 10.10 Shaders (`.shaderbin` and compiled variants)
 
 **Where:** a folder per shader: `Shaders\_0xNN\<name>.shaderbin` in a track's `bin.zip`, `media\_library\Shaders.zip`,
-and car zips. Beside it, one compiled file per light scenario and vertex variant: `.pc.vso` / `.pc.pso` (PC),
-`.durango.*` (Xbox One, not read on PC), `.gso`. **How read:** `Shader::Build` `game+0x1150290` (`0x141150290`),
+and car zips. Beside it, one compiled file per light scenario and vertex variant, each in two flavours:
+`.durango.vso` / `.durango.pso`, **which are the ones the game loads**, and `.pc.vso` / `.pc.pso`, which it never
+reads; plus `.gso`. **How read:** `Shader::Build` `game+0x1150290` (`0x141150290`),
 builder `game+0x1139A10` (`0x141139A10`); the `BLEN` block is read at `game+0x113F150` (`0x14113F150`) and `VDCL` at
-`0x14113F1ED`. **Status:** offline only for the layout; copying stock shaders between worlds is proven in game. Nobody
-has compiled and shipped a new FH2 shader yet, and it is not known whether the game checks the DXBC checksum.
+`0x14113F1ED`. **Status:** offline only for the layout. Copying stock shaders between worlds is proven in game, and
+so are changed and brand-new compiled shaders in a car's zip ([14.4](14-cars.md#renaming-a-copied-car)). The game
+checks the DXBC checksum: a changed shader with a stale one is refused.
 
 The `.shaderbin` is a Grub bundle of these sections:
 
@@ -748,7 +754,10 @@ The `.shaderbin` is a Grub bundle of these sections:
 | `TXMP`, `CBMP`, `SPMP` | 2.0.0 | `u8 n` + n x {`u32` parameter hash, `u16` t-register / byte offset in the material constant buffer / s-register} |
 | `DFPR`, `TRGT` | 2.0.0, 1.1.0 | parameter defaults in `MTPR` form; targets |
 
-- The compiled files are plain D3D11 Shader Model 5 DXBC (`RDEF ISGN OSGN SHEX STAT`), compiler 9.30.9200.16384.
+- The compiled files are plain D3D11 Shader Model 5 DXBC, compiler 9.30.9200.16384. The two flavours hold the same
+  code, but the `.durango` files are stripped to `ISGN OSGN SHEX` while the `.pc` files keep `RDEF` and `STAT`. So
+  the unused `.pc` file is where to read a shader's layout: the name, size and offset of every constant and which
+  slot each picture and buffer is in. Change the `.durango` file; read the `.pc` one.
 - Scenarios: `TrackLightScenario` (main view), `CubemapLightScenario`, `ShadowDepth`, `DebugLighting`; vertex variants
   for skinning, morphing and `_Instanced`.
 - Material textures use registers t16-t63; the engine binds t0-t15 and t64 and up (t50 vegetation flattening, t60
@@ -757,6 +766,18 @@ The `.shaderbin` is a Grub bundle of these sections:
   scenario (1,144 rows), cb7 `g_TrackParams` (filled at `game+0x13AE700`, `0x1413AE700`; row 3 = the weather's wet
   scaling of diffuse and gloss).
 - `BLEN` examples: `diff1_alpha` = `00 01` (alpha-tested), `diffnormmaskgloss` = `00 00` (opaque), glass = `01 00`.
+  The first byte marks a shader that writes two colours for dual-source blending, what it reflects and a tint for
+  what is behind it: all 22 glass shaders and no others. The second goes with shaders that have an opacity mask.
+- **A car shader's folder has 65 files:** the `.shaderbin` and nine light scenarios, each as a pixel shader and
+  vertex shaders (plain, `Morphing`, `Skinning`) in both flavours. The scenarios are `CarLightScenario` (the main
+  view), `CarLOD15LightScenario` (far cars), `SimpleCarLightScenario`, `CarShadowDepthLightScenario`,
+  `ShadowDepthLightScenario`, `CubemapLightScenario`, `TrackLightScenario`, `WheelBlurScenario` and
+  `DebugLightingLightScenario`. Which is used when is in [17.11](17-rendering.md#1711-how-a-car-is-lit).
+- **What the engine binds for a car's shaders**, the same for every one: constant buffers 1 (texture scale for each
+  texture set), 2 (global), 3 (the light scenario), 4 (the car), 8 and 11 (the model), 9 (the mesh's pose); pictures
+  0 and 1 (the diffuse and specular reflection cube maps), 3 (the part's AO map), 7 (the picture behind, for glass),
+  11 (the livery) and 108 to 116 (shadow maps). The blocks' layouts are in
+  [17.3](17-rendering.md#173-the-cars-shader-constants) and [17.11](17-rendering.md#1711-how-a-car-is-lit).
 
 Shader choice and per-shader parameters for scenery are covered in
 [chapter 9](09-hooks-audio-weather-liveries.md) (weather) and [chapter 6](06-hooks-world.md) (props and trees).

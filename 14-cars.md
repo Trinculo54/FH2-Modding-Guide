@@ -529,6 +529,9 @@ the end copies nothing. Draw groups use bits 0-4 only; LOD flags 0 become 0x7E.
 ### Wheels and track
 
 - Wheel models have no tyre; the game draws tyres itself. A wheel model's frame is x 0 to 1, y and z ±0.14.
+- One wheel model and one tyre model serve every size: the game stretches them to the car's rim and tyre sizes. The
+  tyres are library models (`cars\_library\scene\tires`). At speed the game swaps a wheel for its blurred version
+  ([17.3](17-rendering.md#all-of-the-cars-constants)).
 - The tyres' outer faces sit at the body's `Data_CarBody.ModelFrontTrackOuter` and `ModelRearTrackOuter` (m, track +
   tyre width); the carbin's wheel placements don't matter. Wider tyres with the same value grow inwards.
 - Rim diameter is the car's (`List_UpgradeRimSize*`); tyre widths and track are its body's.
@@ -594,6 +597,30 @@ the value.
 - **There's no alpha blending for non-glass materials and no alpha threshold.** Coverage follows alpha, so a fine
   grille whose small mips average 29 % metal draws 29 % coverage and fades from any distance.
 - There is no two-sided flag, and no per-material sampler or mip bias on the main maps.
+
+### What the engine adds to every material
+
+Proven in game unless marked: a renderer that feeds the game's own shaders with these inputs draws a car to within a
+few per cent of the game's own frame. The blocks themselves are in
+[17.3](17-rendering.md#173-the-cars-shader-constants) and [17.11](17-rendering.md#1711-how-a-car-is-lit).
+
+- **A car is lit mostly by its surroundings.** The sun on a car is about a third of the sun on the world, and its
+  own highlight is a very small dot. Broad highlights and the look of metal, glass and glossy paint come from the
+  two reflection cube maps ([17.12](17-rendering.md#1712-reflection-cube-maps)), so a material can only be judged
+  in a real scene: the same chrome is bright on an open road and dull under trees.
+- **Gloss picks the cube map's level:** level `7.5 - 6.842 x gloss`. A material's gloss is how blurred its
+  reflection is, not how strong.
+- **Back faces are culled** (front faces are clockwise). A second, inner pane for the cockpit view relies on it: seen
+  from outside its back face is not drawn, so it doesn't hide the cabin. A panel modelled with one side shows from
+  that side only.
+- **Each model carries flags for what may build up on it**: damage, dirt, oil, rubber, rain. They are not material
+  settings ([17.3](17-rendering.md#the-blocks-for-each-model-and-each-mesh)).
+- `carpaint_standard` takes its colour from the factory colour's own material
+  ([14.9](#149-factory-colours-livery-masks-and-forzavista-pins)), not from the part.
+- A bool in a material is an ordinary whole number, 0 or 1.
+- Offline only: `g_CarDesaturate` in the global block is a saturation. The shaders do
+  `lerp(grey, colour, g_CarDesaturate)` and the game sets 1; an offline renderer that leaves it 0 draws every car
+  grey.
 
 ### Paint zones
 

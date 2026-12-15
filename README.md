@@ -34,7 +34,7 @@ Extra Options plugin has to do instead.
 | 14 | [Cars in depth](14-cars.md) | you're adding or converting a car: the rules, files, materials, lights, animation, driver and sound |
 | 15 | [Debugging and finding your own hooks](15-debugging.md) | you need a hook this guide doesn't list, or one misbehaves |
 | 16 | [The game loop, threads and timing](16-game-loop.md) | you need to know what runs where and when: before calling game code from a hook |
-| 17 | [Hook reference: rendering, lights and post-processing](17-rendering.md) | the picture itself: post-processing and shaders, lights and their shadows, colour grading, motion blur, photo mode's shutter, very large pictures |
+| 17 | [Hook reference: rendering, lights and post-processing](17-rendering.md) | the picture itself: post-processing and shaders, the whole chain from scene to screen, how a car is lit and its reflections, lights and their shadows, colour grading, motion blur, photo mode's shutter, very large pictures, reading a picture back |
 
 New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11, 14 and 17 as a reference, 15 to find what isn't listed, and 13 when things go wrong.
 
