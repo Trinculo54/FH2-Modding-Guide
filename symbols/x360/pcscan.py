@@ -1,9 +1,11 @@
-"""Scan the PC exe's code: each function's calls, in address order, and the data it takes the address of.
+"""Scan the PC exe's code: each function's calls, in address order, the data it takes the address of, and
+every address outside the code that it reads or writes.
 
 Needs the capstone disassembler (pip install capstone).
 """
 import os
 import pickle
+import re
 import struct
 import sys
 
@@ -16,7 +18,8 @@ import pc  # noqa: E402
 
 
 def scan(exe_path, cache_dir):
-    """-> dict: funcs {rva: (size, tokens, data refs)}, imports {iat rva: name}"""
+    """-> dict: funcs {rva: (size, tokens, data refs)}, imports {iat rva: name},
+    data {rva: [(address, mnemonic)]} for each RIP-relative operand that points outside the code"""
     cache = os.path.join(cache_dir, 'pc.scan.pickle')
     if os.path.exists(cache) and os.path.getmtime(cache) > os.path.getmtime(__file__):
         return pickle.load(open(cache, 'rb'))
@@ -63,11 +66,14 @@ def scan(exe_path, cache_dir):
     for b, en, u in pdata:
         pieces.setdefault(owner(b, u), []).append((b, en))
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    rip = re.compile(r'\[rip ([+-]) (0x[0-9a-f]+|\d+)\]')
     funcs = {}
+    data = {}
     for top, ps in pieces.items():
         ps.sort()
         tokens = []
         refs = []
+        used = []
         size = 0
         inside = lambda t: any(b <= t < en for b, en in ps)
         for b, en in ps:
@@ -77,6 +83,13 @@ def scan(exe_path, cache_dir):
             for addr, sz, mn, ops in md.disasm_lite(code, b):
                 p = addr - b
                 c = code[p]
+                if 'rip' in ops:
+                    m = rip.search(ops)
+                    if m:
+                        v = int(m.group(2), 0)
+                        t = addr + sz + (v if m.group(1) == '+' else -v)
+                        if not e.is_code(t):
+                            used.append((t, mn))
                 if c == 0xE8 and sz == 5:
                     tokens.append(('D', addr + 5 + struct.unpack_from('<i', code, p + 1)[0]))
                     continue
@@ -103,7 +116,9 @@ def scan(exe_path, cache_dir):
                 elif c == 0x8D and q > p and q + 1 < len(code) and code[q + 1] & 0xC7 == 0x05:
                     refs.append(addr + sz + struct.unpack_from('<i', code, q + 2)[0])
         funcs[top] = (size, tokens, refs)
-    out = {'funcs': funcs, 'imports': imports}
+        if used:
+            data[top] = used
+    out = {'funcs': funcs, 'imports': imports, 'data': data}
     pickle.dump(out, open(cache, 'wb'))
     return out
 

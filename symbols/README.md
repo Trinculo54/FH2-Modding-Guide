@@ -36,7 +36,7 @@ own: give the game a module entry first. Addresses below are as mapped at 0x1400
 - **WinDbg** (untested): `.sympath+ C:\path\to\pdb-folder`, `.exepath+` the game's `Mount` folder, then
   `.reload /f forza_durango_release_final.exe=0x140000000,0x3A18000`.
 - **Ghidra** (tried with 12.2, headless, through the same PDB analyser the menus use): import the exe, then put the PDB beside it before auto-analysis, or use
-  **File > Load PDB File**. It creates all 170,286 functions with their names, and the types, in about 80 seconds
+  **File > Load PDB File**. It creates all 170,286 functions with their names, and the types, in about 85 seconds
   ("In Ghidra" under "Types" below says what it shows). Names show spaces as `_`, and a few dozen C++/CX vtable
   warnings are harmless.
 - **x64dbg** (tried), attached to `azimuth.exe` with the game running: in the command box,
@@ -60,7 +60,8 @@ At each address the first of these wins:
    reads those registrations, so these are the developers' own names: `Class::Method`, and
    `Class::get_Property` and `Class::set_Property` for a property's two accessors, with the property's type
    in the list as a note. An accessor is often a three-instruction function that reads or writes one field, so
-   it also tells you where that field sits in the object. `_xN` means N members share one piece of code.
+   it also tells you where that field sits in the object, and `gen.py` writes those fields into the class
+   (see "Types"). `_xN` means N members share one piece of code.
    ``Class::`reflection registration'`` is the function that does the registering.
 5. **`names-found.txt`:** names gathered from FH2 mods' source code and research notes by `harvest.py`. A name
    only counts at a function's first byte or in a data section, never at a call site inside a function.
@@ -308,6 +309,8 @@ those have the same number of virtual functions.
   | They sit in the same slot of a class both versions have, with the same number of slots | 2 |
   | A string only these two functions load | 1, or 2 for two or more strings |
   | The same set of two or more strings, though other functions load some of them | 1.5 |
+  | A global with the same name in both versions that only these two functions use | counted as a string |
+  | A floating-point constant only these two functions use | counted as a string, but 0.5 if it is all there is |
   | They make the same run of direct, indirect and import calls | 0.5 for two or three calls, 1 for four or more |
   | A sure pair calls them at the same place | 1, or 2 from two or more pairs |
   | Their callees are sure pairs, position by position | 1, or 1.5 for three or more |
@@ -318,15 +321,23 @@ those have the same number of virtual functions.
   offers that name. A pair that rests on one caller pair alone is a guess whatever its weight. A name is
   dropped when its class has a vtable on the 360 and none in the PC exe: that class is not in this game.
 
-`names-x360.txt` has 2,801 names. 2,169 of them are static initializers, such as
+  The globals are the ones `data.py` names, mostly string ids such as
+  `Livery_StringTable::IDS_CantPaintHood`: the function that shows that message is the only one to read it in
+  either version. A constant is a number such as a tuning value that one function alone holds. Where one of
+  these points to another function than the strings do (one compiler inlined a function the other kept), the
+  side with more to show stays, and the strings stay when it is even. A name that rests on constants and
+  globals alone is a guess when the PC exe's vtables put the function in another class.
+
+`names-x360.txt` has 2,867 names. 2,169 of them are static initializers, such as
 ``Main_StringTable::`dynamic initializer for 'IDS_Sync_Car''``: the start-up function that builds one global,
 so the name says what that global is. They are taken as sure on their one string, because on both sides the
-function is a few instructions that load the string and make one call. The other 632 are ordinary functions:
+function is a few instructions that load the string and make one call. The other 698 are ordinary functions:
 about 140 C functions, nearly all SQLite's, about 90 in `Xls`, and the rest spread over the replay, camera,
-physics, render-settings and audio classes, granny and FMOD. `names-x360-guess.txt` has 674.
+physics, render-settings, audio and menu classes, granny and FMOD. 69 of them rest on a constant or a global.
+`names-x360-guess.txt` has 725, 42 of them on a constant or a global.
 
-In the PDB that comes to 3,096 functions that were `sub_` or `vfN` and now have a name, 356 earlier guesses
-replaced by the developers' name (`AddRef?` is `IncRef`), 605 new guesses, and about 3,900 catch blocks,
+In the PDB that comes to 3,159 functions that were `sub_` or `vfN` and now have a name, 357 earlier guesses
+replaced by the developers' name (`AddRef?` is `IncRef`), 651 new guesses, and about 4,600 catch blocks,
 unwind actions and chunks named after them.
 
 Each line of the two name files reads `<RVA> <name> ; <signature> ; <evidence>`. The signature is the 360
@@ -334,9 +345,12 @@ function's, with its argument and return types; "Declarations from the Xbox 360 
 those reach the PDB.
 
 How far to trust them: every pair of functions that already had the same name in both lists (651 to 714 of
-them, by build) was held back, and the matcher run without them. It found 86 to 140 of them again as sure
+them, by build) was held back, and the matcher run without them. It found 80 to 141 of them again as sure
 pairs and got 1 or 2 wrong, each time on one caller pair alone, which is why that evidence is now always a
-guess. As guesses it found 74 to 76, with 0 to 3 wrong. That test only covers code the two versions share.
+guess. As guesses it found 76 to 78, with 1 to 3 wrong. Constants and globals decide only three of those
+pairs in each build, all of them right. A constant with nothing beside it made one more guess in two of the
+builds, a wrong one, which is why it now counts for half and needs other evidence with it. That test only
+covers code the two versions share.
 Where the PC game's code was rewritten, a string can pair a function with its counterpart in the old design;
 the class check removes the ones it can see, and the rest is why a single string makes a guess.
 
@@ -345,7 +359,10 @@ classes, and a function that is not virtual and loads no string can only be reac
 two compilers inline differently.
 
 To make the files again you need the 360 builds' `.map` and `.xex` files, capstone and pycryptodome. Build the
-PDB without the three `x360` name files first (move them away), so the matcher isn't fed its own results:
+PDB without the three `x360` name files first (move them away), so the matcher isn't fed its own results.
+`names-data.txt` stays: the matcher pairs functions through the globals it names, and most of those have their
+names from static initializers matched in an earlier round. Starting from nothing therefore takes two rounds:
+match, then `gen.py`, `data.py` and `gen.py` again, then match once more.
 
 ```powershell
 python x360/xexunpack.py Forza2.xex work/Forza2.bin
@@ -413,17 +430,26 @@ The exe's RTTI describes every class that has virtual functions, and `gen.py` wr
   has its struct as its type.
 - **1,860 class sizes** (`sizes.txt`): the size the game asks its allocator for just before it calls the
   class's constructor on the memory. Without one, a class is only as large as its known parts.
-- **2,532 objects inside classes** (`members.txt`): a constructor calls another class's constructor on
+- **2,528 objects inside classes** (`members.txt`): a constructor calls another class's constructor on
   `this+N`, or stores another class's vtable there. They are named `field_<offset>`, which is made up; the
   offset and the class are not.
-- **4,615 unknown stretches as byte arrays**, named `gap_<offset>`: whatever lies between a class's known
+- **371 data members read from accessors.** A function that only returns one field of its object, or only
+  stores its argument there, shows where that field is and how many bytes it has. The member takes the
+  accessor's name (`GetStatus` and `SetStatus` make `Status`), which need not be what the source calls the
+  field. 225 have the type the Xbox 360 build declares for the accessor, such as `eWaitStatus Status` and
+  `long RefCount`; the rest are a plain integer, float or bool of the right width. The accessors are virtual
+  functions whose slot has a name, and the properties the game's reflection code registers. 195 of the 371
+  are a reference count. `out\fields.txt` lists each one with the accessor it came from.
+- **4,950 unknown stretches as byte arrays**, named `gap_<offset>`: whatever lies between a class's known
   parts, and after them up to its size. Nothing is known about those bytes; the member is there so a tool has
   the whole object laid out. Ghidra needs that: it fills what a class leaves open itself, one small field at
   a time, and took 84 minutes over this PDB before the gaps were written out.
 - **4,307 globals with their class** (`objects.txt`), so a tool can show a global's members.
 
-What is not there: plain data members (numbers, pointers, strings, arrays), which no part of the exe
-describes; the values of enums; and full types for classes without virtual functions, unless one is a base of
+A class with a vtable pointer is rounded up to a whole number of pointers, as the compiler pads it.
+
+What is not there: most plain data members (numbers, pointers, strings, arrays), which no part of the exe
+describes beyond the few an accessor gives away; the values of enums; and full types for classes without virtual functions, unless one is a base of
 a class that has them. Such a class, and every enum, is there by name only.
 
 Two things to know when reading them:
@@ -431,15 +457,16 @@ Two things to know when reading them:
 - A class without a known size is only as large as its known parts, often just the vtable pointer. A
   decompiler then writes a read past that as `this[1]` or `this + 2`. That is the same object, not the next
   one.
-- 10 classes with more than 32 KB of base classes (`SkidMarks11`, the `PopupShare...` screens, the three
-  `TrackPresentation` classes) have their bases and size but no members of their own, 4 objects in all.
+- 15 classes with more than 32 KB of base classes (`SkidMarks11`, the `PopupShare...` screens, the three
+  `TrackPresentation` classes, and the reference-counting wrappers around five large classes) have their
+  bases and size but no members of their own, 4 objects and 5 reference counts in all.
   Ghidra leaves base classes out of a class's layout and would fill that part itself.
 
 ### In Ghidra
 
-Tried with Ghidra 12.2. The PDB analyser takes about 80 seconds and gives:
+Tried with Ghidra 12.2. The PDB analyser takes about 85 seconds and gives:
 
-- 51,928 structures, among them the 24,726 `_vtbl` structs with their named slots, and 26,568 vtables in the
+- 51,979 structures, among them the 24,726 `_vtbl` structs with their named slots, and 26,568 vtables in the
   exe typed with theirs.
 - Signatures on the functions that have one: `void __thiscall Update(CFrictionModifier * this, float
   param_1, TCircularArray<class_CParticleNew> * param_2)`. The PDB has no parameter names.
@@ -449,7 +476,7 @@ Tried with Ghidra 12.2. The PDB analyser takes about 80 seconds and gives:
 Ghidra shows a class's own members only. It leaves base classes out unless it is started in its PDB
 developer mode, so the bases' part of a class is a row of `_padding_` fields, and `__vftable` shows in the
 3,164 classes that bring the pointer in, not in the classes derived from them. It does not read the lists of
-overloaded member functions, and warns that it "failed to align" some 365 structures; both are harmless.
+overloaded member functions, and warns that it "failed to align" some 360 structures; both are harmless.
 
 ### Declarations from the Xbox 360 build
 
@@ -457,13 +484,13 @@ The Xbox 360 build's map files hold decorated names, and a decorated name carrie
 function's return type, its argument types and whether it is static, virtual or const, and a variable's type.
 `x360/decls.py` reads them, and `gen.py` writes them as types:
 
-- **1,550 functions have their signature** (`signatures-x360.txt`), so a tool can show
+- **1,652 functions have their signature** (`signatures-x360.txt`), so a tool can show
   `void CFrictionModifier::Update(float, TCircularArray<CParticleNew> &)` and name the arguments' types in
-  the code. Of the 1,746 found, 947 are functions matched to their Xbox 360 counterpart, so the signature is
+  the code. Of the 1,853 found, 1,054 are functions matched to their Xbox 360 counterpart, so the signature is
   that function's own. The other 799 have the same class and name as exactly one Xbox 360 function, and take
-  its signature. 476 of the 1,746 belong to names marked as guesses. `gen.py` adds 131 more: an override
+  its signature. 523 of the 1,853 belong to names marked as guesses. `gen.py` adds 131 more: an override
   takes the arguments of the virtual function it overrides, so a virtual function whose name is known takes
-  the signature a base class declares under that name. Of those 1,874 in all, 1,550 are in the PDB. The rest
+  the signature a base class declares under that name. Of those 1,981 in all, 1,652 are in the PDB. The rest
   are small functions without unwind data, which have a name here but no procedure record to carry a type.
 - **664 classes list their member functions** (`classes-x360.txt`): 10,924 of them, with signatures, and 260
   static data members. `CWorldCollObjMan` shows its 52: `AddInstance`, `AddStreamedInstance`,
