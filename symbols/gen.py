@@ -16,7 +16,8 @@ address never shows as a far-off named function plus a big offset. Globals come 
 
 Types come from RTTI: each class with its bases and vtable, plus what data.py reads from the code (sizes.txt,
 members.txt, objects.txt) and what the Xbox 360 build's symbols declare (x360/decls.py: signatures-x360.txt,
-classes-x360.txt, data-x360.txt).
+classes-x360.txt, data-x360.txt). A function that only reads or writes one field of its object gives that
+field as a data member; out/fields.txt lists those.
 
 Usage: python gen.py <path to forza_durango_release_final.exe> ; writes out/forza_durango_release_final.pdb
 Needs llvm-pdbutil (from LLVM or llvm-mingw: on PATH, or named by LLVM_PDBUTIL) and Windows' dbghelp.dll.
@@ -854,6 +855,82 @@ def declared(cls):  # the field list entries for what the Xbox 360 build declare
     return out
 
 
+# A function that only returns one field of its object, or only stores its argument there, tells where that
+# field is. Its name tells what the field is (GetStatus and SetStatus: Status), and what the Xbox 360 build
+# declares for the function tells the field's type where that fits the bytes the PC code moves.
+ACCESSORS = [(re.compile(pat, re.S), kind, n, fp) for pat, kind, n, fp in (
+    (rb"\x48\x8B(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 8, 0),      # mov rax, [rcx+N]
+    (rb"\x8B(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 4, 0),          # mov eax, [rcx+N]
+    (rb"\x0F\xB7(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 2, 0),      # movzx eax, word ptr [rcx+N]
+    (rb"\x0F\xB6(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 1, 0),      # movzx eax, byte ptr [rcx+N]
+    (rb"\x8A(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 1, 0),          # mov al, [rcx+N]
+    (rb"\xC5\xFA\x10(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 4, 1),  # vmovss xmm0, [rcx+N]
+    (rb"\xC5\xFB\x10(?:\x41([\x01-\x7F])|\x81(....))\xC3", "get", 8, 1),  # vmovsd xmm0, [rcx+N]
+    (rb"\x48\x89(?:\x51([\x01-\x7F])|\x91(....))\xC3", "set", 8, 0),      # mov [rcx+N], rdx
+    (rb"\x89(?:\x51([\x01-\x7F])|\x91(....))\xC3", "set", 4, 0),          # mov [rcx+N], edx
+    (rb"\x66\x89(?:\x51([\x01-\x7F])|\x91(....))\xC3", "set", 2, 0),      # mov [rcx+N], dx
+    (rb"\x88(?:\x51([\x01-\x7F])|\x91(....))\xC3", "set", 1, 0),          # mov [rcx+N], dl
+    (rb"\xC5\xFA\x11(?:\x49([\x01-\x7F])|\x89(....))\xC3", "set", 4, 1),  # vmovss [rcx+N], xmm1
+    (rb"\xC5\xFB\x11(?:\x49([\x01-\x7F])|\x89(....))\xC3", "set", 8, 1))]  # vmovsd [rcx+N], xmm1
+GETS = re.compile(r"^(?:Get|get_)([A-Za-z0-9].*)$|^((?:Is|Has|Are|Can|Should|Was|Needs|Uses|Did)[A-Z_0-9].*)$")
+SETS = re.compile(r"^(?:Set|set_)([A-Za-z0-9].*)$")
+SIZE = {"char": 1, "signed char": 1, "unsigned char": 1, "bool": 1, "short": 2, "unsigned short": 2, "wchar_t": 2,
+        "int": 4, "unsigned int": 4, "long": 4, "unsigned long": 4, "float": 4, "__int64": 8,
+        "unsigned __int64": 8, "double": 8}
+n_acc = [0, 0, 0]  # data members read from accessors, how many took a declared type, how many were left out
+acc_log = []  # (class, offset, bytes, name, the type's text or "", the accessor), for out/fields.txt
+
+
+def accessor(f):  # -> ("get" or "set", offset in the object, bytes, 1 if floating point), or None
+    o = off(f)
+    for pat, kind, n, fp in ACCESSORS if o is not None else ():
+        m = pat.match(d, o)
+        if m:
+            at = int.from_bytes(m.group(1) or m.group(2), "little")
+            return (kind, at, n, fp) if at < 0x100000 else None
+    return None
+
+
+def accessor_type(td, method, kind, n, fp):  # the type the Xbox 360 build declares, if it fits: (index, text)
+    for ck in [nkey(td_name(b)) for b, at in class_bases(chd_of[td]) if at == 0]:
+        texts = set()
+        for nm, _, typ, args in decls.get(ck, ()):
+            if nm == method and args is not None and len(args) == (kind == "set"):
+                texts.add(re.sub(r"^const | const$", "", (args[0] if kind == "set" else typ).strip()))
+        if texts:
+            t = texts.pop() if len(texts) == 1 else ""
+            if "&" in t or "[" in t or "(" in t:
+                break
+            size = 8 if "*" in t else 4 if t.startswith("enum ") else SIZE.get(t)
+            index = parse_type(t) if size == n and (t in ("float", "double")) == bool(fp) else None
+            return (index, t) if index is not None else (None, "")
+    return None, ""
+
+
+def accessor_fields(td, cls, slots):  # -> [(offset, bytes, type index, name, whether the type was declared)]
+    cands = [(f, slot_name(td, 0, k)) for k, f in enumerate(slots)] + named_accessors.get(cls, [])
+    at_of = {}
+    for f, m in cands:
+        a = accessor(f) if m and not (GUESS and m.endswith(GUESS)) else None
+        hit = (GETS if a[0] == "get" else SETS).match(m) if a else None
+        if not hit:
+            continue
+        kind, at, n, fp = a
+        prop = re.sub(r"[^0-9A-Za-z_]", "_", hit.group(1) or hit.group(2))
+        t, text = accessor_type(td, m, kind, n, fp)
+        plain = {(1, 0): 0x30 if hit.group(1) is None else 0x20, (2, 0): 0x21, (4, 0): 0x74, (4, 1): 0x40,
+                 (8, 0): 0x23, (8, 1): 0x41}[(n, fp)]
+        at_of.setdefault(at, []).append((t is None, kind != "get", n, t or plain, prop, text, f))
+    out = []
+    for at, forms in sorted(at_of.items()):
+        if len({form[2] for form in forms}) != 1:
+            n_acc[2] += 1  # two accessors of one offset move different numbers of bytes
+            continue
+        plain, _, n, t, prop, text, f = min(forms)  # one with a declared type first, then the getter
+        out.append((at, n, t, prop, not plain, text, f))
+    return out
+
+
 def define(td):  # emit a class after its bases and members; returns its type index
     if td in type_of:
         return type_of[td]
@@ -901,11 +978,32 @@ def define(td):  # emit a class after its bases and members; returns its type in
         size = max(size, end)
     for (t, offset) in vt_at_by_td.get(td, ()):  # a vtable pointer further into the object
         size = max(size, offset + 8)
+    used, got = set(), [0, 0]
+    for at, n, t, prop, was_declared, text, f in accessor_fields(td, cls, slots):
+        if any(b_at <= at < max(b_at + extent[b], b_at + 1) for b, b_at in bases):
+            continue  # the base's own
+        if any(lo < at + n and at < lo + ln for lo, ln, _ in data) or (known and at + n > known) \
+                or any(offset < at + n and at < offset + 8 for _, offset in vt_at_by_td.get(td, ())):
+            n_acc[2] += 1
+            continue
+        while prop in used:
+            prop += "_"
+        used.add(prop)
+        data.append((at, n, member(t, at, prop)))
+        size = max(size, at + n)
+        got[0] += 1
+        got[1] += was_declared
+        acc_log.append((cls, at, n, prop, text, f))
     if known and known >= size:
         size = known
         n_sized[0] += 1
     elif known:
         n_small[0] += 1
+    # a class with a vtable pointer is a whole number of pointers long: the compiler pads it to that, and a
+    # derived class starts after the padding
+    has_vptr[td] = bool(slots or td in shares_vptr or vt_at_by_td.get(td) or any(has_vptr.get(b) for b, _ in bases))
+    if has_vptr[td]:
+        size = (size + 7) & ~7
     extent[td] = size
     # The rest of the object is written as byte arrays named gap_<offset>. Ghidra lays a class out from its
     # members and fills what lies between them itself, one small field at a time, which takes it minutes for
@@ -928,7 +1026,10 @@ def define(td):  # emit a class after its bases and members; returns its type in
     if filled > 0x8000:
         n_far[0] += 1
         n_far[1] += sum("Name: 'field_" in text for _, _, text in data)
-        data = []
+        data, got = [], [0, 0]
+        acc_log[:] = [row for row in acc_log if row[0] != cls]
+    n_acc[0] += got[0]
+    n_acc[1] += got[1]
     entries += [text for _, _, text in data]
     entries += declared(cls)
     fl = fieldlist(entries) if entries else 0
@@ -954,6 +1055,18 @@ for td, chd in chd_of.items():
             if class_size.get(td_name(b), 0) > class_size[cls] - at:
                 bad_size.add(td_name(b))
 n_sized, n_small, n_clash, n_gap, n_far = [0], [0], [0], [0], [0, 0]
+has_vptr = {}  # class -> whether it or a base holds a vtable pointer
+# accessors that are in no vtable: the class is the one the function is named in. A name with _xN is one of N
+# uses of the same code, which is right for the class it names where the game's reflection code gave it.
+named_accessors = {}
+for f, nm in names.items():
+    if f in occ or not is_code(f) or " (or " in nm or "`" in nm or (GUESS and nm.endswith(GUESS)):
+        continue
+    if re.search(r"_x\d+$", nm) and origin.get(f) != "reflection":
+        continue
+    owner, method = split_name(re.sub(r"_x\d+$", "", nm))
+    if owner in td_of_name and accessor(f):
+        named_accessors.setdefault(owner, []).append((f, method))
 sys.setrecursionlimit(10000)
 for td in sorted(chd_of):
     define(td)
@@ -1027,7 +1140,9 @@ print(f"types: {len(type_of)} classes, {len(vtbl_of)} vtable structs, {n_sized[0
       f"({len(bad_size)} sizes larger than a derived class's and {n_small[0]} smaller than the class's known parts "
       f"are left out), {n_members} objects inside classes ({n_clash[0]} left out: they overlap or do not fit), "
       f"{n_obj} globals typed, {n_gap[0]} unknown stretches written as gap_ byte arrays ({n_far[0]} classes "
-      f"with over 32 KB of base classes keep no members of their own, {n_far[1]} objects), {len(tpi) + 2} type records")
+      f"with over 32 KB of base classes keep no members of their own, {n_far[1]} objects), {n_acc[0]} data "
+      f"members read from accessors ({n_acc[1]} with the type the Xbox 360 build declares, {n_acc[2]} left out: "
+      f"they overlap or do not fit), {len(tpi) + 2} type records")
 
 # ---- write the PDB: yaml2pdb for the symbols, then add the section headers it leaves out -------
 dbg = off(dirs[6][0])
@@ -1039,6 +1154,10 @@ guid = "{%08X-%04X-%04X-%s-%s}" % (struct.unpack_from("<IHH", g) + (g[8:10].hex(
 pdbname = os.path.basename(d[rsds + 24:d.index(b"\0", rsds + 24)].decode().replace("\\", "/"))
 
 os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "fields.txt"), "w", encoding="utf-8") as f:  # the data members read from accessors
+    f.write("; <class> ; <offset> ; <bytes> ; <name> ; <type the Xbox 360 build declares, if it was used> ; <accessor>\n")
+    f.write("".join(f"{row[0]} ; 0x{row[1]:X} ; {row[2]} ; {row[3]} ; {row[4]} ; 0x{row[5]:07X} {names.get(row[5], '')}\n"
+                    for row in sorted(acc_log)))
 with open(os.path.join(OUT, "names.txt"), "w", encoding="utf-8") as f:  # every name, for data.py to read
     f.write("".join(f"0x{rva:07X} {names[rva]}\n" for rva in sorted(names)))
 yml = os.path.join(OUT, "symbols.yaml")

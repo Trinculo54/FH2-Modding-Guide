@@ -7,6 +7,10 @@ Evidence for a pair (PC function, 360 function), each with a weight:
   name    2    the PC list already has this unique name
   str     1-2  strings only these two functions load (1 for one string, 2 for two or more)
   strset  1.5  the same set of two or more strings, though other functions load some of them
+  data    1-2  globals with the same name in both builds that only these two functions use, counted
+               together with the strings
+  const 0.5-2  floating-point constants only these two functions use, likewise; one constant and nothing
+               else is 0.5, because one compiler often inlines the function that holds it
   kinds   .5-1 they make the same run of direct, indirect and import calls (.5 for 2-3 calls, 1 for 4+)
   down    1-2  a sure pair calls them at the same place (1 for one caller pair, 2 for two or more)
   up      1-1.5 their callees are sure pairs, position by position (1 for two, 1.5 for three or more)
@@ -175,6 +179,64 @@ def main():
                 x_strs[x].add(s)
     log('strings both builds load: %d' % len(p_users))
 
+    # ---- constants and named globals -------------------------------------------------------------
+    # A floating-point constant pairs two functions the way a string does when they are its only users.
+    # So does a global with the same name in both builds. Vtables are left out: a constructor that one
+    # compiler inlines takes the vtable into its caller. A static initializer does not count as a user.
+    init = re.compile(r"`dynamic (initializer|atexit destructor) for '")
+    canon = lambda n: norm(x360.undecorate(n)) if n.startswith('?') else norm(n)
+    x_key = {}
+    x_seen = collections.Counter()
+    for a, n, f, o in build.syms:
+        if f or a in xfuncs:
+            continue
+        if n.startswith('__real@'):
+            if len(n) in (15, 23):
+                x_key[a] = ('f' if len(n) == 15 else 'd', n[7:])
+        elif not n.startswith(('??_', '__imp_', '@ILT', '__mask@', '__xmm@', '__vmx@', '_')):
+            c = ('g', canon(n))
+            x_seen[c] += 1
+            x_key.setdefault(a, c)
+    p_key = {}
+    p_seen = collections.Counter()
+    for r, n in exe.names.items():
+        if exe.is_code(r) or n.startswith(('??_', '__imp_', '`', '_')) or "`" in n:
+            continue
+        c = ('g', canon(n))
+        p_seen[c] += 1
+        p_key[r] = c
+    shared = set(c for c, k in p_seen.items() if k == 1 and x_seen.get(c) == 1)
+    xk_users = collections.defaultdict(set)
+    for x, refs in X['data'].items():
+        if any(init.search(n) for n in xnames.get(x, ())):
+            continue
+        for t in refs:
+            c = x_key.get(t)
+            if c and (c[0] != 'g' or c in shared):
+                xk_users[c].add(x)
+    scalar = re.compile(r'^v?(mov|mul|add|sub|div|comi|ucomi|min|max|sqrt)s([sd])$')
+    pk_users = collections.defaultdict(set)
+    p_init = exe.initializers()
+    for p, refs in P['data'].items():
+        if p in p_init or init.search(exe.names.get(p, '')):
+            continue
+        for t, mn in refs:
+            c = p_key.get(t)
+            if c in shared:
+                pk_users[c].add(p)
+                continue
+            m = scalar.match(mn)
+            sec = exe.sec(t) if m else None
+            if sec and sec[0] == '.rdata':
+                o = exe.off(t)
+                n = 4 if m.group(2) == 's' else 8
+                c = ('f' if n == 4 else 'd', d[o:o + n][::-1].hex())
+                if c in xk_users:
+                    pk_users[c].add(p)
+    log('constants both builds use: %d, named globals: %d'
+        % (sum(c[0] != 'g' for c in pk_users), sum(c[0] == 'g' for c in pk_users)))
+    log('static initializers in the PC exe: %d' % len(p_init))
+
     # ---- evidence --------------------------------------------------------------------------------
     fixed = collections.defaultdict(dict)  # (p, x) -> {label: weight}; does not change between rounds
 
@@ -244,8 +306,30 @@ def main():
         xs = x_users[s]
         if len(ps) == 1 and len(xs) == 1:
             str_votes[(next(iter(ps)), next(iter(xs)))] += 1
+    key_votes = collections.Counter()  # (pair, 'const' or 'data') -> how many
+    for c, ps in pk_users.items():
+        xs = xk_users[c]
+        if len(ps) == 1 and len(xs) == 1:
+            key_votes[((next(iter(ps)), next(iter(xs))), 'data' if c[0] == 'g' else 'const')] += 1
+    # Where these disagree with the strings (one compiler inlined a function the other kept), the side with
+    # more to show stays, and the strings stay when it is even.
+    str_p = {p: (x, n) for (p, x), n in str_votes.items()}
+    str_x = {x: (p, n) for (p, x), n in str_votes.items()}
+    key_n = collections.Counter()
+    for (pair, kind), n in key_votes.items():
+        key_n[pair] += n
+    for (pair, kind) in list(key_votes):
+        p, x = pair
+        if (p in str_p and str_p[p][0] != x and str_p[p][1] >= key_n[pair]) \
+                or (x in str_x and str_x[x][0] != p and str_x[x][1] >= key_n[pair]):
+            del key_votes[(pair, kind)]
+    both = collections.Counter(str_votes)
+    for (pair, kind), n in key_votes.items():
+        both[pair] += n
     for (p, x), n in str_votes.items():
-        fixed[(p, x)]['str'] = 2 if n >= 2 else 1
+        fixed[(p, x)]['str'] = 2 if both[(p, x)] >= 2 else 1
+    for ((p, x), kind), n in key_votes.items():
+        fixed[(p, x)][kind] = 2 if both[(p, x)] >= 2 else 1 if kind == 'data' else 0.5
     n_set = 0
     best_p = {}
     for p, ss in p_strs.items():
@@ -271,15 +355,16 @@ def main():
             if 'str' not in fixed[(p, x)] or fixed[(p, x)]['str'] < 2:
                 fixed[(p, x)]['strset'] = 1.5
                 n_set += 1
-    log('evidence to start with: %d vtable, %d same name%s, %d unique string, %d string set'
+    log('evidence to start with: %d vtable, %d same name%s, %d unique string, %d string set, %d unique constant, '
+        '%d unique global'
         % (sum('vtable' in e for e in fixed.values()), len(truth), ' (held back)' if holdout else '',
-           len(str_votes), n_set))
+           len(str_votes), n_set, sum(k == 'const' for _, k in key_votes), sum(k == 'data' for _, k in key_votes)))
 
     def base_score(p, x, ev):
         s = 0.0
         if 'vtable' in ev or 'name' in ev:
             s += 2
-        s += max(ev.get('str', 0), ev.get('strset', 0))
+        s += max(ev.get('str', 0), ev.get('strset', 0), ev.get('const', 0), ev.get('data', 0))
         s += ev.get('down', 0) + max(ev.get('up', 0), ev.get('up1', 0))
         if p in ptypes and x in xtypes and ptypes[p] == xtypes[x] and len(ptypes[p]) >= 2:
             s += 1 if len(ptypes[p]) >= 4 else 0.5

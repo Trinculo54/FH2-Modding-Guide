@@ -287,7 +287,7 @@ $ python lookup.py <pdb folder> forza_durango_release_final.exe 0x1412CC7A0
 In Ghidra (tried with 12.2, headless, through the same PDB analyser the menus use), the exe is an ordinary file,
 so no module trick is needed. Import
 `forza_durango_release_final.exe`, then either put the PDB beside the exe before the first auto-analysis, or use
-**File > Load PDB File** afterwards. The PDB Universal analyser takes about 80 seconds. It creates all 170,286
+**File > Load PDB File** afterwards. The PDB Universal analyser takes about 85 seconds. It creates all 170,286
 functions, so every function start is known before Ghidra's own analysis runs, and names them from the PDB. It
 also brings in the PDB's types: class and vtable structs, signatures and typed globals.
 Function bodies come from Ghidra's own disassembly. Where it follows the code, they match the PDB's sizes, for

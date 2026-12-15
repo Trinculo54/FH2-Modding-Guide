@@ -58,6 +58,25 @@ class Exe:
         e = self.d.index(b'\0', o)
         return self.d[o:e].decode('ascii', 'replace')
 
+    def initializers(self):
+        """-> the static initializers: the longest run of code pointers in .rdata is the C runtime's table of them"""
+        d = self.d
+        best, run = [], []
+        for name, va, vsize, raw, rsize, chars in self.secs:
+            if name != '.rdata':
+                continue
+            for o in range(raw, raw + rsize - 8, 8):
+                q = struct.unpack_from('<Q', d, o)[0]
+                if q == 0 and run:
+                    continue
+                if q and 0 < q - IMAGE_BASE < 0x4000000 and self.is_code(q - IMAGE_BASE):
+                    run.append(q - IMAGE_BASE)
+                    continue
+                if len(run) > len(best):
+                    best = run
+                run = []
+        return set(best if len(best) >= len(run) else run)
+
     def vtables(self):
         """-> list of (type descriptor name, offset in object, vtable rva, [slot rvas])"""
         d = self.d

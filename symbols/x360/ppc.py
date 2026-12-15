@@ -1,4 +1,5 @@
-"""Scan an Xbox 360 build's code: each function's calls, in address order, and the strings it loads."""
+"""Scan an Xbox 360 build's code: each function's calls, in address order, the strings it loads, and the
+named data it reads, writes or takes the address of."""
 import array
 import bisect
 import os
@@ -34,7 +35,8 @@ def strings_of(build):
 
 
 def scan(map_path, image_path):
-    """-> dict: funcs {addr: (size, tokens, string addrs)}, names {addr: [mangled]}, strings, imports (set)."""
+    """-> dict: funcs {addr: (size, tokens, string addrs)}, names {addr: [mangled]}, strings,
+    data {addr: [address of a data symbol, ...]}"""
     cache = os.path.join(os.path.dirname(image_path), os.path.basename(map_path) + '.scan.pickle')
     if os.path.exists(cache) and os.path.getmtime(cache) > os.path.getmtime(__file__):
         return pickle.load(open(cache, 'rb'))
@@ -49,6 +51,8 @@ def scan(map_path, image_path):
         if f and not n.startswith('@ILT'):
             names.setdefault(a, []).append((n, o))
     starts = sorted(names)
+    dsyms = set(a for a, n, f, o in b.syms if not f and not n.startswith(('??_C@', '__imp_', '@ILT'))) - set(names)
+    data = {}
     import_fn = set(a for a, ns in names.items() if any(n in imps for n, o in ns))
     words = array.array('I')
     words.frombytes(b.image[:len(b.image) // 4 * 4])
@@ -63,12 +67,38 @@ def scan(map_path, image_path):
         end = min(end, a + 0x40000, limit)
         tokens = []
         srefs = []
+        drefs = []
         hi = {}
+        top = {}  # like hi, for data: dropped when the register is written or a call may change it
         w0 = (a - BASE) // 4
         n = (end - a) // 4
         for k in range(n):
             ins = words[w0 + k]
             op = ins >> 26
+            if op == 15:
+                if ins >> 16 & 31 == 0:
+                    top[ins >> 21 & 31] = (ins & 0xFFFF) << 16
+                else:
+                    top.pop(ins >> 21 & 31, None)
+            elif op == 14 or 32 <= op <= 55:
+                rd, ra = ins >> 21 & 31, ins >> 16 & 31
+                if ra in top:
+                    imm = ins & 0xFFFF
+                    if imm & 0x8000:
+                        imm -= 0x10000
+                    t = (top[ra] + imm) & 0xFFFFFFFF
+                    if t in dsyms:
+                        drefs.append(t)
+                if (op == 14 and rd != ra) or 32 <= op <= 35 or 40 <= op <= 43:  # addi and integer loads write rd
+                    top.pop(rd, None)
+            elif op == 24:
+                if ins >> 21 & 31 in top:
+                    t = top[ins >> 21 & 31] | ins & 0xFFFF
+                    if t in dsyms:
+                        drefs.append(t)
+            elif (op == 18 and ins & 1) or ins == 0x4E800421:
+                for r in (0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+                    top.pop(r, None)
             if op == 18:
                 if ins & 2:
                     continue
@@ -105,7 +135,9 @@ def scan(map_path, image_path):
                     if t in strs:
                         srefs.append(t)
         funcs[a] = (end - a, tokens, srefs)
-    out = {'funcs': funcs, 'names': names, 'strings': strs}
+        if drefs:
+            data[a] = drefs
+    out = {'funcs': funcs, 'names': names, 'strings': strs, 'data': data}
     pickle.dump(out, open(cache, 'wb'))
     return out
 

@@ -18,7 +18,8 @@ from util import class_of, norm  # noqa: E402
 
 SKIP = re.compile(r"^(_|std::)|`(vector|scalar) deleting destructor'|`vftable'|`eh vector|`RTTI|\$")
 INIT = re.compile(r"`dynamic (initializer|atexit destructor) for '")
-WHY = {'vtable': 'same vtable slot', 'str': 'unique string', 'strset': 'same strings', 'down': 'called at the same place',
+WHY = {'vtable': 'same vtable slot', 'str': 'unique string', 'strset': 'same strings', 'const': 'unique constant',
+       'data': 'unique global', 'down': 'called at the same place',
        'up': 'same callees', 'up1': 'only caller', 'kinds': 'same run of calls', 'name': 'same name'}
 
 
@@ -85,6 +86,14 @@ def main():
         is_sure = any(r[0] == 'sure' and r[1] != 'down' for r in rows)
         if not is_sure and all(INIT.search(n) for n in common) and any(r[1].startswith('str') for r in rows):
             is_sure = True  # a static object's initializer that loads one string no other function loads
+        if is_sure and kind != 'real' and pname and '::vf' in pname \
+                and all(set(r[1].split('+')) <= {'const', 'data', 'kinds'} for r in rows):
+            # constants and globals alone, and the PC knows the function's class from its vtable: the 360 name
+            # is a guess unless it is in that class (the PC dropped the C from many class names)
+            short = lambda c: re.sub(r'^C(?=[A-Z])', '', (c or '').split('::')[-1])
+            if not any(short(class_of(n)) == short(class_of(norm(pname))) for n in common):
+                is_sure = False
+                stats['(sure on constants or globals, but another class: made a guess)'] += 1
         if all(INIT.search(n) for n in common):
             stats['(static initializers among those below)'] += 1
         sig = ''
