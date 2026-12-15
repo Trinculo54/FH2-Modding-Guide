@@ -722,7 +722,7 @@ slot 62 (`game+0x295010`), which builds the car's 0xB80-byte load request at `ca
 | What the game does | `CreateCar(sim, &request, CarInit*, int mode, std::string* name)`: builds a `ForzaCar` (0x5D70 bytes) from the `CarInit` and hands it to the car loading manager (`[game+0x365ABF0]`, `game+0xFD08B0`), which loads it in the background. The load request is written to the second argument: ref-counted, mode at `+0x18`, state at `+0x20`, the car at `+0x28` |
 | Arguments | `sim` is at `car+0x11D0` of any car. Car meets pass mode 1 (`game+0x4BFDA3`, through the car cache); the garage pictures and the Autoshow's car pass 2 |
 | Byte check | `48 8B C4 56 57 41 56 48 83 EC 50 48 C7 40 E0 FE FF FF FF 48 89 58 18 48 89 68 20 45 8B F1 49 8B D8 48 8B F2 48 8B F9` |
-| Status | **Not working yet.** In game the call returns at once with a request and a new `ForzaCar`, without a fault, but no car made this way has yet loaded and appeared (below) |
+| Status | **Partly working.** Asked for as a car with no driver, the car loads within half a second and its update runs: seen in game. It is not yet drawn where it was put (below) |
 
 **CarInit** is the description a car is made from (vtable `game+0x2E6B068`, at most 0x550 bytes). Every car keeps a
 copy at `car+0x110` (`game+0x1762870`: `48 8D 81 10 01 00 00 C3`), which is why `car+0x118` is the car's
@@ -734,9 +734,9 @@ frees the memory only when bit 0 of its second argument is set. Offline only:
 | `+0x008` | the car's model (`Data_Car.Id`), then 0x164 bytes of parts from `+0x10` | 0 |
 | `+0x214` | driver model id (`DriverModels`) | |
 | `+0x234` | the car's place in the loading manager's pool, 16 bits | 0xFFFF: asks for a free place |
-| `+0x2B0` | up | (0, 1, 0) |
-| `+0x2C0` | the second axis of the start pose; which way it points the car is not proven | (1, 0, 0) |
-| `+0x2D0` | position | (0, 0, 0) |
+| `+0x2B0` | the start pose's position | (0, 1, 0): a metre above the map's origin |
+| `+0x2C0` | the start pose's facing, a direction | (1, 0, 0) |
+| `+0x2D0` | not the position; leave it as built | (0, 0, 0) |
 | `+0x488` | the kind of car, which decides the pool places it may take | 9 |
 
 **The car pool.** The loading manager gives every car a numbered place, and which places a car may take depends on
@@ -751,9 +751,37 @@ its `CarInit+0x488` (`game+0xFD09CC` on). The numbers appear to be the car kinds
 
 A place is free when no car in the simulation's list (`sim+0x2B0`, begin and end pointers) and no waiting request
 has it. With a place found, the request's state is 1 and loading starts. **With none free the request waits in
-state 12, for ever and without a word in any log.** Free roam fills 0-29 with its own traffic and Drivatars, so a
-car asked for with a new `CarInit` as it stands never loads: this was seen in game. Asking as kind 6 for one of the
-two driverless places is the next thing to try, and has not been run.
+state 12, for ever and without a word in any log.** Free roam fills 0-29 with its own traffic and Drivatars (one
+count in game: 30 cars, the player in place 0, cars of kind 1 in 1-11 and of kind 2 in 12-29), so a car asked for
+with a new `CarInit` as it stands never loads: this was seen in game.
+
+**Ask as a car with no driver.** Set `CarInit+0x488` to 6 before the call and the car takes place 30 or 31. Seen in
+game twice: the request went to state 5 at once and to state 11, ready, within half a second, with a renderer and its
+own car update. Kind 6 is what the game itself gives a car that has no driver object (`game+0xFAE0F6` on). That is
+room for two such cars.
+
+**The start pose.** `CarInit+0x2B0` is the position and `+0x2C0` the facing: the car keeps them at `car+0x3C0` and
+`car+0x3D0`, and `game+0xF745F0` `(car)` reads those two and calls the car's teleport, `game+0xF71420`
+`(car, position, rotation)`, which asks the ground for a height and sets the dynamics' position, rotation and zero
+velocities. `game+0xF713D0` `(car, vec4* position, rotation)` is the same with one call before it, and is what the
+car cache and car meets move cars with. (This guide had `+0x2D0` as the position before; a car placed by that field
+sat at the map's origin.) **Byte check (`game+0xF745F0`):** `40 53 48 83 EC 70 C5 F8 28 81 D0 03 00 00`.
+
+**A car with no driver is kept out of the physics.** When a loaded car joins the world (`game+0xF5D040`, `Car` slot
+24), the game hands its dynamics to the physics manager unless the car's kind is 6. Seen in game: such a car loads,
+its update runs, and its renderer stays at the map's origin whatever its start pose says, because the renderer's
+place comes from the physics side. What is left to try, unconfirmed: give the renderer its matrix yourself at each
+update of the car, through `CCarPresentationDeferred::SetTransform` (`game+0x13506D0`, slot 15 of the interface at
+`car+0x4D38`, `(interface, matrix)`); or, for a car that must be solid, take one of the 30 ordinary places and move
+the car with the teleport as car meets do.
+
+**More than 30 cars crash photo mode.** The camera's collision with cars
+(`Camera::CPhysicsWorldPolysAccessor::GetPolysABB`, `game+0x3933E0`) keeps a box for each car in arrays with room
+for 30 and doesn't check the count. With a 31st car, entering photo mode crashed at `game+0x393731`: seen in game.
+It skips cars the game isn't showing, which is probably why an earlier run with a 31st car went through photo mode
+twice without the crash. A guard, unconfirmed: at
+`game+0x3934BF` (`33 FF 49 8B 0F 49 8B 47 08 48 2B C1 48 C1 F8 03`, where `r15` points at the car list's begin and
+end pointers), point `r15` at a copy of the two cut to 30 cars. Other code may assume 30 as well.
 
 What else is known, offline only:
 

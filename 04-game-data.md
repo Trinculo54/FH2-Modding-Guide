@@ -313,7 +313,9 @@ belongs to one kind and is keyed by one owner:
 - **Torque:** `List_UpgradeEngineCamshaft.TorqueCurveFullThrottleID` points into `List_TorqueCurve` (`TorqueScale`,
   `NumTorqueValues`, `v0`..`v245`, `ZeroThrottleTorqueScale`).
 - **Gearbox:** transmission rows have `GearShiftTime`, `FinalDriveRatio`, `NumGears`, `GearRatio0..8`,
-  `CVTShiftTime`.
+  `CVTShiftTime`. **Eight forward gears is the limit.** The game's gear number is 0 for reverse, 1 to 8 forward and
+  9 for neutral, compared against 9 all over the physics, HUD, sound, AI and replays. A car given ten ratios went to
+  8th, and the next upshift gave neutral: seen in game. Fit a 9- or 10-speed box into eight ratios.
 - **Suspension:** `List_UpgradeSpringDamper.Front/RearSpringDamperPhysicsID` point into `List_SpringDamperPhysics`
   (ride height, spring and damper ranges, bump stops).
 - Extra Options' `[Experiments] AllEngineSwaps` and `AllTransmissionSwaps` unlock swaps in memory instead
@@ -779,6 +781,10 @@ The platform owns these files and refuses `set_file` for them:
 Any other UI file (a HUD control such as `UI\Controls\HUDSpeedometerControl.xaml`) can be replaced by one mod at a
 time with `set_file`. For new pages, use the platform's page API ([chapter 2](02-platform.md)).
 
+Six shared files give every tiled menu its look (tiles, the featured tile, stat tiles, the lean, and the top and
+bottom bars) and have to be replaced as a set:
+[8.6](08-hooks-ui-camera-input.md#the-tiled-menus-shared-files-movement-and-what-a-page-must-keep).
+
 ### Extra Options rewrites some pages
 
 Extra Options (`winmm.dll`) edits page text as the game reads it. It finds a page by an exact, case-sensitive
@@ -1125,10 +1131,22 @@ A cloud set is four textures: `AlphaDiffuse.swatchbin` (R alpha, G brightness), 
 
 ### Time of day and post effects
 
-- `media\timeofday\TimeOfDay*.xml`: bloom, motion blur, depth of field and desaturation keyframes.
-- `media\timeofday\xboxone\*.fxb`: TimeOfDay, TimeOfDay_island, Garage, Hub, AutoShow, Homespace.
-- `media\dynamicpost\Presets.xml`, each world's `ribbon_00\TimeOfDay*.xml`, and the database's
-  `EnvironmentTimeOfDay`.
+- `media\timeofday\xboxone\*.fxb`: TimeOfDay, TimeOfDay_island, Garage, Hub, AutoShow, Homespace. **These are
+  what the game uses**: curves through the day for the sun's colour and strength (one for cars, one for the world),
+  the exposure keys, every bloom value, the emissive scales and more.
+- `media\dynamicpost\Presets.xml`: by region and weather, the tone curve, the two vignettes and which colour
+  grading maps are blended.
+- `media\tracks\<World>TrackSettings.xml`: the rest (the sun's size and specular scale on cars, cube map
+  settings). Its own bloom and exposure values are overwritten by the time of day.
+- `media\renderscenarios\*.xml`: per-view settings by the kind of screen (free roam, photo mode, front end,
+  before and after a race).
+- `media\timeofday\TimeOfDay*.xml` and each world's `ribbon_00\TimeOfDay*.xml` have bloom, motion blur, depth of
+  field and desaturation keyframes, but none of their element names is in the exe: they look unused (offline only).
+- The database's `EnvironmentTimeOfDay`.
+
+Which value ends up where, with the numbers for a clear midday, is in
+[17.10](17-rendering.md#1710-from-scene-to-screen-the-whole-chain) and
+[17.11](17-rendering.md#1711-how-a-car-is-lit).
 
 ## 4.14 Other data worth knowing
 
