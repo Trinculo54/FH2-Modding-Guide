@@ -253,7 +253,7 @@ fully known; it can crash or move the player into another car). So:
 | Group | Columns |
 |---|---|
 | Identity | `Id`, `Year`, `MakeID` (to `List_CarMake.ID`), `MediaName` (maker code + model + year, e.g. `TOY_2000GT_69`; names the car's zip), `ModelId` (must equal `Id`), `DisplayName` / `ModelShort` / `MakeName` (string refs), `Thumbnail`, `ContentId` (0 = no licence check; stock DLC cars carry ids such as 99), `IsPurchased`, `IsInstalled`, `IsDrivable`, `IsArcade`, `IsUnicorn` |
-| Class and price | `ClassID` (to `CarClasses.Id`: 0-7 = D, C, B, A, S1, S2, X, R), `PerformanceIndex` (a float, 0 to 1.1; the PI shown is about 906 x PI + 127), `BaseCost` (credits), `BaseRarity` |
+| Class and price | `ClassID` (to `CarClasses.Id`: 0-7 = D, C, B, A, S1, S2, X, R), `PerformanceIndex` (a float, 0 to 1; the class and the PI number shown come from it through `CarClasses`, see [chapter 14](14-cars.md#class-and-shown-pi)), `BaseCost` (credits), `BaseRarity` |
 | Layout | `PowertrainID` (to `Powertrains.Id`, 0-7 only: a bad value crashes the Autoshow and garage), `DriveTypeID`, `EnginePlacementID`, `EngineConfigID`, `CylinderID`, `AspirationTypeId` (display only), `Displacement`, `NumGears`, `CurbWeight`, `WeightDistribution`, `StockWheelID` (to `List_Wheels.ID`), tyre sizes `FrontTireWidthMM`... `RearWheelDiameterIN`, ride heights |
 | Shown stats | `Time:0-60-sec`, `Time:0-100-sec`, `QuarterMileTime-sec`, `TopSpeed-mph`, `SpeedRating`, `HandlingRating`, `AccelerationRating`, `LaunchRating`, `BrakingRating` (stored for cars you don't own; recomputed and written back once owned), `Sim*` |
 | Physics and handling | 12 `Steer*` columns (identical on every stock car), `BodyAero*`, `GameTorqueScale`, `GameDragScale`, `Lat*` / `Long*Scalar*`, `AssistsTCS*` |
@@ -274,7 +274,7 @@ The tables around it:
 | `Data_Car_Buckets` (336) | `CarId`, `CarBucket` (to `CarBuckets.Id`), `BucketHero` | the car's Autoshow group. **A car without a row isn't listed** |
 | `CarBuckets` (38) | `Id`, `Name`, `ParentBucketId`, `SortPriority` | the groups themselves |
 | `Powertrains` (8) | `Id` 0-7, drive type, engine placement, icon | 0 FWD front; 1-3 RWD front/mid/rear; 4-6 AWD front/mid/rear; 7 RWD with placement 4 and no icon |
-| `CarClasses` (8) | `ClassColor` (signed ARGB int), `MaxPerformanceIndex`, `BadgeTexturePathPrefix` (`CLASS_D`...) | classes D to R |
+| `CarClasses` (8) | `ClassColor` (signed ARGB int), `MaxPerformanceIndex`, `MaxDisplayPerformanceIndex`, `BadgeTexturePathPrefix` (`CLASS_D`...) | classes D to R |
 | `CameraOverrides` (346) | `CarId` + about 30 offsets (follow, bumper, hood, cockpit) | goes with the car zip's `Locators.xml`: take both from the same car |
 | `CarExceptions` (202) | `CarID`, `NoMirrors`, `NoWindows`, `NoHood`, `NoPaintableWing` | per-car exceptions |
 | `CarPartPositions` (2451) | `ID`, `Ordinal` (= car), `PartId`, `PartPosX/Y/Z` | part positions |
