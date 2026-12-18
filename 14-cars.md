@@ -262,9 +262,44 @@ behaviour isn't fully known). Tell players to back up their saves before they re
   bumper tables, the car's own maker, `AeroPhysicsID` 19 (wing) or 20 (bumper). There are 116 stock rows; most have
   no carbin entry.
 - An unowned car shows its stored ratings (`SpeedRating`, `HandlingRating`, `AccelerationRating`, `LaunchRating`,
-  `BrakingRating`), `PerformanceIndex` and `ClassID`; the PI shown is about 906 x PerformanceIndex + 127. Once owned,
+  `BrakingRating`), `PerformanceIndex` and `ClassID`; the PI number shown comes from `PerformanceIndex` and
+  `CarClasses` (see [Class and shown PI](#class-and-shown-pi) below). Once owned,
   the game computes them and writes them back. Over the stock cars the ratings follow the `Sim*` figures closely
   enough to fit them.
+
+### Class and shown PI
+
+`PerformanceIndex` is a lap time turned into a number from 0 to 1. The game drives a simple simulated lap, the 15
+segments in `media\Physics\PI.xml`, three times: with the wings as tuned, then with both wings at one end of their range,
+then at the other. It keeps the fastest time `t`, clamped to 138..243 seconds, and works out
+`PI = mod + (1 - mod) x (243 - t) / 105`, clamped to 0..1, where `mod` is `Data_Car.CarClassModifier` (0 on every stock
+car). This is `game+0x1046E00` (`0x141046E00`).
+
+The class is the first `CarClasses` row, by `Id`, whose `MaxPerformanceIndex` is at least the PI, with the PI clamped
+to 0..1 first (`game+0x10499B0`). This gives the stored `ClassID` for all 354 stock cars. Class R (7) is never reached
+this way, because X's limit is already 1.0.
+
+| Class | `Id` | `MaxPerformanceIndex` | `MaxDisplayPerformanceIndex` |
+|---|---|---|---|
+| D | 0 | 0.4345 | 500 |
+| C | 1 | 0.525628 | 600 |
+| B | 2 | 0.6179 | 700 |
+| A | 3 | 0.748432 | 800 |
+| S1 | 4 | 0.846368 | 900 |
+| S2 | 5 | 0.997086 | 998 |
+| X | 6 | 1.0 | 999 |
+| R | 7 | 1.1 | 999 |
+
+The number on screen is a straight line within each class, not across the whole range (`game+0x104C8D0`). With `T` for
+`MaxPerformanceIndex`, `D` for `MaxDisplayPerformanceIndex` and `i` for the car's class:
+
+- class D: `trunc(PI / T[0] x (D[0] + 1 - 100) + 100)`, kept within 100..`D[0]`;
+- any other class: with `lo = D[i-1] + 1`, `trunc((PI - T[i-1]) / (T[i] - T[i-1]) x (D[i] + 1 - lo) + lo)`, kept within
+  `lo`..`D[i]`.
+
+For example, the Toyota 2000GT (0.329861) shows D 404, the Alfa Romeo 155 (0.481782) C 552, the Renault Clio RS
+(0.534569) B 610 and the LaFerrari (0.996437) S2 998. To give a car a chosen class and number, work backwards with the
+same table: `game+0x104C9E0` is the game's own reverse, from the shown number to PI.
 
 ### Revs: inertia and engine braking
 
