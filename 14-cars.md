@@ -1315,7 +1315,7 @@ car's sound is one `UPDATE Data_Engine SET MediaName = ...` through `add_sql`. T
 
 - **The bank:** `game+0x292840` (`0x140292840`) runs `SELECT MediaName FROM Data_Engine ... UNION ... Data_Motor` for
   the car and loads `media\audio\fmodanthem\durango\PG_<name>.bank` only if the file exists (351 banks). They are FMOD
-  Studio 1.x banks (FMT 0x2E) with FSB5 MPEG samples.
+  Studio 1.x banks (FMT 0x2E) with FSB5 XMA2 samples.
 - **The events:** `/Master/PG_Cars/PG_<name>/PG_<name>_<group>` (path built at `game+0x10103A0`, `0x1410103A0`),
   looked up by FMOD Studio's `System::lookupID` (`game+0x1A99830`, `0x141A99830`), which resolves paths **only from
   `MasterBank.strings.bank`** (366 stock `PG_` names; the per-car banks carry no path strings). A failed lookup leaves
