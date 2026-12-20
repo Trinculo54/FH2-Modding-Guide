@@ -896,7 +896,7 @@ also keeps about 50 Forza Motorsport tracks (Le Mans, Spa, Nürburgring, Bathurs
 
 ### The files
 
-- `media\audio\fmodanthem\durango\*.bank` are FMOD Studio 1.x banks (FSB5 MPEG samples inside):
+- `media\audio\fmodanthem\durango\*.bank` are FMOD Studio 1.x banks (FSB5 XMA2 samples inside):
 
 | Banks | What |
 |---|---|
