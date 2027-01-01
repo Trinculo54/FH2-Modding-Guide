@@ -34,8 +34,8 @@
 19 AVUI::Freezable::CloneCore             ; collections call the base, then walk their items; which of 19 and 23 is which follows WPF's order
 23 AVUI::Freezable::CloneCurrentValueCore ; the same shape as slot 19
 27 AVUI::Timeline::GetNaturalDurationCore ; returns a Duration: {1, a time}
-109 AVUI::FrameworkElement::MeasureOverride ; panels and shapes: takes a size, returns a size; WPF declares it before ArrangeOverride
-111 AVUI::FrameworkElement::ArrangeOverride ; the same signature as slot 109
+109 AVUI::FrameworkElement::ArrangeOverride ; panels and shapes: takes a size, returns a size; ArrangeCore (0x161CBA0) calls it
+111 AVUI::FrameworkElement::MeasureOverride ; the same signature as slot 109; MeasureCore (0x162F770) calls it
 0 AVUI::InterfaceInfo::GetOwnerType       ; InterfaceInfoInstance<Interface,Class> returns Class's AVUI::Type
 4 AVUI::EnumClass::GetEnumTable           ; returns the address of a constant table, one per enum
 145 UIPage::OnInitialized                 ; the base raises an event with a static key; pages call the base, then look up their named parts
