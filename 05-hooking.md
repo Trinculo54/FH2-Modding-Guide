@@ -2,10 +2,12 @@
 
 This chapter is about changing game code without breaking the game, Extra Options or other mods. It applies to
 platform mods and Extra Options plugins alike; where the two differ, both are shown. The hook reference chapters
-([6](06-hooks-world.md) and [7](08-hooks-ui-camera-input.md)) tell you *where* to hook; this one tells you *how*.
+([6](06-hooks-world.md), [7](07-hooks-races-cars.md) and [8](08-hooks-ui-camera-input.md)) tell you *where* to hook;
+this one tells you *how*.
 
 All addresses are for `forza_durango_release_final.exe` of 24 Nov 2015 (TimeDateStamp `0x565501ED`), image base
-`0x140000000`; see [chapter 1](01-getting-started.md#11-one-game-build).
+`0x140000000`; see [chapter 1](01-getting-started.md#11-one-game-build). Forza Horizon 2 Presents Fast & Furious is
+another exe with its own offsets and its own rule for hooks; see [chapter 2](02-platform.md#fast--furious).
 
 ## 5.1 The short version
 
@@ -40,7 +42,7 @@ gate is called from many places, and hooking one call leaves the others alone.
 
 ### Extra Options patches everything or nothing
 
-Extra Options checks every one of its patch sites (352 in 0.6.0) against the bytes it expects, and **applies none of
+Extra Options checks every one of its patch sites (403 in 0.7.1) against the bytes it expects, and **applies none of
 them if any one differs**. It does this once, just after Azimuth maps the exe. If your mod writes to any of those
 bytes before EO looks, EO silently turns itself off for that player, with "REFUSED: unexpected loaded bytes" in
 `FH2_ExtraOptions.log`.
@@ -51,7 +53,13 @@ So:
   won't even create a game-code hook before that.
 - **EO plugins** start after EO has applied its patches (on the game's first file lookup), so they're safe on that
   count.
-- **Anything else** (your own proxy, an injector) must wait for EO's status line in `FH2_ExtraOptions.log` too.
+- **Anything else** (your own proxy, an injector) must wait for EO's status line in `FH2_ExtraOptions.log` too. Find it
+  by how it starts, not by its line number: it was line 2 up to EO 0.6.x and is line 3 from 0.7.0. Check that the log is
+  from this launch. EO's `Fh2TweaksStatus()` export alone isn't enough, because it says `OK` a moment before EO has put
+  the memory protections back.
+
+With EO 0.7 and a platform older than 2.10.1, `wait_for_code` always takes the full 20 s, because that platform looks for
+the status on line 2. Your hooks are then 20 s late, which looks like "my mod does nothing in the menus".
 
 Hooks into Azimuth or Windows DLLs don't need to wait.
 
@@ -60,6 +68,10 @@ Hooks into Azimuth or Windows DLLs don't need to wait.
 Most data (database, string tables, most UI pages) is read once at start. A hook that changes how a file is read must
 be in place before the game reads it, and that's usually before `wait_for_code` returns. Change the data instead
 (the platform writes it before the game starts reading), or accept that the hook only affects files read later.
+
+For code that runs within a second of the game starting, such as its intro, platform 2.10.0 (API 14) has
+`at_code_ready`: your function runs before any other mod's `wait_for_code` returns, so your hooks don't wait in the
+queue. See [chapter 2](02-platform.md#changing-something-the-game-does-as-it-starts).
 
 ## 5.4 Byte checks
 
@@ -273,9 +285,19 @@ them too.
 | `game+0x10768D0` | controller manager "release taken controls" (pad layer) |
 | `game+0xB99CA0`, `0xB99D74` | DriveTrainConverter type checks (database guard) |
 | `game+0xDC6F29`, `game+0x1400030` | pause menu nav grid call and nav-grid cell constructor (Exit Game tile) |
+| `game+0xDBE2D0` (2.9.3) | COMMUNITY tab's FORZA HUB tile handler, when a mod's page takes the tile |
+| `game+0x2D2F768` (2.9.3) | `States::WaitForPause` update slot (original `game+0x964810`): map, fast travel, closing the menus |
+| `game+0x910F82`, `0xCA57E3`, `0xCCA885`, `0xCCA961` (2.9.4) | category filter of car pages (car packs' Modded category) |
+| `game+0xC967DB`, `0xDB115D` (2.9.4) | the car lists' CAR TYPE filter (Modded category) |
+| `game+0x3CDC0` (2.9.4) | the game's `sqlite3Prepare` (car packs' wheel spacers) |
+| `game+0x10567FB`, `0x1058645` (2.9.4) | the car build (wheel spacers) |
+
+The 2.9.4 rows are hooked only in a session whose car packs need them, so a clash there shows up for some players and not
+for others. Extra Options 0.7 patches the 13 bytes at `game+0xDB1150`, right up to the hook at `game+0xDB115D`.
 
 Shared instruction sites (several mods may hook them, through `hook_instruction` only): the AchievementsModule tick
-`game+0x3FCD84`, and the HUD notification constructor and destructor `game+0x73E0B1` and `game+0x73F046`.
+`game+0x3FCD84`, the HUD notification constructor and destructor `game+0x73E0B1` and `game+0x73F046`, and from 2.9.4
+`game+0x2A9436` in ForzaCar's update, where the platform reads which car the player drives.
 
 ### Functions to call, never hook
 
@@ -300,7 +322,7 @@ These are known meeting points. Chain properly and they work together:
 | Site | Who hooks it | Note |
 |---|---|---|
 | `game+0x10221F2`, radio `getSubSound` call | FH2 Universal Radio, Radio Manager | both through `hook_call`; byte checks skip the rel32 |
-| `game+0x2A9400`, car per-frame update | Do A Barrel Roll, NitroSystem, FH2MP's client | use the platform's chain; EO plugins should use `FH2PluginVehicleUpdate` |
+| `game+0x2A9400`, car per-frame update | Do A Barrel Roll, NitroSystem, FH2MP's client; EO swaps the vtable slot `game+0x2C5CC00` that points to it; the platform has an instruction hook at `game+0x2A9436` | use the platform's chain at the function's start; EO plugins should use `FH2PluginVehicleUpdate`. To know which car is driven, call `player_car_id` (API 13) instead |
 | `game+0xF62280`, ForzaCar kind getter | CCBR, Director Mode reads it | accept another mod's jump (5.4) |
 | `game+0x384C00`, `CWorldCollObjMan::Update` | WreckingBall, NitroSystem | WreckingBall 1.3.3+ checks the disk |
 | `game+0x12CC730`, `CollisionWorld::GetPolys` | WreckingBall, a track mod | as above |
@@ -309,10 +331,11 @@ These are known meeting points. Chain properly and they work together:
 
 ## 5.11 Checklist before you ship a hook
 
-- [ ] The hook is made after `wait_for_code` (or, in an EO plugin, from `FH2PluginInitialize` onwards).
+- [ ] The hook is made after `wait_for_code` or from `at_code_ready` (or, in an EO plugin, from `FH2PluginInitialize`
+      onwards).
 - [ ] Every site, slot and called function is byte-checked, with the disk fallback and the other-mod jump allowed.
 - [ ] A failed check turns off one feature, logs a plain sentence, and the mod keeps running.
-- [ ] `fh2mod_init` returns 0 in every path.
+- [ ] `fh2mod_init` returns 0 in every path, and every call newer than API 1 is guarded with `api->api_version >= N`.
 - [ ] All state is ready before `enable_hooks`.
 - [ ] Detours always call the original.
 - [ ] Every pointer read is guarded with a copy through a volatile function pointer; per-object notes are dropped when

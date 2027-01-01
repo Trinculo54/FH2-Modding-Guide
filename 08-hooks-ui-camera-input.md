@@ -28,6 +28,10 @@ not yet tested). Most addresses below are offline only unless they say otherwise
 | Add a title-screen line | `add_title_entry` (API 9), see [Title-screen entries](02-platform.md#title-screen-entries) | not possible without the platform's own site |
 | Ask the player a question | `show_message_box` (API 10) | the message-box calls in 8.6 |
 | Put text on a game page | `add_page_text` (API 11) | your own FindProperty answer (not possible next to the platform) |
+| Close the whole pause menu from your page | `close_menus` (API 12), see [Leaving the menus](02-platform.md#leaving-the-menus-the-map-and-fast-travel) | nothing simple |
+| Open the map, or fast-travel the player | `open_map`, `fast_travel` (API 12), same section | nothing simple |
+| Know which car is driven | `player_car_id`, `car_info` (API 13), see [Which car](02-platform.md#which-car-car_info-and-player_car_id) | the platform DLL's exports, or the vehicle callback |
+| Change something the game does as it starts | `at_code_ready` (API 14), see [chapter 2](02-platform.md#changing-something-the-game-does-as-it-starts) | not possible: plugins start at the first file lookup |
 | Take controller buttons | the pad layer interface, see [Pad layer](02-platform.md#pad-layer) | read `FH2PluginVehicleFrame.buttons`; you can't take them cleanly |
 | A key or pad chord | `add_hotkey` (API 9), see [Hotkeys and commands](02-platform.md#hotkeys-and-commands) | poll `GetAsyncKeyState` and XInput yourself |
 | Take over the camera | nothing yet: hook `CMultiCam::PostUpdate` (8.2) | the same hook with MinHook |
@@ -268,6 +272,11 @@ colour grading, are in [17.6](17-rendering.md#176-the-look-picture-settings-colo
 | `Cinematic::SetTime` | `0x174DFE0` | mode 0 absolute, 1 relative, 2 from duration |
 
 - To give the player's camera back, call MultiCamView/SplitView slot 10 (`game+0xFC7C80`).
+- **Speed 0 doesn't hold a time** (proven in game): with `Cinematic::SetSpeed` (`game+0x17482D0`) at 0 the camera isn't
+  worked out, whatever `SetTime` says.
+- **Never unload a cinematic that holds the player's car in a recording and load another in the next frame**: it crashed
+  at `game+0x107FC92` (proven in game).
+- The files themselves, and the whole order of calls, are in [chapter 19](19-cinematics.md).
 - Gotchas (proven): the game leaves the HUD on during your cinematic (hide it, 8.5); replays never show your shots; a
   `<Game>` object's GameSpeed is set and never reset, so put it back yourself.
 
@@ -283,7 +292,8 @@ replay/TV view on a custom world was never opened.
   there is no route, so camera 0 is used all the time.** FH2's open world ships a single chase camera there.
 - Cinematics load only from `Media\Cinematics\` (and `Global\RouteSpecific\<route>\`); there is no per-track
   `Cinematics` folder. The global pre-race intro has hard-coded mainland positions: on another world, serve a shifted
-  copy under `RouteSpecific`. File formats are in [chapter 10](10-file-formats.md).
+  copy under `RouteSpecific`. How a cinematic's file works is in [chapter 19](19-cinematics.md); the camera files are in
+  [chapter 10](10-file-formats.md).
 
 ### The driving cameras are data too
 
@@ -510,6 +520,8 @@ prioritiser chimes by itself: don't add your own sound. Proven in game.
   status classes (Anna with the minimap, Speedometer, Radio, MinorNotification at the bottom centre, and so on).
   Extra elements go as one Grid just before the last `</Grid>` before `</local:ZPanel>` (draws over the game's
   controls); resources just before the first `</ResourceDictionary>`. Proven in game.
+- What each control can be bound to (speedometer, radio, skills, lap and place and the rest) is listed in
+  [20.10](20-ui-pages.md#the-hud).
 - HUD controls are UserControls with a VisualStateManager group "Show"/"Hide" or "Shown"/"Hidden". The C++ side
   raises `"Show" + <status type name>` (built by `game+0xAFFA30`).
 
@@ -601,6 +613,9 @@ also a C++ class (RTTI intact) that binds the XAML's `PART_` elements and answer
 for. Which page opens when is decided by `media\stateflow.zip` (`ui_screens.xml`, `pause.xml`, `in_game_ui.xml`,
 `global.xml`). Scene space is 1920x1080, scaled to the render size. The HUD and option pages set their DataContext to
 themselves, so a getter is called with the page object.
+
+[Chapter 20](20-ui-pages.md) covers writing the XAML itself: what the reader accepts, which mistakes stop the game,
+layout, text, drawing presets and what each page can be bound to.
 
 ### AVUI::Type::FindProperty — game+0x157FF60 (platform-owned)
 
@@ -761,15 +776,17 @@ the pre-race menu and other mods' pages all change together:
 - Forza Horizon 4's UI is this same system two games on. Its values and resource names (corner sizes, colours,
   timings) carry over; its pages don't, because each page is also a C++ class and FH2 hasn't got FH4's.
 
-**What the engine can draw.** A tile's surface is a `local:FZMaterial` with a preset. The stock files have these
-kinds of preset, and no others: plain (`FZMaterialPreset`), additive, glass (`FZMaterialPresetGlass`: it blurs
-and tints what is behind it), rounded (`FZMaterialPresetRoundtangle`, with a `CornerRadius` that takes one number
-or four, such as `"0,0,8,8"`), rounded glass, and a screen shadow.
+**What the engine can draw.** A tile's surface is a `local:FZMaterial` with a preset. Tiles and panels use plain
+(`FZMaterialPreset`), additive, glass (`FZMaterialPresetGlass`: it blurs and tints what is behind it), rounded
+(`FZMaterialPresetRoundtangle`, with a `CornerRadius` that takes one number or four, such as `"0,0,8,8"`), rounded
+glass and shadows. The game also has presets for rings, the level bar, the rev counters and a tint, and no others:
+[20.8](20-ui-pages.md#208-fzmaterial-and-its-presets) says what each one's settings do.
 
 - There is no gradient and no outline (stroke) material. An outline is a rounded material behind a smaller one.
 - Glass can't take the colour out of a picture: for a greyed background, use a stronger blur under a half
   see-through grey.
-- A title that is too long shrinks to fit in a `Viewbox` that only scales down.
+- A title that is too long shrinks to fit in a `Viewbox` that only scales down. `local:FZTextBlock` also shrinks by
+  itself ([20.7](20-ui-pages.md#207-text-blocks-and-fonts)).
 - 3D turns work on a tile: set `local:ZPanel.Transform` to a `RotateTransform3D` with an `AxisAngleRotation3D`
   and animate `(local:ZPanel.Transform).(RotateTransform3D.Rotation).(AxisAngleRotation3D.Angle)`. `CenterY` at
   half the tile's height turns it over on its middle line.
@@ -810,7 +827,9 @@ changes what they do:
 | `SubsequentTileSelectionDelay` | `game+0x3680C48` | |
 | `ThumbstickDirectionSelectionChangeDelay` | `game+0x367F158` | |
 
-What the last three do, and their stock numbers, were not looked into. A record is a pointer to its kind
+The last three's stock numbers weren't looked into, and what they do was only read in part: a menu keeps
+`DelayBeforeNextTransition` at `+0xDC`, and `SubsequentTileSelectionDelay` scales a value it keeps at `+0xC4` (offline
+only). A record is a pointer to its kind
 (`game+0x2C62588` for these whole numbers), eight bytes the registry fills, then
 the value at `+0x10` and its default at `+0x14`.
 
@@ -830,9 +849,11 @@ mod can't replace it with `set_file`; these rules are for whoever writes that pa
 - **The tabs stay Buttons.** They can be restyled freely.
 - **Navigation is a grid, 6 by 2 on each tab.** A tile's `local:TileMenuNavigationManager.GridX` and `GridY` say
   where it is and `GridWidth` and `GridHeight` how many cells it covers. Tiles may be drawn anywhere and at any
-  size, but the game's code needs every cell of the grid to be under some tile.
+  size, but the game's code needs every cell of the grid to be under some tile. Which tile a push of the stick
+  picks is in [20.9](20-ui-pages.md#209-moving-over-tiles-with-the-pad).
 - A tile's state is `local:TileMenuNavigationManager.TileState`; bind to it from a tile's template to draw a locked
-  tile.
+  tile. It is `Enabled`, `Locked` (can still be focused) or `Disabled` (the focus skips it); any other text counts
+  as `Disabled` (offline only).
 - The stat tiles are drawn for their own squares and don't survive being drawn at another size.
 
 ### A row of your own on the online Event Options screen — game+0xD78E50
@@ -866,10 +887,17 @@ loose XML files read once at start-up. Those belong with the world: see [chapter
 
 ### XAML that works
 
-These rules come from crashed pages; all are proven in game unless marked.
-- **Every resource key must exist.** A `{StaticResource}` or `{DynamicResource}` key that doesn't exist crashes the
-  page as it opens. Check against `AnthemApp.xaml`'s merged dictionaries and the page's own resources. The platform
-  (2.9.0 and later) checks this for its pages.
+These rules come from crashed pages; all are proven in game unless marked. [Chapter 20](20-ui-pages.md) has the full
+list of what the reader forgives and what stops the game, and a
+[checklist](20-ui-pages.md#2011-checklist-a-page-that-wont-crash).
+- **Every resource key must exist, and be in scope.** A `{StaticResource}` key that isn't found gives a null, which
+  crashes the page as it opens on most properties (a `Margin`, a style, a template). A key in another element's
+  `Resources` isn't found either. A missing `{DynamicResource}` key doesn't crash as the page loads (offline only), but
+  don't ship one. Check against `AnthemApp.xaml`'s merged dictionaries and the page's own resources. The platform (2.9.0
+  and later) checks the keys of its own and mods' pages.
+- **Never use an `x:Key` twice in one dictionary.** The page may crash, or draw with neither.
+- **A wrong enum name, bool, color name or count of numbers in a `Margin` crashes the page;** an unknown attribute or
+  element is ignored ([20.2](20-ui-pages.md#202-mistakes-ignored-or-the-game-stops)).
 - **Every picture must exist.** A literal `/ForzaUI;component/Textures/<folder>/<name>.png` resolves to a loose
   `ui\textures\<folder>\<name>.swatchbin` in any media layer, including a file you `set_file` at start-up. A missing
   texture crashes the page: omit the element when there is no picture. An `ImageSource` set from a trigger setter
@@ -877,7 +905,8 @@ These rules come from crashed pages; all are proven in game unless marked.
 - **Text encoding:** the reader decodes only the five named entities and **lowercase-x hex references** (`&#x105;`).
   Decimal references (`&#243;`) become a space. A file without a BOM is read one byte per character (Latin-1). A UTF-8
   BOM switches on a lax decoder that can swallow a closing quote after a stray byte. Don't turn `&#123;`/`&#125;`
-  into real braces: an unknown markup extension crashes the page. CRLF or LF doesn't matter. (DecodeEntity is
+  into real braces: the text is then taken for a markup extension, and an unknown one gives a null. A text with it comes
+  out empty, and a property that needs a value crashes the page. CRLF or LF doesn't matter. (DecodeEntity is
   `game+0x153BEB0`.)
 - **Extra Options rewrites pages by exact `x:Class` text** as the game reads them, whatever the file is called:
   `A_MessageBox`, `A_HudOptions`, `A_AssistOptions`, `A_AudioOptions`, `A_VideoOptions`, `A_PhotoMode`,
@@ -1055,7 +1084,8 @@ will clash with someone else's later:
 - **Camera control:** no camera API. Today every camera mod hooks `CMultiCam::PostUpdate` and the near clip itself.
 - **A frame callback on the game thread:** mods use `CControllerManager::Update`. A UI-thread tick exists only inside
   the platform.
-- **Game state** (car, camera, world, pause, event context): every mod walks the chains in 8.2 and 8.10.
+- **Game state** (car position and speed, camera, world, pause, event context): every mod walks the chains in 8.2 and
+  8.10. Which car is driven is covered since API 13 (`player_car_id`, `car_info`).
 - **A full-screen page outside the pause menu:** the title-screen redirect in 8.6 is a private hook.
 - **Text input:** nothing yet; the system keyboard prompt has no cancel signal.
 
@@ -1067,7 +1097,12 @@ means `hook_instruction` only. "EO" marks a site Extra Options hooks or patches.
 | RVA | Full address | What | Kind | Status | Owner / note |
 |---|---|---|---|---|---|
 | `game+0x226893` | `0x140226893` | call of CControllerManager::Update | call site | proven in game | |
+| `game+0x2A9436` | `0x1402A9436` | inside ForzaCar's update: which car the player drives | instruction | proven in game | shared (platform 2.9.4) |
 | `game+0x3FCD84` | `0x1403FCD84` | AchievementsModule tick | instruction | proven in game | shared |
+| `game+0x910F82`, `0xCA57E3`, `0xCCA885`, `0xCCA961` | `0x140910F82` ... | category filter of car pages | instruction | proven in game | platform (2.9.4, with car packs) |
+| `game+0xC967DB`, `0xDB115D` | `0x140C967DB` ... | the car lists' CAR TYPE filter | instruction | proven in game | platform (2.9.4, with car packs) |
+| `game+0xDBE2D0` | `0x140DBE2D0` | COMMUNITY tab's FORZA HUB tile handler | inline detour | proven in game | platform (2.9.3) |
+| `game+0xDE3735` | `0x140DE3735` | photo mode's RB help text call | call site | offline only | EO 0.7 (Promo Quickshot) |
 | `game+0xFE61C0` | `0x140FE61C0` | CMultiCam::PostUpdate | inline detour | proven in game | Director Mode, on-foot mod |
 | `game+0xFE2F60` | `0x140FE2F60` | near-clip forwarder (slot 40) | inline detour | proven in game | Director Mode |
 | `game+0xFE5780` | `0x140FE5780` | CMultiCam::SetActiveCamera | direct call | proven in game | |
@@ -1087,6 +1122,8 @@ means `hook_instruction` only. "EO" marks a site Extra Options hooks or patches.
 | `game+0x963740` | `0x140963740` | photo mode online block (`je`) | byte patch | proven in game | FH2MP (in progress) |
 | `game+0xDCF3E0` | `0x140DCF3E0` | PhotoModeScene::Update | pointer / detour | proven in game | |
 | `game+0x2C6C2F0` | `0x142C6C2F0` | photo mode limits (to `+0x2C6C30F`) | data | proven in game | |
+| `game+0x2D2F768` | `0x142D2F768` | `States::WaitForPause` update slot (original `game+0x964810`) | pointer | offline only | platform (2.9.3) |
+| `game+0x2E21B90` | `0x142E21B90` | photo mode's RB handler slot (original `game+0xDE8070`) | pointer | offline only | EO 0.7 (Promo Quickshot) |
 | `game+0x34B29CE` | `0x1434B29CE` | disablephotomodecollisiondetection | data | proven in game | |
 | `game+0xAAED00` | `0x140AAED00` | MinorNotification status Create | direct call | proven in game | |
 | `game+0x51B520`, `0x51B590`, `0x51B4B0` | `0x14051B520` ... | status Maintext, Subtext, IconName setters | direct call | proven in game | |
@@ -1239,9 +1276,12 @@ group shows at a time.
 
 | Object | Offset | Meaning |
 |---|---|---|
-| Type | `+0x40` | property list `{descriptor, next}` |
+| Type | `+0x28` / `+0x30` | name (`char*`) / hash of the name |
+| | `+0x40` | property list `{descriptor, next}` |
+| | `+0x60` | text converter, or null when the type has no text form |
 | | `+0x80` | base type |
 | Property descriptor | `+0x28` / `+0x30` | getter `(out, desc, obj)` / setter `(desc, obj, value)` |
+| | `+0x38` | text converter of its own, which wins over the type's |
 | | `+0x40` | name (`char*`) |
 | | `+0x48` | value type |
 | Boxed value | `+0x28` | payload |

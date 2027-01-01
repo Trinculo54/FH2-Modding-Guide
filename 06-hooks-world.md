@@ -4,7 +4,8 @@ This chapter lists the game code behind FH2's worlds: which world is loaded, how
 game travels between the mainland and Storm Island, how a new world can be added, how collision is answered, and how
 procedural trees, fences and props become breakable. Read it if your mod changes the scenery, the ground the cars
 drive on, or where the player can go. For how to hook safely, read [chapter 5](05-hooking.md) first; for the world's
-file formats, see [chapter 10](10-file-formats.md).
+file formats, see [chapter 10](10-file-formats.md). To move, hide, swap or copy the map's objects, put new textures on
+them, or build a map of your own, read [chapter 22](22-world-editing.md).
 
 All addresses are for `forza_durango_release_final.exe` of 24 Nov 2015 (TimeDateStamp `0x565501ED`, SizeOfImage
 `0x3A18000`), image base `0x140000000`. `game+0xRVA` is an offset from the image base; the full address is
@@ -48,6 +49,8 @@ for 65 s, and a world that needed its hooks then crashed 3 s into loading.
 
 | Goal | Start with | Section |
 |---|---|---|
+| Hide, move, swap or copy a placed object | the map's tables and `.pvspatch` | [22.4](22-world-editing.md#224-hide-or-move-an-object) to [22.6](22-world-editing.md#226-add-new-copies-of-an-object) |
+| Put a new texture on the map | texture bind `game+0x1143D60` | [22.7](22-world-editing.md#227-map-textures-and-why-new-ones-go-black) |
 | Know which world is loading or has gone | track loader `game+0x133DEDF`, destructor `game+0x1377B50` | [6.3](#63-know-when-a-world-loads-streams-and-goes) |
 | Know when an area's cells or objects stream in | `CWorldCollObjMan::AddCell` `game+0x36A330`, cell loader `game+0x139AC40` | [6.3](#63-know-when-a-world-loads-streams-and-goes) |
 | Make trees, bushes, fences or clutter breakable | `ProceduralModelsData::Serialize` `game+0x1871B90` and friends | [6.4](#64-make-objects-breakable-procedurals-trees-fences-and-props) |
@@ -73,6 +76,9 @@ A world is a row in the game database's `Tracks` table, joined to an `Environmen
 | 542 (`0x21E`) | `Anthem` (folder `anthem`) | the mainland |
 | 549 (`0x225`) | `Test03` (folder `test03`) | Storm Island. Its real files are in the Storm Island DLC package (`<game>\Mount\DLC\StormIsland_...\media\tracks\test03\`); the base `test03` folder holds only `buildNumber.txt` and `triggerzones\` |
 | 308 | `HomeSpace02` (folder `homespace02`) | the Autoshow and Buy Car studio (white dome and floor), loaded as a "homespace" |
+
+The database also has rows left over from development: 543 (Test), 544 (AssetBuild), 545 (TestFX) and 546 to 550
+(Test00 to Test04). Apart from 549, none has a folder. Offline only.
 
 The code knows only two open worlds. About 60 instructions compare a track id with 549 (`cmp eax,0x225` and similar)
 and about 30 more call the island test below; 49 more carry 542; 14 functions switch on `id - 542` (0 mainland,
@@ -146,6 +152,10 @@ No other code tests a world's name. The underworld loader and the draw path don'
 The `TrackPresentation11` object ("TP" below; vtable `game+0x2EC23D8`) is the loaded world. It holds the world's
 name, its placements, models and collision. Mods that keep notes per world (per definition number, per model, per
 placement) must drop them when the TP goes: game memory is reused at once.
+
+**More than one world is loaded at a time.** At start the game loads `HomeSpace02`, then the mainland, then
+`HomeSpace02` again, and the mainland stays loaded under the garage. Keep notes per TP, never for "the last world that
+loaded". A test mod's new objects never showed for that reason (proven in game).
 
 ### Track loader, homespace store — game+0x133DEDF
 
@@ -224,13 +234,21 @@ Notes:
   bounds; the record count is the real model-id limit of a world.
 - The current cell is the dword at `TP+0x19518` (or `TP+0x19570` before byte `TP+0x18231` is set); `TP+0x19518` is
   a list of 22 ids merged from two trackers at TP+0x190F0 and TP+0x19300.
+- A zone must name itself and its direct neighbors as `0x0C` records, and a wider ring as `0x8C` prefetch records. Every
+  shipped zone does. Without them a test map lost textures for good (proven in game;
+  [22.11](22-world-editing.md#2211-streaming-rules-and-the-lost-picture-fault)).
+- Entries of the zones you leave and enter share one list with a fixed size, set at `game+0x133705A`:
+  min(22 x `.pvs` header `+0x20`, header `+0x14`). What doesn't fit is dropped silently (`game+0x132E545`), and a
+  dropped collision square can crash the game.
 - `CWorldCollObjMan+0x4F0` holds the position the world's objects stream around (the car in view), stored by its
   update at `game+0x383936`.
 
 ### Cinematic zones
 
 A world's `.pvs` holds a map of numbered cinematic streaming zones. The post-race rewards scene lives in zone 10065
-(126 character models: the avatar, the two rep girls, wristband props); the mainland and Storm Island ship it.
+(126 character models: the avatar, the two rep girls, wristband props); the mainland and Storm Island ship it. The
+mainland's 38 zone numbers, and how a scene asks for one, are in
+[19.5](19-cinematics.md#streaming-zones-specificrouteid).
 
 | Address | What | Status |
 |---|---|---|
@@ -382,7 +400,11 @@ game subtracts the centre of mass in SpawnCell (at `game+0x3690A2`), which matte
 | `game+0x384A10` (`0x140384A10`) | debris despawn | (read; not called) |
 
 Call these from the manager update above, on the game thread. Through vtables: `IPresentation` slot +0x178 is
-`SetModelInstanceHidden(int* idx, bool hidden, bool lods)`, called on `mgr+0x10`.
+`SetModelInstanceHidden(int* idx, bool hidden, bool lods)` (`game+0xFACE90`), and slot +0x180 is
+`SetModelInstanceTransform(int* idx, const float* m)` (`game+0xFACF30`, a 16-byte-aligned 4x4, position in
+`m[12..14]`). Both are called on `mgr+0x10` and queue the work, and both are proven in game. Neither touches the object's
+collision, and a move is lost when the object streams out; see
+[22.4](22-world-editing.md#224-hide-or-move-an-object) for lasting changes.
 
 **Gotchas for anything you spawn:**
 - **Debris clean-up exempts only default-key objects** (the default key is the global at `game+0x2C6881C`), and
@@ -466,6 +488,11 @@ placement can use at most **256 texture positions**; past that it is not drawn (
 - Per-frame collision requests come from the active zone's fifth PVSZ vector (zone+0x60, read at `game+0x1327E33`).
   Each entry indexes the root collision table at TP+0xFB90, and `game+0x132D540` instantiates only requested roots.
   No entries means no ground. Proven in game.
+- A piece is only solid if the zone also lists its **shape**: an 8-byte record with the key `0x01000000 + shape`. Every
+  piece in every shipped zone has one (offline only). Shape number -1 in the root table means nothing solid.
+- The shapes are the `.phys` templates. Tree trunks are in them too, as surface 157 (`TREE_Green_Lrg`). Triangles in the
+  file have flags 12 or 8; only 12 has the `0x04` that cameras ask for. Layout in
+  [22.8](22-world-editing.md#228-collision-templates) (offline only).
 - `CollObjs.xml` is **never parsed** in FH2: its path appears only in a prefetch list (`game+0x2D8710`). Every stock
   copy is stubs. `CollObjTypes.xml` is asked for in every world and exists in none ("Failed to load" is normal).
 - Physics definitions are loaded by `ForzaSimulation` vtable slot 0x128 (`game+0x2D3320`) from
@@ -487,7 +514,8 @@ Stock travel is a stateflow: `stateflow\track_swap_flow.xml` runs `common_track_
 (`game+0x17D060`) knows only Mainland (542) and Island (549). Native travel (`game+0x93F0F0`) knows only those two;
 any other id falls through to the mainland transition. No data file can name a third world, so travel anywhere else
 needs the instruction hooks below. **No platform API starts a stateflow state**, so a DLL can't start a trip from a
-menu without a private call; trips start from a prompt in the world.
+menu without a private call; trips start from a prompt in the world. What picks the first world and place of a session, and
+why starting directly in a custom world hangs, is in [24.5](24-live-changes.md#245-what-picks-where-a-session-starts).
 
 ### Scope your travel hooks: stateflow update — game+0x19281E0
 
@@ -699,6 +727,10 @@ length and `homespace` in it, and redirects at the Windows file layer:
 
 ### Other parts a custom world needs
 
+The full list of files, with what may be left out, is in
+[22.10](22-world-editing.md#2210-the-least-a-map-of-your-own-needs); the map's edge, races and AI are in
+[22.13](22-world-editing.md#2213-map-edge-races-ai-traffic-and-the-minimap).
+
 - **Underworld** (the stand-in terrain far below): loader `game+0x133DB50` runs for every world, lists
   `media\tracks\<name>Underground\*.modelbin`, takes the first entry, and with none does nothing, silently. The name is
   passed as a `std::string` by value; at 16 characters or more it is heap-stored and the world gets no underworld
@@ -824,6 +856,9 @@ every file, so thousands of "missing" lines are normal and can fill a fixed-size
 | `game+0x4FAB4F` | a cached material calling a freed model fixup handler | the lasting handler ([6.7](#getmodelfixuphandler--game0x13887c0)) |
 | `game+0x37DB` (zlib) | a chunk entry outside its group | give appended entries their own group |
 | `game+0x369029` | notes about a procedural library outliving it | forget notes in `Serialize` |
+| `game+0x113D580` (reads `0x90`), while the mainland loads | a `.pvspatch` file on a track whose zones stream in | skip the draw distance merge ([22.5](22-world-editing.md#why-any-pvspatch-crashes-the-stock-mainland-and-the-fix)) |
+| `game+0x84D924` | a `.nav` node that belongs to no road, when cars spawn | put every node in a road ([7.7](07-hooks-races-cars.md#77-traffic-and-free-roam-drivatars)) |
+| while crossing zones on a map of your own | a collision square dropped from the full load list | raise `.pvs` header `+0x14` ([22.11](22-world-editing.md#the-load-list-has-a-fixed-size)) |
 | `game+0x7A1590` / `game+0xB282D0` | a prompt's `TitleStringID` left as `empty` ("string too long") | build prompts from stock entities |
 | title screen, in the zip list reader | `zipmanifest.xml` edited | use the scan patch instead |
 | ~3 s into loading | the zip-scan patch came too late | hold the game's media reads until it is in |
@@ -833,7 +868,8 @@ More in [chapter 13](13-troubleshooting.md).
 ## 6.10 Master table of this chapter's addresses
 
 Sites to hook, patch or call, and the data a mod writes. Read-only addresses are given in their sections above.
-Status: P = proven in game, I = ran in game as a logging hook, O = offline only, U = unconfirmed.
+Status: P = proven in game, I = ran in game as a logging hook, O = offline only, U = unconfirmed. The sites for editing
+placed objects, map textures and lights are in [22.14](22-world-editing.md#2214-master-table-of-addresses).
 
 | RVA | Full address | Name | Kind | Status |
 |---|---|---|---|---|
@@ -870,6 +906,8 @@ Status: P = proven in game, I = ran in game as a logging hook, O = offline only,
 | `game+0xD8703B` | `0x140D8703B` | MapScene island compare | instruction | P |
 | `game+0xDDC2CA` | `0x140DDC2CA` | pause menu map tile island test | call site | P |
 | `game+0xF5DB40` | `0x140F5DB40` | car reset target | function | P |
+| `game+0xFACE90` | `0x140FACE90` | `SetModelInstanceHidden` (presentation slot +0x178) | call | P |
+| `game+0xFACF30` | `0x140FACF30` | `SetModelInstanceTransform` (slot +0x180) | call | P |
 | `game+0xFD1666` | `0x140FD1666` | zip-scan byte patch | byte patch | P |
 | `game+0xFDAA20` | `0x140FDAA20` | track id resolver | read | O |
 | `game+0x10F484D` | `0x1410F484D` | `DXGIXPresentArray` call | call site | I |
@@ -886,6 +924,7 @@ Status: P = proven in game, I = ran in game as a logging hook, O = offline only,
 | `game+0x132B390` | `0x14132B390` | `BindCollObjInstanceToModel` | function | P |
 | `game+0x133B580` | `0x14133B580` | position inside the current cell | read | O |
 | `game+0x133DEDF` | `0x14133DEDF` | track loader: homespace flag store | instruction | P |
+| `game+0x133E9DF` | `0x14133E9DF` | track load: tables read, nothing built yet ([22.4](22-world-editing.md#224-hide-or-move-an-object)) | call site | P |
 | `game+0x1377B50` | `0x141377B50` | `TrackPresentation11` destructor | function | P |
 | `game+0x137BB40` | `0x14137BB40` | TP cell unload (vtable +0x288) | slot | O |
 | `game+0x1385857` | `0x141385857` | TrackPresentation unload | instruction | P |
@@ -923,30 +962,37 @@ below are offline readings unless a section above says they were used in game.
 | +0xF618 | model objects by model number; entry +8 = resource, null if not loaded |
 | +0xF630 | render nodes; index = count(+0xFB78) + count(+0xFBC0) + slot |
 | +0xF7E0 | zone topography (`CHexZoneTopography`, vtable `game+0x2F5AA88`) |
+| +0xF7F8 | `StreamedLightsManager`; `game+0x114FC40` tells it when a placement is hidden |
 | +0xFB10 | the embedded `.pvs` object |
-| +0xFB78 | placements, 0x70 bytes each: +0x10 model, +0x22 animation binding, +0x24 u8 refcount, +0x30 LOD halfs, +0x38 position, +0x44 nine halfs of rotation |
-| +0xFB90 | root collision table |
+| +0xFB30 | zone table of the `.pvs`, 0xA8 bytes each; empty on the shipped worlds, whose zones stream in |
+| +0xFB60 | texture records of the `.pvs` |
+| +0xFB78 | placements, 0x70 bytes each: +0x10 model, +0x18 flags (bit 39 hidden, bits 50-53 LOD), +0x22 animation binding, +0x24 u8 refcount, +0x28 route list, +0x30 LOD halfs, +0x38 position, +0x44 nine halfs of rotation, +0x68 four i8 steps to its other LODs |
+| +0xFB90 | root collision table, 0x70 bytes each: +0x00 4x4, +0x40 box, +0x60 shape (-1 none), +0x68 route list |
 | +0xFBA8 | per-model records, 0x90 bytes each: +0x50 texture list, +0x6C four LOD model ids (u32), +0x7C flags |
 | +0xFBC0 | second placement list (streamed instances) |
+| +0xFC80 | name prefix for `patch_bin` models |
 | +0x10BC, +0x10C0, +0x10C8 | streaming wait: active byte, tracked position, start time |
 | +0x15618 | the world's `CollisionWorld` |
 | +0x19518 / +0x19570 | current cells (22 ids) / new cells |
 | +0x1AA18 | the TP's own `ModelFixupHandler11`; +0x1AA20 its owner |
+| +0x1A931 / +0x1A934 | streaming: lists are in (byte) / state |
+| +0x1AA68 | live texture records, 0x2B8 bytes each: +0xB zones wanting it (0xFF dropped), +0x68 view |
 | +0x1ABD0 | ambient-occlusion object (`TrackAmbientOcclusion`) |
 
 Vtable `game+0x2EC23D8` slots seen: +0xA0 settings getter, +0x1B8 cinematic zone request, +0x280 cell load, +0x288
 cell unload, +0x300 per-view scene draw (`game+0x139D720`). `CTrackPresentation` (vtable `game+0x2EB8590`) is reached
-as `CPresentation+0x38`; find it by checking its vectors rather than the vtable.
+as `CPresentation+0x38`; find it by checking its vectors rather than the vtable (in game the object there had vtable
+`game+0x2EC30C0`). Without a hook, `CPresentation` is at `[[[[game+0x34ABA60]+0x48]+0x98]+0x360]` (proven in game).
 
 ### `.pvs` header counts and what they size
 
 | File offset | Meaning | Rule |
 |---|---|---|
 | +0x10 | procedural (pgeo) count | sizes the procedural tables |
-| +0x14 | record-id space (max object id + 1) | raise it when you add streamed objects |
+| +0x14 | record-id space (max object id + 1) | raise it when you add streamed objects. It also caps the load list of a zone crossing: keep it at 8,192 or more |
 | +0x18 | objects count | |
 | +0x1C | max ids per cell | must be at least the real per-cell maximum |
-| +0x20 | max records per cell | must be at least the real per-cell maximum; larger is harmless |
+| +0x20 | max records per cell | must be at least the real per-cell maximum; larger is harmless. 22 times this is the load list's other cap |
 
 ### Chunk key types (GeoChunk key = type << 24 | index)
 
@@ -963,7 +1009,7 @@ as `CPresentation+0x38`; find it by checking its vectors rather than the vtable.
 
 | Manager offset | Meaning | Object offset | Meaning |
 |---|---|---|---|
-| +0x10 | deferred presentation (real one at +0x38 of it) | +0x08 | body |
+| +0x10 | deferred presentation (vtable `game+0x2E6D948`; the real `CPresentation` was at +0x20 of it in game, so try +0x20, +0x28 and +0x38 and check for vtable `game+0x2EBC148` or `game+0x2EB7BA0`) | +0x08 | body |
 | +0x290 | slots vector (4,096) | +0x40 | manager |
 | +0x4C8 | definition table | +0xA0 | position |
 | +0x4F0 | car-in-view position | +0xB0 / +0xB4 | x and z it broke from |

@@ -34,6 +34,7 @@ site, and turn the feature off with a log line when one doesn't match.
 - [17.13 Reading a picture back](#1713-reading-a-picture-back)
 - [17.14 Master address table](#1714-master-address-table)
 - [17.15 Structures and offsets for this system](#1715-structures-and-offsets-for-this-system)
+- [17.16 The sky's own glow and limits](#1716-the-skys-own-glow-and-limits) (before 17.14)
 
 ## 17.1 What do you want to do?
 
@@ -47,6 +48,12 @@ site, and turn the feature off with a log line when one doesn't match.
 | Change how the car's paint or glass shades, per car | 17.3: a spare row of the car's constants |
 | Tell how wet a car is, or where it is and how fast it goes, on the render side | 17.3 |
 | Place lights in the world | 17.4 |
+
+| Throw a picture with a headlight or a placed light | 17.4: a picture in the beam |
+| Make a car clean, muddy or wet | 17.3: dirt, mud and rain |
+| Know why a part casts no shadow, or how glass is blended | 17.11: the passes of a car |
+| Know what lights the garage and the Autoshow | 17.11: the garage and the Autoshow |
+| Change the glow of the night sky or around the moon | 17.16 |
 | Make placed lights cast shadows in free roam | 17.5 |
 | Change exposure, contrast, saturation and the like for one camera | 17.6: a camera's picture settings |
 | Regrade the picture's colours | 17.6: the colour cube |
@@ -352,6 +359,33 @@ renderer.
 - The buffer is bound to slot 4 by `game+0x11B2A30` `(renderer, context owner, depth only)`, called in the car pass.
 - Who fills the lamps at `car+0x1100` has not been found.
 
+### Dirt, mud and rain: who sets them
+
+**Status:** the path is offline only; the wetness row itself is proven in game (above).
+
+| Value | Set by | At | Reaches the shader as |
+|---|---|---|---|
+| dirt | `ForzaCar::Update` (`game+0x2A7700`) from `ForzaCar+0x5AE8`, through `SetDirtAmount` (presentation slot 0x268, `game+0x13A9C40`) | `car+0x131C` | `g_DirtAmount` |
+| **mud** | the same, from `ForzaCar+0x5AEC`, `SetMudAmount` (0x270, `game+0x13AB9D0`) | `car+0x1320` | **`g_OilAmount`** |
+| rubber | the same, from `ForzaCar+0x5AF0`, `SetRubberAmount` (0x278, `game+0x13AD8A0`) | `car+0x1324` | `g_RubberAmount` |
+| rain | the weather, once a frame for every car (slot 0x4E0, `game+0x13B8750`) | `car+0x1328` | `g_RainAmount` |
+| wet mud | the same | `car+0x132C` | `g_WetMudAmount` |
+
+- All five run from 0 to 1, and a clean, dry car has 0 in each. There is no "oil" in the game: the constant of that name
+  is the mud. `carpaint_2colorlerp`, the paint shader read for this, uses oil, rain and wet mud but not dirt or rubber.
+- **Mud** grows while the car drives on the surface its byte `ForzaCar+0x4FFC` marks (likely mud), faster with speed, and
+  rain washes it off.
+- **To set dirt, mud or rubber,** write the `ForzaCar` fields: the update sends them again every frame, so a value
+  written on the render side doesn't last.
+- **Nothing calls `SetRainAmount` on a car.** The slot is there (0x280, `game+0x13AD430`), but rain comes from
+  `WeatherManager::Update` (`game+0x19848B0`): rain is the value at `WeatherManager+0xD8`, which eases towards the weather's
+  own, and wet mud the one at `+0x18`. `CPresentation::UpdateWeatherSettings` (`game+0x130D6F0`) hands both to every car. To
+  keep one car dry, clear its two fields after slot 0x4E0 has run.
+- **Indoors every car is dry.** `CPresentation::SetIsInterior` (slot 0x240, `game+0x130BFC0`) sets the byte at `+0x2164`, and
+  while it is set the weather handed on is clear and the cars' rain and wet mud are zeroed.
+- Where the dirt shows is data: the car's splatter mask, the material's mud settings, and the flags of each model
+  (next).
+
 ### The blocks for each model and each mesh
 
 **Status:** the layouts are proven in game (read for every mesh of three cars in one frame); the writers are offline
@@ -376,6 +410,10 @@ models that have the same ones (model slot 17, `game+0x11C0E40`; kept at `model+
 
 On that race car 44 of the 71 models took damage, dirt, oil, rubber, impact, splatter and rain; the wheels' models
 took dirt, oil and rubber only. A model that should stay clean or dry is one whose flags are 0.
+
+The flags come from the model's entry in the carbin
+([its fields](10-file-formats.md#carbin-version-5-model-version-15)), so they are fixed for the car: weather, a wash or
+the garage don't change them (offline only).
 
 **`carModelDynamicParamsCBuffer`, slot 8:** 0x50 bytes at `model+0x270`: `g_InteriorReflectionMatrix`, then
 `g_PartDamage` at `model+0x2B0` and `g_IsPartBroken` at `model+0x2B4` (written by the model's slot 22,
@@ -563,8 +601,29 @@ bytes with its headers. What the fields do on screen, read out of the game's own
 
 - **Shadow type** (`Light_ShadowType`): 0 none, which is what every light of the game's cars has; 2 a shadow map of
   its own (17.5).
-- **Projected texture** (`Light_ProjectedTexture`): every material's shader supports a picture in the beam, but the
-  file format it wants is not worked out.
+- **Projected texture** (`Light_ProjectedTexture`): the path of a picture thrown by the light (next).
+
+### A picture in the beam
+
+**Status:** offline only. Read in the code, the car shaders and the presets of all 354 stock cars; a picture of your own
+has not been tried.
+
+- **The file is an ordinary `.swatchbin`** ([10.8](10-file-formats.md#108-textures-swatchbin)). The two that stock cars
+  use are 512 x 512 BC7 sRGB with all their mips, in `cars\_library\Textures.zip` under
+  `headlight_projections/swatches/`, beside seven that no preset names.
+- **The path must end in `.swatchpre`**, start with a slash and use forward slashes, without `game:/media`:
+  `/cars/_library/textures/headlight_projections/swatches/<name>_<guid>.swatchpre`. The loader (`game+0x10DDC00`) looks for
+  `.swatchpre` in the text, cuts the path there, puts `game:/media` in front and `.swatchbin` behind. Without that
+  ending it loads nothing and says nothing.
+- **It multiplies the light's color.** Black cuts the beam, colors tint it, a white picture changes nothing. Alpha isn't
+  read, and only the largest mip is used. It works inside the cone only, after the cone's soft edge.
+- With z along the beam, `uv = (x / z, -y / z) * k + 0.5`, so the top of the picture is up in the light's own frame. k
+  likely comes from the cone angle, so that the picture just fills the cone.
+- All pictures in use share one texture array (t100, `g_ForwardPlusProjectedTexture`) of **16 places at most**. What
+  happens with more, and how pictures of different sizes share it, isn't known.
+- A first test costs little: name the unused stock picture `headlight_beam_projectionheighttest`, a hard-edged test
+  pattern, in a preset.
+- The shader code read is the spot light's. Whether a point light takes a picture isn't known.
 
 ### The car's own lights
 
@@ -1057,8 +1116,8 @@ it. The classes, in namespace `Presentation11`: `CarLS`, `SimpleCarLS`, `WheelBl
 - A view's mode, the dword at `view+0x234`, is 3 for the picture itself. Other passes change it while they draw
   and put 3 back: 1 the cube map, 2 the mirror, 5 the shadow maps, 8 the windscreen's reflection, 10 the wheel
   blur.
-- Garage, Autoshow and the home space are not another class. They are `CarLS` under another time-of-day file
-  (`Garage.fxb`, `AutoShow.fxb`, `Homespace.fxb`) and another render scenario file (below).
+- Garage, Autoshow and the home space are not another class. They are `CarLS` with other track settings and another
+  render scenario file ([below](#the-garage-and-the-autoshow)).
 
 ### The light scenario's block
 
@@ -1087,8 +1146,7 @@ at `CarLS+0x5980`. Values for clear weather at 12:00 on the mainland:
 - **Tunnels:** a table at `game+0x2EC1D90` has 13 rows of a position, an inner and an outer radius, a value and
   which cube map mode the row is for. With the real-time cube map only the first counts: 0.25 within 255 m of
   (8340, 91, -4380), blending back to 1 by 280 m. With the static cube map the other twelve count, each 0.1.
-- **Showrooms:** `Garage.fxb` has `Sun.CarIntensity` 1 with the sun straight overhead; `AutoShow.fxb` 0.2;
-  `Homespace.fxb` 0. There the cube map and the placed lights (17.4) do nearly all the work.
+- **Showrooms** have time-of-day files of their own that the game never switches to ([below](#the-garage-and-the-autoshow)).
 
 ### The global block
 
@@ -1121,6 +1179,97 @@ sends it before each pass and keeps the slot number it was filled for at `G+0x54
 (how sharp a car's reflections may be) and `EnvMapFrequencyScale` (how often the cube map is redrawn: 1 in free
 roam and photo mode, 0 in the front end and before and after a race, 0.1 at a car meet). Offline only.
 
+- `CarMinMipBias` is about the reflection cube map only, not about textures.
+- `ForceAnisoFiltering` is 0 in `Global.xml` and 3 in the front end, photo mode, replays and before and after a race. At 3
+  the engine's own linear samplers (s0, s1, s3, s4) become 8x anisotropic, so surfaces seen at a flat angle are sharper
+  there than while driving.
+- The distances at which cars change their detail level are in the same files
+  ([14.5](14-cars.md#when-a-cars-detail-level-changes)).
+
+### The garage and the Autoshow
+
+**Status:** offline only: read from the exe, the database and the track's files.
+
+- **Both are one small track, `media\tracks\homespace02`.** The database lists twenty home spaces, but no other is on
+  disk.
+- **They are lit by the ordinary `TimeOfDay.fxb`.** The time-of-day object loads six banks at start-up (table at
+  `game+0x2F645B0` (`0x142F645B0`)) and picks one by the number at its `+0`:
+
+  | Number | Bank | Used |
+  |---|---|---|
+  | 0 | `TimeOfDay` | everywhere but Storm Island |
+  | 1 | `TimeOfDay_island` | when the number is 0 and the track id is 549 |
+  | 2 to 5 | `Autoshow`, `Garage`, `Hub`, `Homespace` | never in the shipped game |
+
+  The only thing in the exe that writes the number is a leftover developer switch, `forcetimeofdayoverride`, read once
+  when the simulation is built. So editing `Garage.fxb` or `AutoShow.fxb` shows nothing by itself. A mod that wants one
+  writes the number (an int at the start of the object at `ForzaSimulation+0x480`) and puts it back (untried).
+- **What makes the look is `homespace02\TrackSettings.xml`:**
+
+  | Setting | Value |
+  |---|---|
+  | `LightAmbient` | (0.142, 0.175, 0.198) |
+  | `SunCarScale`, `SunCarSpecularScale`, `SunCarRadius` | 1.07, 4.10, 1.01 |
+  | `Cubemap` | live: 6 faces a frame, up to 150 meshes, 250 m |
+  | `cubeSkyScale` | 0.000999: the sky is all but gone from the reflections, so a car mirrors the room |
+  | `imageBasedLighting` | off |
+  | `skyScale`, `CameraExposureRange` | 1.4; -2 to 6 |
+
+  How each is used is likely from its name, not traced.
+- The studio has few or no placed lights of its own: its point and spot light files are empty. A car there is lit by the
+  time of day, these settings and the live cube map of the room.
+- **To draw a car offline as the Autoshow shows it**, use the time-of-day bank (the simulation starts at 12:00), these
+  settings and a cube map of the room itself, not a sky.
+
+### The passes of a car, and their states
+
+**Status:** offline only, except where marked.
+
+A car's meshes are sorted into three lists, each drawn in turn:
+
+| List | Meshes | Blend state | Drawn |
+|---|---|---|---|
+| 0 | solid | opaque | first |
+| 1 | alpha-tested (`ATST`) | opaque with alpha to coverage | second |
+| 2 | see-through (`BLEN` byte 0) | source ONE, destination the shader's second output (`SRC1_COLOR`) | last |
+
+- See-through wins over alpha-tested. A part that is fading out uses ordinary alpha blending instead.
+- The shadow list goes by the mesh's flags, whatever its material. Window glass never casts a shadow and most lamp glass
+  does (proven in game). The flags are in [14.5](14-cars.md#mesh-flags-what-is-drawn-and-what-casts-a-shadow).
+- **Depth is reversed:** the normal test is GREATER, and 0 is far away.
+- **The lists set no depth state themselves.** They run under the car's own (`car+0x12A8`, bound in the car pass): test
+  and write on, and stencil replace with the car's number, so each car's pixels are stamped with it. So glass is depth
+  tested and likely writes depth too.
+- **Culling is set once for the view** (back faces; front faces in mirrored views), so no car material can be two-sided.
+- Alpha to coverage follows the sample count. The exe's default is 4 samples; what runs under Azimuth wasn't read.
+
+The game's named states, as raw state objects a pass of your own can use:
+
+| State | Address | What |
+|---|---|---|
+| DepthDefault | `game+0x3660ED8` (`0x143660ED8`) | test and write |
+| DepthRead | `game+0x3660DD0` (`0x143660DD0`) | test, no write |
+| DepthNone | `game+0x3660DB0` (`0x143660DB0`) | off |
+| DepthWriteAlways | `game+0x3660C18` (`0x143660C18`) | no test, write |
+| Opaque | `game+0x3660D60` (`0x143660D60`) | no blending |
+| OpaqueAlphaToCoverage | `game+0x3660BA8` (`0x143660BA8`) | the same, with alpha to coverage |
+| TransparentMaterial | `game+0x3660C38` (`0x143660C38`) | the glass blend above |
+| AlphaBlend | `game+0x3660CE0` (`0x143660CE0`) | premultiplied alpha |
+| NonPremultiplied | `game+0x3660CB0` (`0x143660CB0`) | straight alpha |
+| Additive | `game+0x3660ED0` (`0x143660ED0`) | source alpha, destination ONE |
+| CullCounterClockwise, CullClockwise, CullNone | `game+0x3660D70` (`0x143660D70`), `game+0x3660CC8` (`0x143660CC8`), `game+0x3660CE8` (`0x143660CE8`) | cull back, cull front, none |
+
+### The sun's shadow on a car
+
+**Status:** offline only: read from an interior shader's near variant, and an offline picture drawn with it shades the
+cabin under the roof.
+
+- A car reads the world's sun shadow maps in its own pixel shaders: `CSM0` to `CSM3`, then `PSSM0` to `PSSM2`. Outside one
+  map the next is asked, near an edge (5 %) two are mixed, and a point outside all of them is lit.
+- **Shade darkens reflections too.** In shadow a reflection is held to `MaxCubemapInShadow`, so chrome and clear coats in
+  the shade go dull.
+- `g_UseInteriorReflections` has nothing to do with lighting the cabin: it is the dashboard mirrored in the windscreen.
+
 ## 17.12 Reflection cube maps
 
 Every car shader reads two cube maps the engine binds: `DiffuseCubeMap` in texture slot 0 and `SpecularCubeMap` in
@@ -1146,6 +1295,12 @@ look more than any other input.
 - **What is drawn into it:** the track's settings give `Cubemap FacesPerFrame="6" FarDistance="250" MeshLimit="150"`,
   so all six faces can be redrawn every frame with up to 150 meshes out to 250 m. World objects are drawn with
   their `CubemapLightScenario` shaders and lit by the world's sun.
+
+- **What was in it** in the two frames read (seen in game): the whole sky with its clouds and the sun's glow, the
+  terrain out to the horizon, and the road close by. No trees, buildings or other cars showed in the one on a motorway.
+  **The player's own car isn't in it**, so a car never mirrors itself.
+- Brightness in those frames, linear: sky faces 0.06 to 0.2 on average and up to about 1.8 round the sun; the ground
+  0.05 to 0.2 in the sun and 0.01 in the car's own shadow.
 - **Binding:** `CarLS` slot 3 (`game+0x13AAD20`) binds both. In the car pass their handles are on the stack
   ([17.3](#a-hook-in-the-car-pass--game0x139bf69)), and a handle leads to its texture as in
   [17.13](#1713-reading-a-picture-back).
@@ -1154,6 +1309,15 @@ look more than any other input.
   region in `media\tracks\anthemcubescenes.zip`.
 - **Lets a mod (unconfirmed):** change every car's reflections at once, by changing what these two hold, or by
   swapping the handles at the car pass.
+
+- The car is handed its pictures by commands of `CCarPresentationDeferred`: `SetAmbientCubemapTexture`,
+  `SetSpecularCubemapTexture`, `SetBlurredCubemapTexture`, `SetBackGroundMapTexture`, `SetMirrorTexture` and
+  `SetWindshieldReflectionTexture`. So one car's reflection could be changed on its own (offline only; who calls them
+  wasn't traced).
+- **Cube maps in files are another matter.** A material can name one, and a cube map written from nothing is read, each
+  face the right way round (proven in game on the supercharger of a stock car whose bonnet camera has an engine model of
+  its own). `glassreflection_001`, named by the shared window shaders, only shows in the cracks of broken glass
+  ([14.6](14-cars.md#glass-grilles-gauges)).
 
 ## 17.13 Reading a picture back
 
@@ -1235,6 +1399,42 @@ them. Kinds met so far (sizes for a 2560 x 1440 screen):
 | 35 | the depth of field's working picture | |
 | 37 | the lens flare | half each way, 26 |
 
+## 17.16 The sky's own glow and limits
+
+What the sky's shader adds to the scattered sunlight: a faint air glow, the halo round the moon and a limit on
+brightness. None of the numbers is in `TimeOfDay.fxb` or any other loose file. They are set once when the atmosphere object
+is built (`game+0x18AB3D0`), so a mod changes them by writing the object's fields. Cloud sets, moons and the time of day are in
+[9.7](09-hooks-audio-weather-liveries.md#97-skies-cloud-sets-and-the-look).
+
+**Status:** offline only: read from the shader and the code that fills its constants (`game+0x18B4210`).
+
+| Field | Shader constant (`AtmosphereParams`, b1) | Value | What it does |
+|---|---|---|---|
+| `+0xD0` | `AirGlowTopColour`, byte 48 | (0, 0.002, 0.005) | a faint blue overhead |
+| `+0xE0`, `+0x104` | `AirGlowBottomColourAndPower`, 64 | (0.002, 0.001, 0), 1.4 | a faint orange at the horizon |
+| `+0xF0` | `MoonGlowColour`, 96 | (0.00015, 0.00015, 0.00015) | the halo round the moon |
+| `+0x100` | `MoonPhaseConstants`, 112 | 0.96 | how tight that halo is |
+| `+0xA0`, `+0xB0` | `AtmosphereSunDirection`, 0; `MoonDirection`, 80 | | |
+| `+0x10C`, `+0x108` | `AtmosphereAlphaScale`, 16 | 15, 0.2 | the sky's opacity from its brightness |
+| `+0x13C`, flag `+0x140` | `BrightnessMax`, 156 | 500, on | the limit |
+| `+0x134`, `+0x130` | `CubemapClamp`, 148 | 2.0, 10000 | the limit while the sky is drawn into a cube map |
+
+What the shader does, with `d` the direction looked in and `s` the scattered light:
+
+```text
+t     = saturate((d.y + 1) / 2) ^ 1.4
+s    += bottom + t x (top - bottom)                       the air glow, also below the horizon
+alpha = saturate(|s| x 15) ^ 0.2
+s    += moon glow x max(0.8 - alpha, 0) x 1.25            full in a black sky, gone in a bright one
+out   = min(s, 500)                                       each channel on its own, before exposure
+```
+
+- The air glow is always added, but it is so faint that only a night sky shows it.
+- Raise the moon's halo by its color. In a sky that is already bright it stays hidden whatever the color.
+- When the sky is drawn into a cube map the shader can also apply a scale, a glow towards the sun and a lower limit.
+  `TimeOfDay.fxb` has names for some of these (`Atmosphere.CubemapTweak.LightColour`, `LightIntensity`, `LightPower` and
+  `GlobalScale`); that they end up here is likely, not traced.
+
 ## 17.14 Master address table
 
 All for `forza_durango_release_final.exe` of 24 Nov 2015, image base `0x140000000`. Kinds: P pointer or data, C call
@@ -1285,6 +1485,14 @@ site, F function, I instruction, D direct call, R reference only.
 | `game+0x11B3340` | `0x1411B3340` | F | the constant buffers' update, shared by 104 classes | proven in game |
 | `game+0x3660B45` | `0x143660B45` | P | byte: car blocks are copied straight into their buffers | proven in game |
 | `game+0x2E834E2` | `0x142E834E2` | P | byte: `enablecardrawbundles`, cars are drawn from lists made ahead | proven in game |
+
+| `game+0x2A7700` | `0x1402A7700` | R | `ForzaCar::Update`: dirt, mud and rubber sent to the picture | offline only |
+| `game+0x13A9C40`, `game+0x13AB9D0`, `game+0x13AD8A0` | `0x1413A9C40`, `0x1413AB9D0`, `0x1413AD8A0` | R | the car's dirt, mud and rubber stored (slots 0x268, 0x270, 0x278) | offline only |
+| `game+0x13B8750` | `0x1413B8750` | R | the car's rain and wet mud stored from the weather (slot 0x4E0) | offline only |
+| `game+0x130D6F0` | `0x14130D6F0` | R | `CPresentation::UpdateWeatherSettings` (slot 0x198) | offline only |
+| `game+0x130BFC0` | `0x14130BFC0` | R | `CPresentation::SetIsInterior` (slot 0x240) | offline only |
+| `game+0x13F6190` | `0x1413F6190` | R | whether a mesh is in the picture's list or the shadow's, by its flags | offline only |
+| `game+0x10DA700`, `game+0x10DA540` | `0x1410DA700`, `0x1410DA540` | R | whether a material is see-through, and alpha-tested | offline only |
 | `game+0x11AB150`, `game+0x11AB6F0` | `0x1411AB150`, `0x1411AB6F0` | R | the mesh-by-mesh car draws, not run while the byte above is 1 | proven in game |
 | **From scene to screen** | | | | |
 | `game+0x2E80980` | `0x142E80980` | P | table of built-in compute shaders, 16 bytes each | offline only |
@@ -1310,6 +1518,14 @@ site, F function, I instruction, D direct call, R reference only.
 | `game+0x10EF590` | `0x1410EF590` | R | the global block filled and sent | offline only |
 | `game+0x2EA9640` | `0x142EA9640` | P | `Presentation11::CubemapRenderer11` vtable | offline only |
 | `game+0x117BBF0` | `0x14117BBF0` | R | the cube map renderer built | offline only |
+
+| `game+0x2F645B0` | `0x142F645B0` | P | the names of the six time-of-day banks | offline only |
+| `game+0x197B7B0` | `0x14197B7B0` | R | the time-of-day bank picked | offline only |
+| `game+0x10F0210` | `0x1410F0210` | R | the engine's samplers bound, by anisotropy level | offline only |
+| **The sky** | | | | |
+| `game+0x18AB3D0` | `0x1418AB3D0` | R | the atmosphere object built, with its glow colors | offline only |
+| `game+0x18B4210` | `0x1418B4210` | R | the sky shader's constants filled | offline only |
+| `game+0x18B5580` | `0x1418B5580` | R | the cube map path picked for a view | offline only |
 | **Reading a picture back** | | | | |
 | `game+0x10CFAE0` | `0x1410CFAE0` | D | the game's read-back of a flat picture | proven in game |
 | `game+0x10CAD40` | `0x1410CAD40` | D | the device's wrapper for a 2D texture | proven in game |
@@ -1329,6 +1545,9 @@ site, F function, I instruction, D direct call, R reference only.
 | `game+0x10F1C30` | `0x1410F1C30` | D | `SetPosition` (slot 6) | proven in game |
 | `game+0x10F0DA0` | `0x1410F0DA0` | D | `SetRotation` (slot 7), a quaternion | proven in game |
 | `game+0x10B5510` | `0x1410B5510` | R | the manager's constructor, with the eight fall-off curves | offline only |
+
+| `game+0x10D2640` | `0x1410D2640` | R | the light manager's list of projected pictures, one for each path | offline only |
+| `game+0x10DDC00` | `0x1410DDC00` | R | a projected picture's path turned into a file and loaded | offline only |
 | `game+0x13B6A90` | `0x1413B6A90` | R | the car lights update | proven in game |
 | `game+0x13B78AC` | `0x1413B78AC` | C | its call | proven in game |
 | `game+0xF74050` | `0x140F74050` | R | the car's reset, the only writer of its light switches | offline only |
@@ -1434,7 +1653,8 @@ More shared layouts are in [11-structures.md](11-structures.md); the render thre
 | | `+0x10E0` | `float[4]`, wheel spin, radians a second |
 | | `+0x319` | byte: the camera follows this car |
 | | `+0x1100` | the lamps' values, 20 rows |
-| | `+0x131C` | floats: dirt, oil, rubber, rain, wet mud |
+| | `+0x131C` | floats: dirt, mud (the shaders' "oil"), rubber, rain, wet mud |
+| | `+0x12A8` | its depth state: test, write, and the car's number into the stencil |
 | | `+0x1288` | its `CarScene::Renderer` |
 | | `+0x1B70` | its parameter block, copied to `renderer+0x90` |
 | `CarScene::Renderer` | `+0x28` | the car's models and their lists of meshes (17.3) |
@@ -1457,6 +1677,9 @@ More shared layouts are in [11-structures.md](11-structures.md); the render thre
 | | `+0x11D0` | the simulation |
 | | `+0x4C08` | its dynamics |
 | | `+0x4D38` | presentation interface; the render-side car is `[interface+0x8]` |
+
+| | `+0x4FFC` | byte: on a surface that muddies the car (likely) |
+| | `+0x5AE8`, `+0x5AEC`, `+0x5AF0` | floats: dirt, mud, rubber |
 | | `+0x51A1` | byte: the headlight switch decides, not the time of day |
 | | `+0x51A2` | byte: headlights on |
 | | `+0x51BB` | byte: hazard lights |

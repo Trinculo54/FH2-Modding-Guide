@@ -4,6 +4,8 @@ This chapter lists the game code behind what you hear and what the sky does: the
 UI and engine sounds, ambience and reverb, the weather, the clock and the cloud sets. It also covers the livery
 editor's layers in memory, and the telemetry events and stats that Achievements reads. Read it when you want to play
 your own audio, add a station, change the weather or the hour, edit vinyl layers, or react to what the player does.
+Most changes to the game's own sounds need no hook: [chapter 23](23-sound-banks.md) covers the sound banks, spoken lines
+and the audio XML files.
 
 All addresses are for `forza_durango_release_final.exe` of 24 Nov 2015 (TimeDateStamp `0x565501ED`, SizeOfImage
 `0x3A18000`), image base `0x140000000`. `game+0xRVA` is an offset from the image base; the full address is
@@ -158,8 +160,9 @@ Radio Manager shows that a new station is mostly data plus three small hooks.
 
 ### getSoundInfo call in RadioStreamFmod::load — game+0x10189A0
 
-- **Does:** asks FMOD Studio for the sound info of a key (`studio->getSoundInfo(key, &info)`), before the createSound
-  call above.
+- **Does:** asks FMOD Studio for the sound info of a key (`studio->getSoundInfo(key, &info)`, `game+0x1A98920`), before the
+  createSound call above. The key is the track's `SoundName`: the name of a sample, which FMOD looks up in the sound table
+  of every loaded bank ([23.9](23-sound-banks.md#239-sound-tables-and-their-keys)).
 - **Lets you:** fill the info yourself for your keys, so the game creates your stream through its normal path.
 - **Kind:** call site (`hook_call`).
 - **Arguments:** `uint32 (studio, const char* key, FMOD_STUDIO_SOUND_INFO* info)`. The info lives at `rbp-0x80` in
@@ -260,7 +263,9 @@ Stock names are `const char*` globals in `.data`; read the text before you play 
 
 Select, back, open and close are proven. In free roam the others play too, but the pop-up info and fail sounds are
 quiet, and under menus the notification and countdown sounds are silent although the call returns. Triggers map to
-FMOD events in `media\audio\ui\UI4Audio.xml`; the bank `HZ2_SFX_UI.bank` is always loaded.
+FMOD events in `media\audio\ui\UI4Audio.xml` (177 rows); the bank `HZ2_SFX_UI.bank` is always loaded. To change what a menu
+action sounds like for good, edit that file or the bank instead
+([23.11](23-sound-banks.md#2311-the-audio-xml-files), [23.5](23-sound-banks.md#235-replace-a-recording)).
 
 ### Engine sound
 
@@ -270,8 +275,10 @@ Each car has three engine sound groups, `AudioObjectEngineGroup{Engine,Exhaust,I
 **Data first:** a car's sound name is `Data_Engine.MediaName` of its stock engine (`List_UpgradeEngine` with
 `IsStock = 1`, `Ordinal = Data_Car.Id`; electric cars use `Data_Motor` through `List_UpgradeMotor`), stored without
 the `PG_` prefix. Giving a car another stock car's sound is one `UPDATE Data_Engine SET MediaName = ...` through
-`add_sql`; proven in game. A name that isn't a stock bank gives silence, and so does a stock bank copied under a new
-name (the name is inside the bank). More in [04-game-data.md](04-game-data.md).
+`add_sql`; proven in game. A name that isn't a stock bank gives silence, because event paths are looked up only in
+`MasterBank.strings.bank`, and so does a stock bank copied under a new name, because its ids are then loaded twice. A bank
+with ids and paths of its own in a car pack does play, with FH2 Mod Platform 2.9.2 or later (proven in game): see
+[23.12](23-sound-banks.md#2312-engine-banks). More in [04-game-data.md](04-game-data.md#410-audio).
 
 #### Engine group event path builder — game+0x10103D0
 
@@ -293,6 +300,11 @@ name (the name is inside the bank). More in [04-game-data.md](04-game-data.md).
   through a thunk; the code that worked in game uses `0x1A8`.
 - **Byte check:** `48 89 5C 24 08 48 89 6C`.
 - **Status:** proven in game. Fields in [9.11](#engine-sound-group).
+- **It sends what all three groups share.** Each group's own parameters follow in `game+0x1016960` (Engine: gear, ratio,
+  gearbox revs, missed shift), `game+0x1016A00` (Exhaust: backfire) and `game+0x1016C80` (Intake: supercharger and turbo).
+  They set them with `ParameterInstance::setValue` (`game+0x1A9B1E0`). The revs, throttle and boost were shaped before they
+  got here, by `game+0x1027550` and the car's `audio\cars` file. Offline only; what each parameter means is in
+  [23.12](23-sound-banks.md#what-the-game-sends-an-engine).
 
 #### Two more engine-sound instruction sites
 
@@ -335,12 +347,13 @@ its gearbox, whether the player is in it.
 #### Banks and the bank manager
 
 - **Engine bank loader** `game+0x292840` (direct call): runs `SELECT MediaName FROM Data_Engine UNION SELECT
-  MediaName FROM Data_Motor` and loads each bank from the sound zip (format string at `game+0x1E03C70`).
+  MediaName FROM Data_Motor` and loads each bank whose file exists (format string at `game+0x1E03C70`).
 - **Bank manager** `game+0x10121E0`: one bank per lower-cased path, and files are found case-insensitively. Two names
   served by two files of one bank give duplicate FMOD events, and the second such car driven in a session had no
   engine sound (proven in game). A name in a different letter case loads the same bank once and still gives each car
   a distinct name to key on.
-- FMOD Studio's `lookupID` is at `game+0x1A99830`.
+- FMOD Studio's `lookupID` is at `game+0x1A99830`, and the check that takes only banks of version 44 to 47 at
+  `game+0x1AE6779` ([23.2](23-sound-banks.md#232-the-banks-and-which-fmod-fits)).
 
 #### Your own DSP on an engine event
 
@@ -395,9 +408,12 @@ It does play in game as a DSP first in the chain, but its loop crossfades are ro
 Ambient sound is driven by world data, so most changes are files ([04-game-data.md](04-game-data.md)):
 - per world: `<World>_ambience.xml` (templates), `<World>_reverb.xml`, `<World>_soundbank_lookup.xml`;
 - in the GeoChunks: type `0x08` trigger zones (reverb `REV_TZ`, rain `rainzone`, `AMB_TZ_*`), `0x09` `AudioTile` XML
-  (emitters), `0x0A` FMOD Studio banks (version 46; older Forza banks don't load);
+  (emitters), `0x0A` FMOD Studio banks (version 46; a bank loads only if its version is 44 or more and readable by 47:
+  [23.2](23-sound-banks.md#232-the-banks-and-which-fmod-fits));
 - global: `AudioBanks.xml` (always-loaded banks), `AudioGlobals.xml`, `AudioPassbyInfo.xml`, `AudioCollisionInfo.xml`,
-  `AudioSurfacesInfo.xml`, `Reverb_Types.xml`, `AmbientEmitterInfo.xml`, `AudioSnapshotInfo.xml`.
+  `AudioSurfacesInfo.xml`, `Reverb_Types.xml`, `AmbientEmitterInfo.xml`, `AudioSnapshotInfo.xml`. What each one decides is in
+  [23.11](23-sound-banks.md#2311-the-audio-xml-files). `Ambience_Templates.xml`, `Reverb_Templates.xml` and
+  `Reverb_Snapshots.xml` in the same folder are never read, so editing them changes nothing (offline only).
 
 Rain, thunder, wipers and wet-tyre sound come from global banks and need nothing from a world (only switch: the
 start-up option `noweatheraudio`). The audio thread already runs at 10-20 % in a busy world: keep added emitters in
@@ -659,7 +675,7 @@ static void on_tod(FH2Context* ctx, void*) {
 | Remap | `game+0x197A9E0` | the TimeScale table lookup | proven in game |
 | Network clock | `game+0x197AF00` | real-time clock for online | offline only |
 | Set loader | `game+0x197AAE0` | reads all six `media\timeofday\xboxone\*.fxb` once at boot (from `game+0x2E599F`) | offline only |
-| Command line | `game+0x197AA70` | applies `currtime=H:M:S`, `timespeed=`, `timestopped=` (0 or 1) at boot; whether Azimuth passes arguments is unknown | design only |
+| Command-line switches | `game+0x197AA70` | applies `currtime`, `timespeed` and `timestopped` as a simulation starts. Azimuth passes no arguments, but a mod can write the three fields ([24.3](24-live-changes.md#time-and-weather-through-the-switches)) | proven in game for `timespeed` |
 
 A rate you write can be overwritten by `RunUntilWithRate` on road trips: watch it. Replays run the clock backwards.
 
@@ -712,6 +728,7 @@ data can't describe.
 - `timeofday\xboxone\TimeOfDay.fxb` / `TimeOfDay_island.fxb` hold the time-of-day curves and the weather lighting
   overrides (Clear, ClearFog, Threatening, ThreateningFog, Storm3, StormTropical, StormTropicalExtreme). They are read
   **once at boot**, so `set_file` them inside `fh2mod_init`. An edited copy served this way changed the look in game.
+  Their format, and what the weather bank's curves run over, is in [chapter 18](18-particles.md#1813-the-weather-and-time-of-day-banks).
 - `dynamicpost\Presets.xml`, collection `defaultDryDayTonemap` `<Main><Filmic>`, is the live tone curve (global, every
   world); proven in game. Edit only the dry-day curve and dusk, wet roads and the cockpit view jump back to stock.
 - `PostProcess.Bloom.Cutoff` 0 makes a whole-screen veil; FH2's default is 0.74.
@@ -810,7 +827,7 @@ zlib-compressed, with FH2 layers of 31 bytes. The format is in [04-game-data.md]
 only: **never edit saves.** Change a design in memory while the editor is open and let the game save it.
 
 **Paint and masks on the car:** the carbin paint list gives each material a zone bit (1 body, 2 stripes/livery, 4
-hood, 8 mirrors, 16 wing, 128 window tint, ...); `Masks.xml` per car names the livery masks Front, Back, Top, Left,
+hood, 8 mirrors, 16 wing, 128 window tint; the rest are in [14.6](14-cars.md#paint-zones)); `Masks.xml` per car names the livery masks Front, Back, Top, Left,
 Right, Wing (BC4 1024x1024, sampled with the livery UV set). See [10-file-formats.md](10-file-formats.md).
 
 ## 9.9 React to game events: telemetry and stats
@@ -907,6 +924,7 @@ F function, I instruction, D direct call, R reference only.
 | `game+0x10189A0` | `0x1410189A0` | C | load's `getSoundInfo` call (Radio Manager) | proven in game |
 | `game+0x1018A13` | `0x141018A13` | C | load's `createSound` call (FH2 Universal Radio) | proven in game |
 | `game+0x10221F2` | `0x1410221F2` | C | start's `getSubSound` call, **shared** by both radio mods | proven in game |
+| `game+0x1A98920` | `0x141A98920` | R | FMOD Studio's `getSoundInfo` | offline only |
 | `game+0x1997740` | `0x141997740` | D | `FMOD::System::createSound` (export) | proven in game |
 | `game+0x199F510` | `0x14199F510` | D | `FMOD::Sound::getSubSound` (export) | proven in game |
 | `game+0x199FBE0` | `0x14199FBE0` | D | `FMOD::Sound::getUserData` (export) | proven in game |
@@ -922,6 +940,9 @@ F function, I instruction, D direct call, R reference only.
 | **Engine sound** | | | | |
 | `game+0x10103D0` | `0x1410103D0` | I | engine group event path (`rbx` = sound name) | proven in game |
 | `game+0x1016A50` | `0x141016A50` | F | engine group update (`rcx` = group + 0x1A8) | proven in game |
+| `game+0x1016960`, `0x1016A00`, `0x1016C80` | `0x141016960`, ... | R | the Engine's, Exhaust's and Intake's own parameters | offline only |
+| `game+0x1027550` | `0x141027550` | R | shapes revs, throttle and boost before they are sent | offline only |
+| `game+0x1A9B1E0` | `0x141A9B1E0` | R | `ParameterInstance::setValue` | offline only |
 | `game+0x101B258` | `0x14101B258` | I | car audio settings path (`rdx`) | proven in game |
 | `game+0x100BF06` | `0x14100BF06` | I | group upgrade levels | offline only |
 | `game+0xF7CC30` | `0x140F7CC30` | I | a car driving its audio, every frame (`rcx` = the car) | proven in game |
@@ -1004,17 +1025,17 @@ Base class of all three groups; `rcx` in the update is group `+ 0x1A8`.
 | Offset | Type | What |
 |---|---|---|
 | `+0x34` | int | the group's part upgrade level (0-3) |
-| `+0x38` / `+0x3C` / `+0x40` | int | intake: turbo level / supercharger level (-1 none) / supercharger kind |
+| `+0x38` / `+0x3C` / `+0x40` | int | intake: turbo level / supercharger level (-1 none) / supercharger kind (centrifugal or positive-displacement; which number is which isn't read) |
 | `+0x50` | float | EngineRPM (same in all three groups) |
 | `+0x54` / `+0x58` | float | Throttle 0-1 / ThrottleDelta |
 | `+0x5C` / `+0x60` | float | PosTorque / NegTorque (-1 on the limiter's cut) |
 | `+0x64` / `+0x68` | float | Boost 0-1 / Doppler |
 | `+0x6C` | float | ClutchPosition (0 declutched) |
-| `+0x70` | int | View: 3 chase, 2 bumper or hood, 1 cockpit. Unconfirmed: a later reading has 2 as the cockpit, and the group's update sending 3 to the event as 0 (`game+0x1016B74`) |
+| `+0x70` | int | View: 2 cockpit, 1 hood or bumper, 3 chase (sent to the event as 0, `game+0x1016B74`), 0 any other. 2 is proven in game: a loop played only at `View` 2 is heard from the driver's seat only. The rest is offline only |
 | `+0x74` / `+0x78` | int / float | Focus (1 on the player's car, 0 on any other) / MaxAudibleOverride |
 | `+0x7C` / `+0x80` | float | intake: SuperchargerRPM / TurboRPM 0-1 |
 | `+0x84` / `+0x88` / `+0x8C` | int / float / float | engine: gear / GearRatio (negative in reverse) / TransmissionRPM |
-| `+0x90` / `+0x91` | u8 | engine MissedShift / exhaust Backfire (behaviour unconfirmed) |
+| `+0x90` / `+0x91` | u8 | engine MissedShift / exhaust Backfire, 1 for one frame when the exhaust should pop (offline only; when it pops: [23.12](23-sound-banks.md#what-the-game-sends-an-engine)) |
 | `+0xC8` | u64 | Studio EventInstance handle (low 32 bits used) |
 | `+0x148`..`+0x198` | | the parameter handles |
 

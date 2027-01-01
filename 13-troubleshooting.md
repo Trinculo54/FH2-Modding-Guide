@@ -21,7 +21,7 @@ Most problems are explained in a log before anyone has to open a debugger. Read 
 | `<Azimuth folder>\fh2-mods\platform-logs\platform-<session>.log` | Platform | A copy per session, the newest 20 kept. Use it when the game was started twice. |
 | `<Azimuth folder>\fh2-mods\crashes\crash-<date>-<time>.txt` and `.dmp` | Platform's crash filter | The crash report and minidump. The ten newest are kept. |
 | `<Azimuth folder>\fh2-mods\platform-session.json` | Platform | Session id, mods and versions, and `state`: `running` or `crashed` (with the report's name). |
-| `<Azimuth folder>\FH2_ExtraOptions.log` | Extra Options | Line 1 is the version, line 2 the status (`OK:`, `REFUSED:`, `DISABLED:`, `INACTIVE:`), then the settings and `FILES:`, `MODS:`, `PLUGINS:` lines. No timestamps. |
+| `<Azimuth folder>\FH2_ExtraOptions.log` | Extra Options | Line 1 is the version; the status line (`OK:`, `REFUSED:`, `DISABLED:`, `INACTIVE:`) is line 3 from 0.7.0 and line 2 before; then the settings and `FILES:`, `MODS:`, `PLUGINS:` lines. No timestamps. |
 | The mod's own log | Each mod | For example `fh2-mods\WreckingBall.log`, `fh2-mods\Achievements\Achievements.log`, `fh2-radio\bridge.log`. |
 | `fh2-mods\platform-cars-missing.txt`, `platform-eo-packs.txt` | Platform (car packs) | Cars a save needs that are gone, and whether packs got in with Extra Options (`in` or `lost`). |
 
@@ -58,19 +58,22 @@ brackets. The lines that answer most questions:
 | SQLite errors after a mod's name | One of that mod's `add_sql` statements failed, and only that mod's changes were rolled back. |
 
 `wait_for_code` also logs when it gave up waiting for Extra Options (20 s after the game was mapped). If you see
-that line, Extra Options' log for this launch never reached a status line.
+that line, Extra Options' log for this launch never reached a status line, or the platform is older than 2.10.1 and
+Extra Options is 0.7 or later: those platforms look for the status on line 2, where 0.7 no longer has it. Every hook,
+pop-up and HUD layer then starts 20 s late on every launch. Update the platform to 2.10.1.
 
 ### Extra Options' status line
 
-Line 2 of `FH2_ExtraOptions.log` decides everything. Extra Options checks every one of its sites (352 in 0.6.0)
-before writing anything, and applies all of them or none.
+One line near the top of `FH2_ExtraOptions.log` decides everything: line 3 from 0.7.0, line 2 before. Look for how it
+starts, not for its number. Extra Options checks every one of its sites (403 in 0.7.1) before writing anything, and
+applies all of them or none.
 
-| Line 2 | Cause | Fix |
+| Status line | Cause | Fix |
 |---|---|---|
 | `OK: requested tweaks applied in memory.` | Working. | |
 | `REFUSED: unexpected loaded bytes at <site>. No patches applied.` | Something changed one of its sites before it checked: a mod that hooked before `wait_for_code`, or (under Proton) a platform older than 2.9.0. | Hook only after `wait_for_code`; update the platform. |
 | `REFUSED: invalid INI section, option, or value.` | An unknown key, section or value in `FH2_ExtraOptions.ini`. | Remove it. Mods must never add keys to EO's ini. |
-| `REFUSED: INI must use UTF-8 or ASCII, not UTF-16.` | The ini was saved as UTF-16. | Save it as UTF-8 or ASCII, under 8 KB. |
+| `REFUSED: INI must use UTF-8 or ASCII, not UTF-16.` | The ini was saved as UTF-16. | Save it as UTF-8 or ASCII (and under 8 KB for EO 0.6.x). |
 | `REFUSED: executable differs from the supported FH2 build outside the known patch ranges.` / `unsupported executable size.` | The exe on disk was patched by something EO doesn't know. | Restore the original exe. |
 | `REFUSED: unsupported Azimuth build` | Each Azimuth version needs a matching Extra Options. | Update Extra Options. |
 | `DISABLED: no memory changes made.` | `[Global] Enabled=0`. | |
@@ -123,10 +126,12 @@ this chapter, but full addresses don't.
 | Same, with "It crashed while starting (exception 0x...)" | A crash inside `fh2mod_init` (caught by the platform). | Check the exception in `platform.log`. Keep `fh2mod_init` short and move slow or risky work to your own thread. |
 | Red row "Windows couldn't load it (error N)" | A missing dependency DLL (for example `winsqlite3.dll` under Wine), or a 32-bit or debug-runtime build. | Link statically (`-static`), compile SQLite in, and check imports with `llvm-objdump -p`. |
 | Title screen says "Old FH2 Mod Platform: reinstall <Name>" | The installed platform is older than the mod's `platform_version`. | Reinstall from the mod's zip, or update the platform. Mods should register first and check the API version afterwards, so this line appears instead of silence. |
-| Extra Options refused (line 2 `REFUSED:`) | See the table in 13.1. Most often a mod hooked game code before EO had checked it. | Hook only after `api->wait_for_code(...)`. Plugins and other loaders must also wait for EO's status. |
+| Extra Options refused (its status line says `REFUSED:`) | See the table in 13.1. Most often a mod hooked game code before EO had checked it. | Hook only after `api->wait_for_code(...)`. Plugins and other loaders must also wait for EO's status. |
 | A mod works but one feature is off, log says "game code doesn't match" | Another mod or Extra Options already changed those bytes, or the exe isn't the 24 Nov 2015 build. | Expected behaviour: the feature stays off rather than crashing. To share a site, see 13.4. |
 | **No MODS tab** in the pause menu | Extra Options too old for this Azimuth, or `EnableMediaOverrides=0`; the platform isn't loaded at all (no `platform.log`); before platform 2.9.0, another mod had `set_file`d a page the platform owns; or the pause-menu code didn't match. | Update Extra Options and keep `EnableMediaOverrides=1`. On Azimuth 1.0.3 or later the platform must be loaded as `DWrite.dll` (platform 2.7.4+). If only the pause-menu code differs, Settings > MODS still opens a stand-in list. |
 | No `platform.log` at all | Azimuth 1.0.3+ loads only `DWrite.dll`, and an old zip shipped only `d3dcompiler_47.dll`; or Wine ignored the DLL. | Install a platform that ships both names (2.7.4+). Under Wine add `dwrite=n,b` (or `d3dcompiler_47=n,b`). |
+| **MODS and Exit Game tiles have pictures but no text**; hooks and pop-ups come 20 s late | Extra Options 0.7 with platform 2.10.0 or older. | Platform 2.10.1. Check that no other mod's zip put an older one back. |
+| **No Extra Options mod loads**, log says `MODS: layout failure; loader disabled; Windows error=183` | A `loadorder.txt` in both `mods\` and `mods\Forza Horizon 2\`. | Keep the one in `mods\Forza Horizon 2\`, move the other away. |
 | **Text, database or file changes don't show** | Nothing reads `mediaoverride`: Extra Options with `EnableMediaOverrides=0`, or Azimuth 1.0.1+ without EO and a platform older than 2.7.3. | Turn the EO setting on, or update the platform. |
 | | The change was made after `fh2mod_init` returned. The game reads string tables, the database and most files once at start. | Make string, SQL and `set_file` calls inside `fh2mod_init`. Later ones show from the next launch. |
 | | The mod reads its file back from a hard-coded `mediaoverride`. On Azimuth 1.0+ without EO, platform 2.9.0 writes to the Azimuth folder's own layer (`data\titles\1A96545B\tmp\fh2-platform\media`). | Use `set_file` and `override_root()`; never hard-code `mediaoverride`. |
@@ -150,7 +155,8 @@ this chapter, but full addresses don't.
 | Extra Options missing after tidying folders | `winmm.dll` moved into `mods\` isn't loaded by Azimuth 1.0.4. | Keep it next to `azimuth.exe`. |
 | A mod page's layout comes out wrong (centred, 550 wide, stock menu style) | Extra Options rewrites pages whose `x:Class="..."` text matches a stock page exactly. | Write `x:Class =` with a space on your own pages. |
 | Non-ASCII letters show as spaces in a mod's page | The game's XAML reader decodes only named entities and lowercase-x hex references; decimal `&#243;` becomes a space. Files with no BOM are read as Latin-1. | Use `&#xf3;` or UTF-8 with a BOM. |
-| The game crashes when a mod's page opens | The page uses a resource key that doesn't exist in `UI.zip`. | Check every `StaticResource` against the page, the platform's converters and `App.xaml`/`AnthemApp.xaml` before shipping. |
+| The game crashes when a mod's page opens | The page uses a resource key that doesn't exist or is out of scope, or a value the reader can't read: an enum name not exactly right, `yes` for a bool, three numbers in a `Margin`, an unknown color name, the same `x:Key` twice. | Go through the [checklist in chapter 20](20-ui-pages.md#2011-checklist-a-page-that-wont-crash); the crash address often says which kind it was. |
+| Text on a mod's page is magenta | It has no style or color of its own, or its style didn't load. | Give it a style or a `Color` ([20.7](20-ui-pages.md#207-text-blocks-and-fonts)). |
 | A test build was replaced a minute after installing | A launcher that auto-updates (FH2MP's) saw an old version string. | Give test builds the current release's version. |
 | New log lines don't appear (FH2MP) | Its release log filter drops unknown prefixes. | Add the prefix to the filter. |
 
@@ -180,11 +186,13 @@ crash is still possible it says so. FH2MP issue numbers refer to github.com/Char
 | In `game+0x922350` (`0x140922350`) | `SetRemotePrediction` virtual with a player who had left | The player object was gone. FH2MP issue #345. | Instruction hook at `game+0x9224DD` skips. |
 | `game+0x2D8EA4` (`0x1402D8EA4`) | A component lookup | Bad component. FH2MP issue #146. | Guard at `game+0x454F20`. |
 | `game+0x21F44D` (`0x14021F44D`) | A cinematic's `call [rip+slot]` | Null target. FH2MP issue #43. | Null check. |
+| `game+0x107FC92` (`0x14107FC92`), reading address 8 | Presentation work asked for while the drawing queue has no open list, between two frames | Seen two ways: a mod rebuilding a car or calling a `...Deferred` proxy from its own thread, and a cinematic that held the player's car in a recording being unloaded with another loaded in the next frame. | Call from a thread that normally posts there ([24.10](24-live-changes.md#the-drawing-queue-is-closed-between-frames)), and let one cinematic run on instead of reloading frame to frame ([19.16](19-cinematics.md#1916-what-goes-wrong)). |
 | In `game+0x1031E40` (`0x141031E40`) | `CCamAnimPlayer` (vtable `0x142E779D8`) | FH2MP issue #479. | Guard. |
 | Freed memory, called from `game+0x783E7E` (`0x140783E7E`) | The speedometer (`UpdateGauges`, `game+0xAD6070`) | Another mod's hook left a relay that was later freed; 26 reports. | Check the target is still mapped before the call, and check rarely (13.5). |
 | `game+0x1385BFB` (`0x141385BFB`) | Secondary-view visibility on a custom track | `ExecuteCommandList` object/device mismatch. | Not solved; avoided. |
 | `game+0x37DB` (`0x1400037DB`, inside the game's built-in zlib inflate, `game+0x3268`-`0x487A`) | Streaming a track's GeoChunks | Chunk entries inserted mid-chunk or appended without their own group: an inflate crash. | Rebuild chunks whole ([chapter 10](10-file-formats.md)). |
 | `game+0x3B94F0` (`0x1403B94F0`) area | Slow starts | Patching before that code section was mapped. | Wait for every executable section (`wait_for_code`). |
+| `game+0x12DCDA3` (`0x1412DCDA3`) | A live car rebuild, a write to `0x8` | Two threads built one car's setup at once; they share one scratch area. | One taker per request, and only on the step of the player's world: [24.10](24-live-changes.md#one-request-two-takers). |
 
 ### Crashes and stops without one address
 
@@ -196,6 +204,11 @@ crash is still possible it says so. FH2MP issue numbers refer to github.com/Char
 - **`bad_function_call`:** an injected row in the race set-up screen had an empty `std::function`. Every row needs a
   function.
 - **Forcing the "connected to Live" byte** (`CLobby+0xF0`) to 1 crashed the game. Patch the individual gates instead.
+- **A hook on a Windows file function that loses the error code.** Azimuth tells "this file isn't there" from a real
+  failure by `GetLastError`, and stops the game on a failure. One released mod hooked `GetFileAttributesW` and wrote a
+  log line after a miss, which reset the error, so Azimuth stopped at the first missing file it looked for in a
+  platform folder (proven in game). Save `GetLastError()` straight after the original call, and `SetLastError` it
+  back last thing before you return.
 - **Exception `0xE06D7363` (a C++ exception), "string too long":** a prompt entity with `TitleStringID` set to
   `empty`.
 - **Track archives patched in too late:** the zip-scan patch at `game+0xFD1666` must land before loading starts, or
@@ -206,6 +219,9 @@ crash is still possible it says so. FH2MP issue numbers refer to github.com/Char
 - **Engine sound:** polling an engine group's channel group from outside its update; the upgrade screen frees it.
 - **Particles:** a `ParticleInstances.particlebin` with the wrong record size (FH2's 2.1 records are 100 bytes). The
   parser hashes a wild pointer.
+- **The game stays on its first loading picture, with no crash file and no log line:** an edited effect bank (`.fxb`)
+  in which an effect's memory size at `+0x18` is too small
+  ([18.4](18-particles.md#the-memory-size-at-0x18-or-why-the-game-hangs)). Proven in game.
 - **XAML:** a page that uses a resource missing from `UI.zip` crashes when it opens.
 - **clang SEH:** a `__try` that only wraps a plain load doesn't protect it. clang covers only calls inside `__try`,
   and treats `memcpy` as an intrinsic that can't fault, so at `-O3` the `__except` was optimised away and a read of a
@@ -303,6 +319,14 @@ Method lessons that cost real time when ignored:
 
 - Compare old and new code in alternating 15-second turns in one session, not across two sessions.
 - Count calls as well as time.
+- **Turn v-sync off before timing anything.** With it on, a frame lasts a whole number of screen refreshes: on a
+  144 Hz screen 6.94 or 13.89 ms and nothing between. A change that saves half a millisecond then shows as nothing,
+  or as a jump of half the frame.
+- **Check that what you measure really ran.** One shader test compared the game's shaders with themselves for a whole
+  session, because Azimuth had built its pipelines before the mod's hook was in. The two sides still came out 0.2 to
+  2.9% apart: that is the noise to beat.
+- Don't compare frame rates across two sessions, even at the same place: runs have differed by 10 to 20 fps with
+  nothing changed.
 - A sampler only sees the thread it samples.
 - Quit launchers fully (from the tray) between A/B runs. An environment kill switch set in a shell window lived on in
   a launcher process, and three runs tested the wrong thing.
@@ -357,6 +381,15 @@ Other findings:
   at 1440p with 4x MSAA, GPU time fitted roughly 5-7 ms plus about 6 ms per million main-view triangles plus about
   1 ms per million shadow-cascade triangles. Draw calls cost almost nothing, so more, smaller tiles with LOD bands
   beat fewer big meshes.
+- **Shaders cost more under Azimuth than on the console.** It translates every console multiply into four
+  instructions, to keep the console's rule that zero times anything is zero. Rewriting those where the inputs are known
+  to be ordinary numbers cut pixel shader time to 76-79% of the original with bit-identical output on an RTX 3070
+  (offline only). In game it took 10 to 11% off the frame time, measured with v-sync on, so treat that as a rough
+  figure.
+- **Geometry can end up in slow memory.** Azimuth keeps the game's vertex and index data in heaps the processor can
+  write. Past about 1 GB they land in system memory, and the graphics card then reads them across the PCIe bus
+  (proven in game on one PC: about 25 MB a frame, nearly all of it vertices and shader constants).
+- **Constants are bound a lot:** about 10,000 constant buffer binds a frame, 5,100 different buffers.
 
 ## 13.6 Techniques that worked, and ones that failed
 
@@ -462,7 +495,7 @@ Worked:
 Failed:
 
 - **Writing `CCamFree+0x1A0`:** overwritten every update. Free cameras don't move while paused.
-- **Linear cinematic keys:** visible wobble; use user tangents.
+- **Linear cinematic keys:** visible wobble; use user tangents ([19.6](19-cinematics.md#tangents)).
 - **Cinematic files created after the mount:** never seen. Serve them from `fh2mod_init`.
 - **Engine sound under `SetGameSpeed`:** not slowed with the picture.
 - **Two sound names pointing at copies of one bank:** FMOD sees duplicate events and the second car is silent.

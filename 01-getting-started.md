@@ -71,6 +71,7 @@ at (`[title-1a96545b] folder=` in `<Azimuth>\data\azimuth.ini`, a UTF-16 file).
 | `<Azimuth>\data\titles\1A96545B\saves\` | saves, as numbered revisions. **Mods never write here.** |
 | `<Azimuth>\data\titles\1A96545B\tmp\` | the game's `T:\`. Platform 2.9.0+ keeps its own layer in `tmp\fh2-platform\media\` |
 | `<Azimuth>\fh2-mods\` | platform mods (`*.dll`), `platform.log`, crash reports, the platform's records |
+| `<Azimuth>\fh2ff-mods\`, `fh2ff-cars\` | the same for Forza Horizon 2 Presents Fast & Furious (platform 2.10.0+); FH2 mods don't load there ([chapter 2](02-platform.md#fast--furious)) |
 | `<Azimuth>\FH2_ExtraOptions.ini` / `.log` | Extra Options' settings and log |
 | `<Azimuth>\mods\Forza Horizon 2\<mod>\` | Extra Options mod packages and their plugins (EO 0.4.5+) |
 

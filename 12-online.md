@@ -26,9 +26,14 @@ It has four parts:
 | Game server (Go) | A UDP server that relays the game's own network traffic and FH2MP's side channels (12.6). |
 | Encore Launcher | Starts the game with FH2MP's options, keeps the shim up to date and carries the in-game Guide overlay. |
 
-The supported set-up for FH2MP 1.5.1 is Azimuth 1.0.4, Extra Options 0.6.1, FH2 Mod Platform 2.9.1, plus two
-community mods: a horn mod and an in-game menu mod, which FH2MP now requires. FH2MP's launcher also installs the
-platform and Achievements, so a platform change reaches every FH2MP player.
+The supported set-up for FH2MP 1.5.4 (December 2026) is Azimuth 1.0.4, Extra Options 0.6.1, FH2 Mod Platform 2.9.2,
+plus two community mods: a horn mod and an in-game menu mod, which FH2MP now requires. FH2MP's launcher also installs
+the platform and Achievements. Two things follow for your mod:
+
+- **An FH2MP player can be on an older platform than your zip ships.** The launcher installs the version it was made for
+  (2.9.2, API 11), and its repair puts that version back. Guard every newer call with `api->api_version >= N`.
+- Extra Options 0.7 isn't the build FH2MP 1.5.4 was made for, and the launcher replaces a `winmm.dll` it doesn't know.
+  Test an online mod against Extra Options 0.6.1.
 
 ### What Azimuth does to online calls
 
@@ -65,7 +70,8 @@ FH2MP makes well over a hundred changes to the game, and a few habits keep that 
 ## 12.2 How a mod knows it is online
 
 The FH2 Mod Platform answers this for you from API 9 (platform 2.8.0). The rules below are for platform 2.9.0 and
-later; see [chapter 2](02-platform.md) for the API in general.
+later, and hold unchanged in 2.10.1; see [chapter 2](02-platform.md) for the API in general. Forza Horizon 2 Presents
+Fast & Furious has no FH2MP, so nothing is ever online there.
 
 ### What counts as online
 
@@ -222,6 +228,10 @@ fairness, or they make two players see two different worlds.
   id 21). A mod that makes collisions harder or softer changes your car's reaction only.
 - **The Free Roam lobby and its events look alike.** The event context reads 3 for both, so a client can't tell
   them apart by itself; FH2MP asks the server. Don't base an "is this a race?" rule on that value alone.
+- **Car Ids can differ between players.** A car pack's cars get their `Data_Car` Id on each install, so the same car can
+  be 3004 for one player and 3011 for another. Send and store the car's `key` from `car_info` (API 13, platform 2.9.4)
+  instead; it is the same everywhere. See
+  [chapter 2](02-platform.md#which-car-car_info-and-player_car_id).
 - **Pausing doesn't pause online.** The world keeps running while a player is in the pause menu (12.7).
 
 ## 12.4 How FH2's networking works
@@ -287,7 +297,8 @@ The game also asks for a session template every 30 s and gets "not found". That 
 
 ### Sessions, invites and matchmaking
 
-FH2 kept its developer network switches in the options singleton at `game+0x34AF7D0` (`0x1434AF7D0`). FH2MP sets
+FH2 kept its developer network switches in the options singleton at `game+0x34AF7D0` (`0x1434AF7D0`; all the switches and
+how a mod sets one are in [24.3](24-live-changes.md#243-the-developer-switches)). FH2MP sets
 these:
 
 | Offset | Option |
@@ -349,8 +360,8 @@ every player.
 
 ### Event options: a real extra row in race set-up
 
-This is in FH2MP's `develop` branch, not yet in a release. It shows how to add a working row to a stock set-up screen,
-which other mods may want too (a "modded cars" host option uses the same technique).
+FH2MP 1.5.0 shipped a row made this way: "Modded cars" (Not allowed or Allowed) in the leader's Event Options. It shows
+how to add a working row to a stock set-up screen, which other mods may want too.
 
 | Piece | Address | Notes |
 |---|---|---|
@@ -635,11 +646,14 @@ the platform's crash reports.
 
 ## 12.10 Other games
 
-Azimuth runs more than FH2: Forza Horizon 3, Forza Motorsport 5 and Forza Motorsport 6, each mapped at
-`0x140000000`. That matters to online code and to the platform:
+Azimuth runs more than FH2: Forza Horizon 2 Presents Fast & Furious, Forza Horizon 3, Forza Motorsport 5 and Forza
+Motorsport 6, each mapped at `0x140000000`. That matters to online code and to the platform:
 
-- **FH2 Mod Platform 2.8.0 and later leave other Forza games alone.** `game_base` returns NULL for anything but FH2,
-  so check it for NULL before using it.
+- **FH2 Mod Platform 2.10.0 and later also serve Fast & Furious**, with its own mods folder, `fh2ff-mods`. Your FH2 mod
+  never loads there unless a player copies it over, and then its hooks are refused. See
+  [chapter 2](02-platform.md#fast--furious).
+- **The platform leaves every other Forza game alone** (2.8.0 and later). `game_base` returns NULL there, so check it for
+  NULL before using it.
 - **Earlier tests** ran the platform in FM5 and FM6 with a new offset: replacing files through `mediaoverride` worked;
   the Mods page did not.
 - **The FH3 Mod Platform** is a community fork of FH2 Mod Platform 2.8.0 for Forza Horizon 3. Its API versions 10 to
@@ -647,7 +661,6 @@ Azimuth runs more than FH2: Forza Horizon 3, Forza Motorsport 5 and Forza Motors
   `0x5B16ECCA`). An FH2 mod does not run there unchanged.
 - **Identity is per game.** FH2MP's identity change is scoped to FH2, so FH3, FM5 and FM6 saves keep their own ids.
   Anything you hook in `azimuth.exe` should be scoped the same way.
-- Whether the FH2 platform itself will support other games is undecided.
 
 Content from other games can still be useful as reference: FH5's `UI.zip` is a plain zip, and its quick-chat XAML was
 read as a guide for the name-tag box above, though none of it is shipped.

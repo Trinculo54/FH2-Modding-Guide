@@ -99,9 +99,14 @@ simulation restarts.
 | rotation rows right, up, forward (3 vec4) | `dyn-0x380` | `0x1412CBEB0` (`+0x2E0`); row 2 is forward |
 | velocity (vec4) | `dyn-0x350` | `0x1412CDCF0` (`+0x288`); SetVelocity `0x1412E3CF0` (`+0x290`) |
 | angular velocity, world (vec4) | `dyn-0x340` | `0x1412C5C90` (`+0x2B8`); SetAngularVelocity `0x1412DD910` (`+0x2C0`) |
-| engine speed / redline | `dyn+0x148` / `dyn+0x1CC` | `0x1412C8050` |
-| gear (u8) | `dyn+0xAA1` | `0x1412C7CF0` |
+| engine speed (rad/s) | `dyn+0x148` | `0x1412C8050` |
+| redline / end of the torque curve (rad/s) | `dyn+0x1C8` / `dyn+0x1CC` | `0x1412C8200` / `0x1412C8120` (both return rpm) |
+| gear (u8: 0 reverse, 1-8, 9 neutral), as the gearbox uses it | `dyn+0xAA0` | `0x1412C71D0` (`+0x198`) |
+| a second gear byte with a getter of its own; how it differs isn't known | `dyn+0xAA1` | `0x1412C7CF0` (`+0x798`) |
 | controls | `dyn+0xDF8` | `0x1412CBEF0` |
+
+More live numbers (speed, boost, tire heat and slip) and their units are in
+[21.11](21-car-physics.md#2111-reading-a-cars-live-numbers).
 
 Prefer calling the setters to writing the fields: the physics keeps derived state the setters update.
 
