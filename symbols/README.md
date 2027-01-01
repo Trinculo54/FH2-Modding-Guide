@@ -165,7 +165,7 @@ and each line says why:
   name is certain; only the method is the guess. Most are the reflection system's helpers (`Construct?`,
   `Destroy?`, `GetValue?`, `SetValue?`, `Invoke?`, `ToString?`), the UI library's `GetType?` and `IsType?`,
   and the state machine's `Enter?`. The UI library follows WPF closely, so WPF's names are used where a slot
-  behaves like WPF's method (`MeasureOverride?`, `CreateInstanceCore?`).
+  behaves like WPF's method (`GetNaturalDurationCore?`, `CreateInstanceCore?`).
 - **`names-guess.txt`:** single functions, starting with the ones the rest of the game calls most. Here the
   class can be a guess too, and two are made up because the exe has no name for them (`RTTI::Value`,
   `RTTI::TypeHandle`); the file says so.

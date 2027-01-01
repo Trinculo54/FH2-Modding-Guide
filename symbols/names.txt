@@ -110,7 +110,6 @@
 0x0FDBF80 CSkidMarks::UpdateWheel
 0x0FD8AD0 CSkidMarks::GetStrength
 0x0FD8C00 CSkidMarks::GetWidth
-0x0FDD6C0 CSkidMarks::AddPoints
 0x0FDACE0 CSkidMarks::GetTextureColumn
 0x0FD9E50 CSkidMarks::FadeOldest
 0x36EA598 g_FxStudioManager
@@ -124,9 +123,7 @@
 0x04DA470 CutsceneComponent::IsReady
 0x04DA4B0 CutsceneComponent::IsUnloaded
 0x04DA6B0 CutsceneComponent::ReadCarRequirements
-0x04DB210 CutsceneComponent::UpdateLoad
 0x04D8100 CutsceneModule::UpdateRealTime
-0x04DFAB0 CutsceneModule::UpdateGameTime
 0x0976890 States::LoadCutscene::OnEnter
 0x0976A00 States::PlayCutscene::OnEnter
 0x0976C80 States::StopCutscene::OnEnter
@@ -159,7 +156,7 @@
 0x173AAB0 CinematicDirector::SetGameCamera
 0x173C7F0 CinematicCamera::ApplyToGameCamera
 0x173C910 CinematicCamera::ClampToLens
-0x173D9E0 CinematicDirector::UpdateCamera
+0x173D9E0 CinematicDirector_UpdateCamera
 0x1741180 Cinematic::Start
 0x1741480 Cinematic::FindObjectByPath
 0x1741930 CinematicObject::FindChildByName
@@ -281,7 +278,6 @@
 0x12D11E0 CCarDynamics::Init
 0x12DA510 CCarDynamics::RuntimeReInit
 0x12DA500 ICarDynamics::RuntimeReInit_thunk
-0x12D21C0 CAutomatedCarStats::InitGlobalShortShifts
 0x1046E00 ComputePI
 0x10499B0 CCarClassCalculator::ClassFromPI
 0x104C8D0 CCarClassCalculator::ShownPIFromPI
@@ -323,8 +319,6 @@
 0x0FD0CA0 CarLoading::LoaderThread
 
 ; Editing the world (chapters 6 and 22)
-0x0FACE90 CPresentationDeferred::SetModelInstanceHidden
-0x0FACF30 CPresentationDeferred::SetModelInstanceTransform
 0x1058920 SurfaceTypes_Load
 0x112BD80 PvsPatch_Apply
 0x1130C40 StreamedLightsManager::vf0
@@ -355,10 +349,6 @@
 0x133C740 TrackStreaming_OpenChunks
 0x133DE30 Track_Load
 0x133F0B0 TrackStreaming_ListsReady
-0x134DDA0 CTrackPresentation::SetModelInstanceHidden
-0x134DE90 CTrackPresentation_SetModelInstanceHidden_Deferred
-0x134DF60 CTrackPresentation::SetModelInstanceTransform
-0x134DFC0 CTrackPresentation_SetModelInstanceTransform_Deferred
 0x1357880 TrackStreaming_RequestLoads
 0x1358BE0 TrackStreaming_CountZones
 0x1358F20 TrackStreaming_Update
@@ -384,9 +374,6 @@
 0x1019B80 AudioEngineFmod_RegisterPlugins
 0x1B57470 hashlittle2
 0x020FE30 Turn10Saturator_Process
-0x02100B0 Turn10Saturator_GetDSPDescription
-0x020E2B0 ShapeEQComp_GetDSPDescription
-0x020F9F0 Turn10Compressor_GetDSPDescription
 0x1022240 StereoTransceiver_GetDSPDescription
 0x101EDB0 LoadAudioBanksXml
 0x101E7C0 LoadAudioGlobalsXml
@@ -422,12 +409,12 @@
 ; Switches, the database and live changes (chapters 7 and 24)
 0x0299950 CForzaCommandLineParameters::ParseArg
 0x0F6DD60 AppCommandLineParameters::ParseArg
-0x0F692B0 AppCommandLineParameters::AppCommandLineParameters
+0x0F692B0 AppCommandLineParameters::SetDefaults
 0x108F720 Database::CDatabase::Query
 0x108FA20 Database::CDatabase::PrepareAndRun
 0x0F75610 ForzaCar::LoadCar
 0x02A2B10 ForzaCar::RebuildPhysicsUnlessPlayer
-0x02E4190 ForzaSimulation::ApplyWeatherSwitches
+0x02E4190 ForzaSimulation_ApplyWeatherSwitches
 0x197AA70 ApplyTimeSwitches
 0x0342740 RenderSetupFromSwitches
 0x0F66560 AudioSetupFromSwitches
@@ -474,20 +461,12 @@
 0x10F0210 BindEngineSamplers
 0x2E7F300 g_SwatchbinFormatTable
 0x02A7700 ForzaCar::Update
-0x13A9C40 CarPresentation::SetDirtAmount
-0x13AB9D0 CarPresentation::SetMudAmount
-0x13AD8A0 CarPresentation::SetRubberAmount
-0x13AD430 CarPresentation::SetRainAmount
 0x13B8750 CarPresentation::SetWeather
-0x137D0C0 Presentation11::CarPresentation::ApplyDamage
-0x11ADEE0 CarScene::CarRenderModel11::ReadFromCarbin
 0x11A57F0 CarScene::CarRenderModel11::BuildDrawLists
 0x11B4FF0 CarScene::CarRenderModel11::SetUserColor0
 0x11B58E0 CarScene::CarRenderModel11::SetUserColor1
 0x122F650 WriteSavedPaint
 0x2EA8188 g_RimMaterialNames
-0x130D6F0 CPresentation::UpdateWeatherSettings
-0x130BFC0 CPresentation::SetIsInterior
 0x1975660 TimeOfDay::TimeOfDay
 0x197AAE0 TimeOfDay::LoadBanks
 0x197B7B0 TimeOfDay::SelectBank
