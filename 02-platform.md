@@ -7,7 +7,7 @@ for anyone writing a mod against it. It starts with the practical path (what the
 mod, when things happen), then goes through the API feature by feature, and ends with the reference
 tables, the rules and the sites you must leave alone.
 
-Everything here matches platform **v2.9.2 (API 11)**. Source and docs: <https://github.com/Trinculo54/fh2-mod-platform>
+Everything here matches platform **v2.10.1 (API 14)**. Source and docs: <https://github.com/Trinculo54/fh2-mod-platform>
 (`include/fh2mod.h`, `docs/api.md`, `docs/writing-a-mod.md`). If you write an Extra Options plugin instead,
 read [03-extra-options.md](03-extra-options.md); the two live side by side.
 
@@ -17,7 +17,8 @@ offset from wherever the exe is mapped; the absolute form assumes the usual base
 
 Contents: [what the platform is](#what-the-platform-is), [your first mod](#your-first-mod),
 [lifecycle and threads](#lifecycle-and-threads), [the API by version](#the-api-by-version),
-[feature by feature](#feature-by-feature), [fh2game.h](#named-game-addresses-fh2gameh),
+[feature by feature](#feature-by-feature), [Fast & Furious](#fast--furious),
+[fh2game.h](#named-game-addresses-fh2gameh),
 [rules](#rules-every-mod-must-follow), [what the platform owns](#sites-and-files-the-platform-owns),
 [releasing](#releasing-and-packaging), [doc corrections](#where-the-platforms-own-docs-are-wrong).
 
@@ -54,7 +55,7 @@ The copy that stood down writes `fh2-mods\platform-standby.log`. Line 1 of `fh2-
 tells you what runs:
 
 ```text
-FH2 Mod Platform 2.9.2 (API 11) in <Azimuth folder>
+FH2 Mod Platform 2.10.1 (API 14) in <Azimuth folder>
 loaded as DWrite.dll; d3dcompiler_47.dll stood down
 ```
 
@@ -64,11 +65,14 @@ loaded as DWrite.dll; d3dcompiler_47.dll stood down
 thread. Everything else happens on that thread, never under the Windows loader lock:
 
 1. Find the game's `Mount` folder (honouring `azimuth.exe --game=DIR`), rewrite `platform.log` and start
-   a session. If Azimuth was started for another game, load nothing.
+   a session. If Azimuth was started for another game, load nothing (from 2.10.0, for
+   [Fast & Furious](#fast--furious), load its own mods from `fh2ff-mods`).
 2. **Title gate (2.9.0):** when `azimuth.ini` lists other titles and the launcher shows, wait for the
    player's pick. Another game: no mod loads. FH2: carry on, holding Azimuth at the game's start until
    every `fh2mod_init` has returned (at most 2 minutes).
-3. List `fh2-mods\*.dll`, **sorted by file name**, and load each one the player hasn't turned off. A DLL
+3. List `fh2-mods\*.dll`, **sorted by file name**, and load each one the player hasn't turned off. From
+   2.10.0 the DLLs that ask to [start first](#changing-something-the-game-does-as-it-starts) go through steps
+   3 and 4 before the others are loaded. A DLL
    without an `fh2mod_init` export is a *pre-platform mod*: loaded later, once the game is known to be
    FH2, and it starts itself from `DllMain`.
 4. Call each `fh2mod_init` in that order, one after another, inside SEH.
@@ -220,6 +224,8 @@ The game reads string tables, the database and most media files **once at start-
 | `add_setting`, `add_page`, `add_title_entry`, `add_hotkey`, `add_page_text` | shows this session | shows next launch, or refused |
 | `add_translation`, `ui_uses`, `request_save_snapshot`, HUD/pad `add_layer` | works | refused or too late to matter |
 | `set_page_rows`, `set_setting`, `show_toast`, hooks | any time | any time |
+| `set_page_tile_icon`, `at_code_ready` | works | refused: the pause menu is written once; the code is ready already |
+| `open_map`, `fast_travel` | too early | while driving in free roam |
 
 ### Waiting
 
@@ -229,10 +235,45 @@ The game reads string tables, the database and most media files **once at start-
 | `wait_for_code(ms)` | as above, plus Extra Options has finished patching | base or NULL | **required before hooking game code**; gives up waiting for Extra Options 20 s after mapping |
 | `wait_for_mods(ms)` | every `fh2mod_init` has returned | 1, or 0 | returns 0 at once from inside `fh2mod_init` (and logs it) |
 
-Extra Options patches about 130 sites all at once and refuses all of them if any one differs, so a mod
-that hooks early silently turns Extra Options off ([03-extra-options.md](03-extra-options.md)). Under the
+Extra Options checks about 400 places (403 in 0.7.1) and patches them all at once, and refuses all of them if
+any one differs, so a mod that hooks early silently turns Extra Options off
+([03-extra-options.md](03-extra-options.md)). `platform.log` says how the wait ended:
+
+```text
+hooks: game code is ready (Extra Options has applied its patches)
+```
+
+The other ending, "didn't say it had finished within 20 seconds of the game being mapped; going ahead", means
+every mod hooked 20 s late. Platforms up to 2.10.0 always end that way with Extra Options 0.7, whose log has
+its status on another line; 2.10.1 reads it. So with Extra Options 0.7, ship and install 2.10.1. Under the
 title gate `fh2mod_init` already runs with the game mapped. Under Proton the exe is mapped at another base
 and pointers are relocated: always use the returned base.
+
+### Changing something the game does as it starts
+
+Every mod's `wait_for_code` returns at the same moment, and their hooks then queue up for half a second or
+more while the game already runs. That is too late for a change to something the game builds within a second
+of starting, such as its intro. API 14 has two tools for it:
+
+```cpp
+FH2MOD_START_FIRST                       // at file scope, in one source file
+
+static void first_hooks(void* game, void*) {     // the platform's own thread; keep it short
+    // make and enable the hooks that can't wait
+}
+
+// in fh2mod_init
+if (api->api_version < 14 || !api->at_code_ready(mod, first_hooks, nullptr))
+    start_my_thread();                   // wait_for_code there, then do the same
+```
+
+- `at_code_ready` calls `fn(game, user)` once, before any `wait_for_code` returns, so every other mod waits
+  for it. It returns 0 when the code is ready already: do the work after `wait_for_code` then. A crash in
+  `fn` stops that one only.
+- `FH2MOD_START_FIRST` exports `fh2mod_early`, which makes the platform load your DLL and call its
+  `fh2mod_init` before it even loads the other mods. Older platforms ignore it. It is not a promise: a DLL on
+  a slow drive, or one an antivirus is scanning, can still be late, so check `at_code_ready`'s answer.
+- Use them only for a change that really is too late otherwise.
 
 ### Which thread runs your callback
 
@@ -240,6 +281,7 @@ and pointers are relocated: always use the returned base.
 |---|---|
 | `on_change`, `on_slide`, page `on_open` / `on_select` / `on_button` / `on_slot`, title `on_press` / `on_choose`, message box `on_choose`, hotkey `on_rebind`, page text `get` | the game's UI thread |
 | hotkey `on_press` | the platform's hotkey thread |
+| `at_code_ready` function, HUD canvas `xaml_again` | a platform thread |
 | command handlers | the platform's command thread |
 | pad layer `on_press` | a platform thread |
 | `hook_instruction` callback, detours | whichever game thread runs the code |
@@ -279,14 +321,14 @@ newer than API 1, so a player on an older platform gets a log line, not a crash.
 | 9 | 2.8.0 | `add_title_entry`, `title_started_by`; `offline_only`, `playing_online`; `FH2_SETTING_CHOICE`; `add_hotkey`; `add_command`; `session_id`, `session_log_path`; `request_save_snapshot`; `add_dump_memory`; `include/fh2game.h` |
 | 10 | 2.9.0 | `game_language`, `language`, translations (`add_translation`, `tr`, `tr_plural`, `set_string_tr`, `format_number`, `format_date`), `set_setting_text`, `set_mod_description`; UI templates (pop-ups, tips, message boxes, page help and hints, UI sounds); car packs; HUD and pad layer interfaces |
 | 11 | 2.9.1 | page texts: `add_page_text`, `page_text_changed`; choice rows up to 100 choices; HUD canvas (HUD interface 3); pad layer 2 |
+| 12 | 2.9.3 | `close_menus`, `set_page_tile_icon`, `open_map`, `fast_travel`; 128 page slots (16 before); the View and Menu buttons on own-design pages; the FORZA HUB tile; `no_back` message boxes; HUD interface 4 |
+| 13 | 2.9.4 | `car_info`, `player_car_id`; for car packs the Modded category, wheel spacers, upgrade and maker names, garage cameras |
+| 14 | 2.10.0 | `game`, `game_offset`, `read_game_file`, `at_code_ready`, `FH2MOD_START_FIRST`; [Fast & Furious](#fast--furious) |
 
-2.9.2 is a fix release with the same API 11: car packs with Extra Options now answer file lookups from a
-per-pack list instead of the disk, which removes a stutter.
-
-Point releases in between (2.7.1 to 2.7.4) fixed things every mod depends on; see
+Point releases in between (2.7.1 to 2.7.4, 2.9.2, 2.10.1) fixed things every mod depends on; see
 [Releasing and packaging](#releasing-and-packaging) for why you should never ship an old one.
 
-Two ways to guard a newer call:
+The rule is `api->api_version >= N`, where N is the API a call came in. Two ways to write the guard:
 
 ```cpp
 if (api->api_version >= 9) api->add_hotkey(mod, &hk);   // by version
@@ -333,6 +375,10 @@ api->set_file(mod, "UI/Controls/HUDSpeedometerControl.xaml", xaml, xaml_len);
   the database can't be replaced whole.
 - `clear_file(mod, path)` deletes your override (NULL = all yours). Files left by a removed mod are
   cleaned up about 15 s after start.
+- To edit a game file rather than replace it, start from the game's own copy. From API 14
+  `read_game_file(mod, "UI.zip", "Controls/HUDRadioControl.xaml", buffer, size)` copies a file out of one of
+  the game's media zips as shipped, not as mods changed it, and returns its whole size (0 when it isn't
+  there; pass a NULL buffer to ask the size). Any thread; it reads the disk.
 
 **Where the files go.** The game reads `mediaoverride`, then `mediapc`, then `media`. With Extra Options
 loaded and `EnableMediaOverrides=1`, Extra Options mounts those folders and the platform writes to
@@ -349,7 +395,8 @@ online; `set_file` ones can. Details of the volumes and priorities are in [04-ga
 
 ### The game database
 
-`media\Stripped\gamedbRC.slt` is a plain SQLite file of about 290 tables, read once at start. Change it
+`media\Stripped\gamedbRC.slt` is a plain SQLite file of about 290 tables, read once at start and kept in memory
+([24.7](24-live-changes.md#247-the-database-in-memory) is about changing that copy while the game runs). Change the file
 only through `add_sql`:
 
 ```cpp
@@ -497,9 +544,24 @@ if (api->api_version >= 8) {
   from any thread; styles are normal, dim and heading (orange), and `value_alert` makes a value red.
 - `on_button` gets A, B, X, Y, LB and RB and returns `FH2_PAGE_IGNORED`, `HANDLED`, `HANDLED_SELECT` or
   `HANDLED_BACK`.
-- **Own-design pages** (`set_page_xaml`) have 16 integer slots for bindings (`{Binding FH2Mod_Slot_<n>}`,
-  converters `FH2Mod_ShowIf`, `FH2Mod_ShowIfHidden`, `FH2Mod_HideIf`). `tile = "Achievements"` puts a
-  page on the Achievements tiles; one mod per tile, and the Achievements mod owns that one.
+- **Own-design pages** (`set_page_xaml`) have 128 integer slots for bindings (`{Binding FH2Mod_Slot_<n>}`,
+  converters `FH2Mod_ShowIf`, `FH2Mod_ShowIfHidden`, `FH2Mod_HideIf`). Before API 12 there were 16: slots
+  16 to 127 return 0 on an older platform. Their `on_button` also gets the View button
+  (`FH2_BUTTON_VIEW`) and the Menu button (`FH2_BUTTON_MENU`) from 2.9.3; name them in the help bar with
+  `local:ControllerButtonPanel.BackDescription` and `StartDescription`.
+- **Tiles.** `tile = "Achievements"` puts a page on the Achievements tiles, and from API 12
+  `tile = "ForzaHub"` puts one on the COMMUNITY tab's FORZA HUB tile (the PORSCHE tab's stays the game's).
+  One mod per tile, and the Achievements mod owns the first. A second mod is told so in the log, and its
+  page is still on its mod's page.
+- **The tile's icon (API 12).** `set_page_tile_icon(mod, page_key, "/ForzaUI;component/Textures/<...>.png")`
+  from `fh2mod_init`, after `add_page`, with a game texture or one you `set_file`. The path has to be under
+  200 characters, without `{ } " < > &`; NULL gives the game's icon back. It fills the tile, so a photo
+  works: make the title white with `set_page_tile_colors(mod, page_key, 0, 0xFFFFFFFF)` (a background color
+  would tint the picture).
+- **Updating a page that is up (2.9.3).** `set_page_slot` shows at once from `on_slot` and from a message
+  box's `on_choose` over the page, and at the game's next tick from your own thread. `focus_page_element`
+  works from `on_button`; from `on_open` or a box's `on_choose` it is kept until the next button press,
+  which goes no further.
 - From 2.9.0 the platform checks your XAML first: every resource key must exist on every page or be your
   own, and every image must be a game texture or a file you `set_file` first. A page that crashed the game
   is left out next session until the DLL changes.
@@ -516,6 +578,37 @@ in [04-game-data.md](04-game-data.md).
 the UI thread and `page_text_changed` asks for a re-read. The first use is the name tag over other cars
 (`UI\Scenes\Anthem\AR_OpponentLabel.xaml`, one page object per car). The game keeps every distinct text for
 the session, so use at most 256 per name: a fixed list of phrases, not a clock.
+
+### Leaving the menus, the map and fast travel
+
+API 12 lets a mod send the player somewhere.
+
+```cpp
+// a tile page's button: leave the whole pause menu and start something in the world
+static int on_button(void*, const char*, int button) {
+    if (button != FH2_BUTTON_A) return FH2_PAGE_IGNORED;
+    g_start_mode = 1;                                   // your own thread or hook picks this up
+    if (g_api->api_version < 12 || !g_api->close_menus(g_mod))
+        show_press_b_hint();                            // the page stays open
+    return FH2_PAGE_HANDLED_SELECT;
+}
+
+// a hotkey, while driving in free roam
+static void on_go(void*, const char*) {
+    static const float spot[3] = {6154.6f, 118.6f, -5935.6f};      // the festival hub
+    if (g_api->api_version >= 12) g_api->fast_travel(g_mod, spot);
+}
+```
+
+| Call | Does | Returns 0 when |
+|---|---|---|
+| `close_menus(mod)` | once your callback returns, the page leaves the whole pause menu and the player is driving, as the pause menu's own B does it | not called from a **tile** page's `on_button` (or the `on_choose` of a message box over it), or the pause flow couldn't be changed this session |
+| `open_map(mod)` | opens the game's map, as its map button does while driving | the map button's code didn't match this session |
+| `fast_travel(mod, at)` | takes the player's car to the road nearest `at` (x, y, z) with the game's own fast travel and loading screen | it couldn't be set up this session (logged) |
+
+`open_map` and `fast_travel` work from any thread, and only while driving in free roam: they run at the
+game's next free-roam update, and a request that hasn't run within 5 s is dropped. A return of 1 means asked
+for, not arrived. Coordinates are the game's world axes ([11-structures.md](11-structures.md)).
 
 ### Title-screen entries
 
@@ -648,9 +741,13 @@ static void on_snapshot(void*, const char*) {
 - **Declare what you use** with `ui_uses` in `fh2mod_init`. The platform hooks the game's notification
   only in a session where some mod declared pop-ups or tips; otherwise `show_toast` and `show_tip` return 0.
 - **Toasts**: title (28 characters), subtitle (45), icon, sound. One queue for all mods with a 5 s gap,
-  up to 4 waiting per mod; they wait through menus, replays and loading. Non-ASCII is folded to plain letters.
+  up to 4 waiting per mod; they wait through menus, replays and loading. From 2.10.0 the text reaches the
+  game as UTF-16, so every letter its fonts have shows; before, it was folded to plain letters, and
+  `[popups] WideText=0` in `platform-popups.ini` still does that.
 - **Tips**: one per mod per session, after some driving; the seen state is kept for you.
-- **Message boxes**: only from your page, setting or title callbacks; up to 99 choices plus Back.
+- **Message boxes**: only from your page, setting or title callbacks; up to 99 choices plus Back. For a box
+  that only says something (one choice, "OK"), set `no_back` (API 12) to leave the Back item out. B still
+  closes it, so handle `FH2_BOX_BACK`; an older platform ignores the member.
 - **Page help and hints** (`set_page_help`, `set_page_hints`, `show_page_hint`) and **sounds**
   (`play_ui_sound`: select, back, open, close, error, notify, ticks, shutter).
 - `ui_status(mod)` says whether pop-ups can show, whether the player turned them off, and whether the
@@ -724,16 +821,92 @@ fh2-cars\<pack>\
   `[car <MediaName>] name=, id=` per car.
 - In the SQL, write `{car:<media name>}` wherever the car's Id goes, never a number; part rows are
   `{car:X} * 1000 + n`. Ids (3000-8999) are given once and kept for good.
-- Packs need Azimuth 1.0 or later. They work **with or without Extra Options** (Extra Options 0.6.0
-  tested, with `EnableMediaOverrides=1`). In a fresh Azimuth folder they show from the second start.
+- Packs need Azimuth 1.0 or later. They work **with or without Extra Options** (with it, keep
+  `EnableMediaOverrides=1`). In a fresh Azimuth folder they show from the second start.
 - A pack is left out, with a reason in the log and on the MODS tab, when its car is already in the
   database, another pack adds the same car, its Ids are taken, or its SQL fails.
+- A new pack car never gets an Id that a turned-on Extra Options mod's `database.json` writes rows for. If
+  such a mod comes later, the pack car moves to a free Id, with the saves copied first (2.9.4; before, the
+  pack was left out).
 - If a car the save knows goes missing, the platform copies the saves to
   `fh2-mods\save-snapshots\car-packs-<session>\` first and shows a title-screen line and a red row.
 - Packs are off online.
 
+**What 2.9.4 added.** A pack made for these still works on an older platform if its SQL is written as below.
+
+| Thing | How a pack uses it |
+|---|---|
+| The **Modded** category | nothing to do: every pack car is in it as well as in its own category. Cars with `source` or `fh6` lines in `pack.ini` are also under Forza Horizon 6, Forza Horizon 5 or Forza Motorsport |
+| Wheel spacers | rows in `List_UpgradeCarBodyTrackSpacingFront` and `...Rear` (`Id`, `CarBodyId`, `Spacing` in meters, `IsStock`, `Level`, `Price`) become Front and Rear Track Width parts under Tires & Rims |
+| Upgrade names | `Name` and `Description` in `Upgrades` and `UpgradeTypes` as plain text; the platform makes the string keys |
+| A maker the game lacks | a `List_CarMake` row with `DisplayName` and `Profile` as text, and the two logo pictures |
+| Garage cameras | `garage_camera_big=` and `garage_camera_small=` in the car's `pack.ini` section, eight numbers each: `posx posy posz facex facey facez fov roll`. Without them a truck or bus is cropped in MY CARS |
+| Where a car came from | `base=` (the FH2 car it was built on), `fh6=` (its media name in the source game), `source=`, `source_id=`; `car_info` reads them |
+
+- **Ask before relying on one.** The table `Platform_Features` has a row for each of `upgrade names as text`,
+  `wheel spacers` and `maker names as text`. Create it yourself first, so the question isn't an error on an
+  older platform, and never add rows to it:
+
+  ```sql
+  CREATE TABLE IF NOT EXISTS Platform_Features (Name TEXT PRIMARY KEY);
+  UPDATE Upgrades SET Name = 'Race 7-Speed Transmission' WHERE id = 294
+      AND EXISTS (SELECT 1 FROM Platform_Features WHERE Name = 'upgrade names as text');
+  ```
+
+- **Never give a car a `MakeID` without a `List_CarMake` row.** A list grouped by make stops the game at the
+  first such car. Find an existing maker by its `ManufacturerCode`, not its Id.
+- Spacers borrow two part slots (the restrictor plate's and an electric motor's), so a car that uses those
+  parts can't have them. `platform.log` names each one left out.
+- Thumbnails and maker logos store color **premultiplied by alpha**. Straight alpha gives a bright ragged
+  edge.
+
+**A pack can bring single files instead of a whole car zip**, to change one of the game's own cars. Which copy
+the game then reads (proven in game):
+
+| The pack has | The game uses |
+|---|---|
+| a car's material or texture as a loose file, no zip of that car | the pack's loose file |
+| a car's model (`.carbin`) as a loose file, no zip of that car | the game's own: a model is only read from the car's zip |
+| the car's whole zip | the pack's zip |
+| the zip, and the same material loose beside it | the pack's zip |
+
+So a loose file beats the game's own zip, and the pack's zip beats both. Not tried: a texture in both places, a
+loose file in one pack with the zip in another, and zips other than cars'.
+
 The car data itself (rows a new car needs, zips, `zipmanifest.xml`, thumbnails) is in
 [04-game-data.md](04-game-data.md); `docs/car-packs.md` in the platform repo is the full reference.
+
+### Which car: car_info and player_car_id
+
+A pack car's Id can differ from one install to the next. API 13 gives every car a **key** that doesn't:
+
+```cpp
+// on your own thread, after wait_for_mods
+if (api->api_version >= 13) {
+    FH2CarInfo info{};
+    info.size = sizeof info;                       // required
+    int32_t id = api->player_car_id();             // 0 until the player has first driven
+    if (id && api->car_info(id, &info) >= 0)
+        save_best_lap(info.key, lap);              // "fh2:for_mustanggt_15", "fh6:bmw_m2comp_20", ...
+}
+```
+
+- `car_info` returns 1 for a pack's car, 0 for one of the game's own (or one another mod added with SQL), and
+  -1 for an unknown Id or while the database isn't built yet. It reads only what the platform keeps, so any
+  thread can call it.
+- **Use `key`, never the Id, for anything you keep or share**: lap records, a setting per car, an online
+  leaderboard. Keys are lower case: `fh2:<media>` for the game's cars; `fh6:`, `fh5:` or `fm:` with the
+  source game's media name for a converted car; `mod:<media>` for one made from a mod's car; `pack:<media>`
+  for the rest.
+- The other members: `from_pack`, `media`, `name`, `pack` (the folder), `game`, `source`, `source_media`,
+  `source_id`, `base` and `base_id` (the FH2 car it was built on).
+- `player_car_id` is noted as the game updates the player's car, so in menus and photo mode it is the last car
+  driven. It stays 0 in a session where the game's code didn't match (logged).
+
+A DLL that isn't a platform mod, such as an Extra Options plugin, can ask the same through the platform DLL's
+exports `fh2mod_car_info` and `fh2mod_player_car_id` (types `FH2CarInfoFn` and `FH2PlayerCarIdFn` in
+`fh2mod.h`): `GetProcAddress` on `DWrite.dll`, then on `d3dcompiler_47.dll`. NULL from both means no platform,
+or one older than 2.9.4.
 
 ### HUD layer
 
@@ -762,14 +935,19 @@ if (g_hud && (g_hud->hud_status(g_mod) & FH2_HUD_AVAILABLE)) {
 }
 ```
 
-- Detect it by the interface and its `version` (2 = 2.9.0 with the feed, 3 = 2.9.1 with the canvas), not
-  by `api_version`. Before drawing, check all three: interface not NULL, `add_hud_layer` returned 1,
-  `hud_status` has `FH2_HUD_AVAILABLE`.
+- Detect it by the interface and its `version` (2 = 2.9.0 with the feed, 3 = 2.9.1 with the canvas, 4 = 2.9.3
+  with a larger canvas), not by `api_version`. Before drawing, check all three: interface not NULL,
+  `add_hud_layer` returned 1, `hud_status` has `FH2_HUD_AVAILABLE`.
 - One layer per mod, four across mods, **one on screen at a time** (the newest `show_hud_layer` wins).
   `hold_game_hud` hides the game's own HUD.
 - Every layer has a lease (`lease_ms`, default 5 s): if your mod stops calling while shown, the layer
   hides and the game's HUD comes back.
 - It runs on the UI thread; keep updates small (24 values a frame, text changes up to 10 a second).
+- **Canvas limits** in version 4: 512 numbers, 96 texts of 256 characters, 32 switches and 1,024 bindings
+  (version 3 had 32, 16 of 64 characters, 16 and 64). A full canvas isn't free: each number that changes
+  costs about 0.05 ms in its frame, so keep those that move together to a few dozen. Version 4 also takes
+  pictures (a `local:FZMaterial`'s `ImageSource`) and `xaml_again`, which the platform calls for a new
+  canvas text when the player changed the game's language. Check `version >= 4` before using any of these.
 
 Limits, parts and the canvas rules: `docs/hud-layer-preview.md` and `include/fh2mod_hud.h`. Director Mode
 and Do A Barrel Roll use it.
@@ -812,9 +990,57 @@ first, then once per hosted mod, all inside `fh2mod_init`. From 2.9.0 each hoste
 page, update check and Pop-ups row; online, each one's own `offline_only` decides. A mod registered after
 `fh2mod_init` returned works but isn't listed that session.
 
+## Fast & Furious
+
+From 2.10.0 the same platform DLL also serves **Forza Horizon 2 Presents Fast & Furious**, the standalone
+game. It is the same engine in another exe, so a mod needs its own offsets there.
+
+| | Forza Horizon 2 | Fast & Furious |
+|---|---|---|
+| Exe build | 24 Nov 2015 | 27 Jul 2015 |
+| TimeDateStamp / SizeOfImage | `0x565501ED` / `0x3A18000` | `0x55B62FDE` / `0x3A89000` |
+| Mods folder | `fh2-mods` | `fh2ff-mods` |
+| Logs, crash reports, platform settings | in `fh2-mods` | in `fh2ff-mods` |
+| Car packs | `fh2-cars` | `fh2ff-cars` |
+| `api->game()` | `FH2MOD_GAME_FH2` (1) | `FH2MOD_GAME_FF` (2) |
+| MODS tab | in the Marketplace tab's place | a fourth tab, after PROGRESS |
+
+A mod loads only in the game whose folder it is in. With both games in Azimuth's launcher, nothing loads until
+the player picks one; until then the log is `fh2-mods\platform.log`, and it goes on in `fh2ff-mods`.
+
+```cpp
+static uintptr_t at(uintptr_t fh2_offset) {            // 0 = not known in this game
+    return g_api->api_version >= 14 ? g_api->game_offset(fh2_offset) : fh2_offset;
+}
+
+// on your own thread, after wait_for_code
+const bool ff = g_api->api_version >= 14 && g_api->game() == FH2MOD_GAME_FF;
+const uintptr_t kind = at(FH2_GAME_FORZACAR_KIND);
+const auto& want = ff ? kKindBytesFF : kKindBytesFH2;  // read each from that game's own exe
+if (!kind || std::memcmp(game + kind, want, sizeof want) != 0) {
+    g_api->log(g_mod, "Car kind: game code doesn't match, off.");
+    return 0;
+}
+```
+
+- **Call `game()` or `game_offset()` before you hook or patch.** In Fast & Furious the platform refuses
+  `hook_*` and `patch_bytes` in the game from a DLL that never called either, because it was made for FH2.
+  Its rows, pages and text still work. Writes a mod makes itself can't be caught, so an FH2 mod that patches
+  memory on its own can still crash Fast & Furious.
+- `game_offset` knows the addresses the platform uses and those in `fh2game.h`, and returns 0 for the rest.
+  Some answers are close matches rather than certain ones, so **check the bytes yourself**. The `_BYTES`
+  strings in `fh2game.h` don't match there: the instructions are the same, but the addresses inside them
+  differ.
+- What differs: no online play with FH2MP, no Modded category, and the FORZA HUB tile is on the HOME tab. The
+  game's fonts have fewer Japanese and Korean characters.
+- A car pack made for FH2 needs its SQL checked against Fast & Furious's own database.
+- The platform mounts the override folders itself there, with or without Extra Options. Extra Options up to
+  0.6 doesn't start in Fast & Furious; 0.7 does
+  ([chapter 3](03-extra-options.md#other-games)).
+
 ## Reference
 
-`FH2ModApi` starts with `size`, `api_version` (11 at 2.9.2), `platform_version` (`"2.9.2"`),
+`FH2ModApi` starts with `size`, `api_version` (14 at 2.10.1), `platform_version` (`"2.10.1"`),
 `azimuth_dir` (the folder with `azimuth.exe`, no trailing slash) and `game_dir` (the game's `Mount`
 folder, `game:\`, or `""`); both folders are `const wchar_t*`.
 
@@ -847,6 +1073,7 @@ Suffixes: `_AT` is an instruction (for `hook_instruction` or `patch_bytes`), `_C
 functions, or data without bytes. New names are added by pull request with the offset, meaning, bytes read
 from the exe on disk, and the mod that uses it. Most of these are described in full in
 [06-hooks-world.md](06-hooks-world.md) and [08-hooks-ui-camera-input.md](08-hooks-ui-camera-input.md).
+The offsets and bytes are FH2's: for Fast & Furious, ask `game_offset` ([above](#fast--furious)).
 
 | Name | RVA | Address | What it is |
 |---|---|---|---|
@@ -932,14 +1159,15 @@ A checklist; each point is explained in the sections above.
 - `fh2mod_init` returns 0, always. `register_mod` first, keep it quick, slow work on your own thread.
 - Strings, settings, pages, title entries, hotkeys, translations and first SQL inside `fh2mod_init`.
 - `wait_for_*` only from your own thread; check the returned base for NULL.
-- Hook only after `wait_for_code`, or Extra Options refuses all its patches.
+- Hook only after `wait_for_code` (or from `at_code_ready`), or Extra Options refuses all its patches.
 - Byte-check every hook, patch and direct call; on a mismatch turn that feature off with a log line.
   A wrong guess should be a missing feature, not a crash.
 - Set up state before `enable_hooks`; pass through to `original`; no MinHook or raw patches of your own.
 - Game memory is reused as areas stream: drop per-object notes when the object goes.
 - Keep objects with destructors (locks, strings) out of functions with `__try/__except`; clang only
   protects calls made inside `__try`, so do risky reads in a called helper.
-- Guard every call newer than API 1 with `api_version` or `FH2_API_HAS`.
+- Guard every call newer than API 1 with `api->api_version >= N` or `FH2_API_HAS`.
+- Keep or share a car's `key` from `car_info`, not its Id: a pack car's Id differs between installs.
 - UI callbacks stay short and never call into the game.
 - Database: `add_sql` with `UPDATE`/`INSERT` only. Never `set_file` a platform-owned file; never edit the
   game's zips; never write to saves.
@@ -977,10 +1205,19 @@ MODS tab, pop-ups or the HUD layer for everyone.
 | `game+0xB99CA0`, `game+0xB99D74` | `0x140B99CA0`, `0x140B99D74` | DriveTrainConverter's type checks (database guard) | instruction | 2.9.0 |
 | `game+0xDC6F29` | `0x140DC6F29` | pause menu call that makes its navigation grid (Exit Game tile) | call | 2.9.0 |
 | `game+0x1400030` | `0x141400030` | navigation grid cell constructor (Exit Game tile) | function | 2.9.0 |
+| `game+0xDBE2D0` | `0x140DBE2D0` | COMMUNITY tab's FORZA HUB tile handler (when a mod page takes the tile) | function | 2.9.3 |
+| `game+0x2D2F768` | `0x142D2F768` | `States::WaitForPause` update, slot +0x70 of the vtable at `game+0x2D2F6F8` (original `game+0x964810`): map, fast travel, closing the menus | pointer | 2.9.3 |
+| `game+0x910F82`, `game+0xCA57E3`, `game+0xCCA885`, `game+0xCCA961` | `0x140910F82`, `0x140CA57E3`, `0x140CCA885`, `0x140CCA961` | category filter of pages opened on one category (with the Modded category) | instruction | 2.9.4 |
+| `game+0xC967DB`, `game+0xDB115D` | `0x140C967DB`, `0x140DB115D` | the car lists' CAR TYPE filter (with the Modded category) | instruction | 2.9.4 |
+| `game+0x3CDC0` | `0x14003CDC0` | the game's `sqlite3Prepare` (when a pack has wheel spacers) | function | 2.9.4 |
+| `game+0x10567FB`, `game+0x1058645` | `0x1410567FB`, `0x141058645` | the car build (when a pack has wheel spacers) | instruction | 2.9.4 |
+| `game+0x2A9436` | `0x1402A9436` | inside ForzaCar's update `game+0x2A9400`, for `player_car_id` (reads only; shared) | instruction | 2.9.4 |
 
 The platform also calls `game+0xD9FC10`, `game+0xDC6C40`, `game+0xB0B990`, `game+0xD9F9F0` and
 `game+0x754920`: leave their bytes alone too. Instruction hooks at the same address chain, so the three
-shared Achievements sites work with `hook_instruction`; but new mods should use `show_toast` instead.
+shared Achievements sites work with `hook_instruction`; but new mods should use `show_toast` instead. The
+same goes for `game+0x2A9436`. Extra Options 0.7 patches 13 bytes at `game+0xDB1150`, which end right where the
+platform's hook at `game+0xDB115D` starts: the two don't overlap, and there is no room for a third.
 
 ### Code released mods check in memory
 
@@ -1006,6 +1243,9 @@ to set one took the MODS tab away from everyone.
 | `stateflow\pause.xml`, `stateflow\ui_screens.xml` | page flow for the MODS tab |
 | `zipmanifest.xml` | while car packs with zips are in use |
 
+`ThumbnailCamSettings.xml` (the garage picture cameras) is a special case: you may `set_file` it, but then car
+packs' own garage cameras are left out.
+
 Other UI files, such as `UI\Controls\HUDSpeedometerControl.xaml`, are fair game, one owner each.
 
 ## Releasing and packaging
@@ -1024,6 +1264,10 @@ old pinned platform downgrades every player who installs your mod:
 | 2.7.4 | Azimuth 1.0.3 doesn't load the platform at all |
 | 2.8.0 | title entries, hotkeys, commands and choice rows are gone |
 | 2.9.0 | every car pack's cars vanish, with no warning |
+| 2.9.3 | `close_menus`, `open_map`, `fast_travel` and page slots 16 to 127 are gone, and mods' FORZA HUB pages |
+| 2.9.4 | `car_info` is gone; car packs lose the Modded category, wheel spacers, and the names of makers and upgrades they add |
+| 2.10.0 | nothing loads in Fast & Furious; pop-ups lose letters outside plain ASCII |
+| 2.10.1 | with Extra Options 0.7, every hook, pop-up, HUD layer and pad layer starts 20 s late, and the MODS and Exit Game tiles have no text |
 
 A good release zip:
 
@@ -1044,15 +1288,14 @@ README.txt
 
 ## Where the platform's own docs are wrong
 
-As of v2.9.2:
+As of v2.10.1:
 
 - **`fh2mod_init` must always return 0.** `docs/writing-a-mod.md` and `examples/hello_mod` show
   `if (!g_mod) return 1;`, and `hello_mod` also returns 1 on `api_version < 1`. Any non-zero return shows
   the red "Not working" row. A mod that turns itself off on purpose should log why and return 0. (The
   `offline_only` case is the one exception the platform forgives, but 0 is right there too.)
 - **Car packs work with Extra Options.** The README says car packs need "Azimuth 1.0 or later without
-  Extra Options". That is stale: `docs/car-packs.md` and the 2.9.0 notes are right, and Extra Options
-  0.6.0 was tested.
+  Extra Options". That is stale: `docs/car-packs.md` and the 2.9.0 notes are right.
 - **Check `base` for NULL.** The `hook_pointer` example in `docs/api.md` uses the result of
   `wait_for_code(0xFFFFFFFFu)` straight away. It returns NULL when Azimuth runs another game or another
   build; stop then.
@@ -1065,3 +1308,5 @@ All in `<Azimuth folder>\fh2-mods\`: `platform.log` (and `platform-logs\`, one p
 `platform-online.txt` (the player's load choices), `platform-seen.txt`, `platform-popups.ini`,
 `platform-language.ini`, the car-pack records `platform-car-ids.txt` and `platform-cars-missing.txt`, and
 `save-snapshots\`.
+
+For Fast & Furious the same files are in `<Azimuth folder>\fh2ff-mods\`.

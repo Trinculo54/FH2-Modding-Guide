@@ -121,7 +121,10 @@ Inside step 2, the simulation has two paths, both `Simulation` vtable slots (vta
   car's slot `0x80` (`ForzaCar::Update`, `game+0x2A9400`), slot `0x88`, then the views. Each view's camera director
   runs `CMultiCam::Update` (`game+0xFE6020`), which updates the active camera and ends in `CMultiCam::PostUpdate`
   (`game+0xFE61C0`). The order comes from FH2MP's reading of this function (offline only); the frame counter and the
-  PostUpdate path are proven in game.
+  PostUpdate path are proven in game. `StepWorld` also runs on worker threads, for private worlds the game uses to work
+  out AI cars' figures, so a hook there must first check whose world it got
+  ([21.10](21-car-physics.md#2110-the-physics-step) and
+  [24.10](24-live-changes.md#the-physics-step-runs-for-worlds-you-never-see); proven in game).
 - **Paused:** slot 16, `game+0xF9A930` (`0x140F9A930`). The world stands still but the views still update: PostUpdate
   is called from `CMultiCam` slot 5 (`game+0xFE26F0`). Proven in game.
 
@@ -187,7 +190,9 @@ What this means in practice:
   `0x178`) on the world-collision manager's `+0x10`, which is the `CPresentationDeferred`; the call is queued for the
   render side (proven in game).
 - **Proxies are not built for many producers.** `AudioManagerDeferred` (`[game+0x365A298]`) has a command ring with
-  no producer lock: play at most one UI sound a frame, from the module tick only (proven in game).
+  no producer lock: play at most one UI sound a frame, from the module tick only (proven in game). Between two frames
+  the presentation queue has no open list at all, and a command added then crashes at `game+0x107FC92`
+  ([24.10](24-live-changes.md#the-drawing-queue-is-closed-between-frames); proven in game).
 - **The real objects belong to the render side.** `TrackPresentation11`, `CrowdPresentation11` and the renderer's
   own state are read there. An on-foot mod did all its pedestrian work inside the render-side view-update hook, the
   thread that reads those entries (proven in game).
@@ -202,8 +207,9 @@ What this means in practice:
 CForza's slot 22 (`game+0x21B0E0`) gives each frame its `dt` from a millisecond clock; a gap of more than 4 s counts
 as 33 ms, so a long hitch doesn't throw the world forward. A second path (`game+0xF58770`), taken when that clock
 isn't available, caps `dt` at 0.2 s, and there two bytes in the game's settings object force a fixed step of
-1/59.94 s or 1/29.97 s instead. All verified on the exe (offline only); which path runs under Azimuth, and which
-options set those bytes, is not known.
+1/59.94 s or 1/29.97 s instead. All verified on the exe (offline only). One of the two bytes is very likely the switch
+`lockupdatetimeto60fps` ([24.3](24-live-changes.md#switches-worth-knowing); unconfirmed); which path runs under Azimuth
+is not known.
 
 In game, the `dt` the controller update receives is real time, **even while paused** (proven in game).
 
@@ -559,7 +565,8 @@ static uint64_t d_update_timed(void* car, float dt, float b, uint64_t d) {
 ```
 
 Count calls as well as time: a cheap call made 21 times a frame is how FH2MP's light sync cost what it did. Compare
-old and new code in alternating turns in one session.
+old and new code in alternating turns in one session, with v-sync off: with it on, frame times jump in whole screen
+refreshes and hide small differences ([13.5](13-troubleshooting.md#measure-before-guessing)).
 
 ### Finding someone else's cost
 

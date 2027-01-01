@@ -7,8 +7,8 @@ beside EO: what it changes, where, how to work with it, and how not to switch it
 
 Extra Options is written by **Arthur (RokkuDayo)** and released under the **GNU GPL v3**:
 <https://github.com/RokkuDayo/ForzaHorizon2_ExtraOptions> (the wiki is on the same repo). Everything here describes EO
-**0.6.0** unless a version is named. EO changes quickly; when this chapter and EO's own `docs\` folder disagree, trust
-EO's docs for the version you have.
+**0.7.1** (1 January 2027) unless a version is named. EO changes quickly; when this chapter and EO's own `docs\`
+folder disagree, trust EO's docs for the version you have.
 
 All addresses are for `forza_durango_release_final.exe` of 24 Nov 2015 (TimeDateStamp 0x565501ED, SizeOfImage
 0x3A18000), image base 0x140000000. `game+0xRVA` is the offset from the image base; the full address is
@@ -29,21 +29,39 @@ Related chapters: [Getting started](01-getting-started.md) (installs and the thr
   `winmm.dll`.
 - EO also supports a second translation layer, where it is loaded as `xg.dll` in the game's `Mount` folder. Plugins can
   tell the two apart with `context->adapter` (section [The plugin API](#the-plugin-api)).
-- EO 0.6.0 also runs Forza Motorsport 5 and Forza Horizon 3, each with its own ini (`FM5_ExtraOptions.ini`,
-  `FH3_ExtraOptions.ini`). It recognises the title from Azimuth's TitleId; FH2 is `1A96545B`.
-- It exports `Fh2TweaksStatus()`, which returns the same status text as line 2 of its log. Other code (the FH2 Mod
-  Platform included) uses this export to detect EO.
+- EO also runs other Forza games, each with its own ini and log ([Other games](#other-games)). It recognizes the title
+  from Azimuth's TitleId; FH2 is `1A96545B`.
+- It exports `Fh2TweaksStatus()`, which returns the same status text as its log's [status line](#status-lines). Other
+  code (the FH2 Mod Platform included) uses this export to detect EO.
 
 | File (beside `azimuth.exe`) | What it is |
 |---|---|
 | `winmm.dll` | EO itself |
-| `FH2_ExtraOptions.ini` | Settings read at start-up (strict, see below) |
-| `FH2_ExtraOptions.dat` | Choices made on EO's in-game settings rows |
-| `FH2_ExtraOptions.log` | Rewritten every start. Line 1 is the version, line 2 the status |
+| `FH2_ExtraOptions.ini` | Settings read at start-up (strict, see below). From 0.7.0 it also keeps the choices made on EO's in-game rows |
+| `FH2_ExtraOptions.dat` | Up to 0.6.x, the in-game choices. 0.7.0 copies them into the ini and moves the file to the Recycle Bin |
+| `FH2_ExtraOptions.log` | Rewritten every start. Line 1 is the version; the status is on line 3 (line 2 up to 0.6.x) |
 | `mods\` | EO mods and their plugins |
 
 EO is built with Zig and Python (`python build.py <zig.exe> --azimuth`); you only need that to build EO itself, not to
 write plugins for it.
+
+### Other games
+
+| Game | Ini and log | EO mods folder |
+|---|---|---|
+| Forza Horizon 2 | `FH2_ExtraOptions.ini` / `.log` | `mods\Forza Horizon 2\` |
+| Forza Horizon 2 Presents Fast & Furious (0.7.0) | `FH2FF_ExtraOptions.ini` / `.log` | `mods\Forza Horizon 2 Presents Fast & Furious\` |
+| Forza Motorsport 5, Forza Motorsport 6, Forza Horizon 3 | `FM5_`, `FM6_`, `FH3_ExtraOptions.ini` | a folder of the game's own, such as `mods\Forza Motorsport 5\` |
+
+For a plugin or mod author, Fast & Furious differs from FH2 in a few ways (from EO's source and docs, offline only):
+
+- It is another exe: 27 Jul 2015, TimeDateStamp `0x55B62FDE`, SizeOfImage `0x3A89000`. Plugins use the same
+  `FH2PluginInitialize` and the same context, with `game_image_size` `0x3A89000`, so **always check that size**: every
+  FH2 address in this guide is wrong there.
+- The vehicle callback works; its `flash` always returns 0.
+- No add-on cars, no Autoshow, no upgrade shop. Media folders, `mediaoverride` and `mediapc` work.
+- With the FH2 Mod Platform installed, EO mounts its folders below the platform's: `mediaoverride` at 0x7FFFFE00,
+  `mediapc` at 0x7FFFFDFF, its carbin cache at 0x7FFFFDFE. See [the platform's side](02-platform.md#fast--furious).
 
 ### Licence
 
@@ -72,10 +90,12 @@ Azimuth release needs a new EO release.** There is no bypass; on an unknown Azim
 | 0.4.4 | Oct 2026 | 1.0.1, 1.0.2, 1.0.3, 1.0.4 | same; mods in `mods\<mod>` |
 | 0.4.5 | Nov 2026 | same | mods move to `mods\Forza Horizon 2\<mod>` (migrated automatically) |
 | 0.6.0 / 0.6.1 | Nov 2026 | 1.0.1 to 1.0.4, and 1.0.4 with the FH3 DLC patch | same |
+| 0.7.0 / 0.7.1 | 1 Jan 2027 | same | same; in-game choices move into the ini |
 
-- GitHub tag names such as `Azimuth_v1.0.4` name the **Azimuth** version, not EO's. Read the release title for EO's.
+- GitHub tag names such as `Azimuth_v1.0.4-2` (EO 0.7.1) name the **Azimuth** version, not EO's. Read the release
+  title for EO's.
 - On an unsupported Azimuth the log says: "REFUSED: unsupported Azimuth build. Extra Options x.y.z supports the
-  inspected Azimuth 1.0.1, 1.0.2, 1.0.3 and 1.0.4 executables only".
+  inspected Azimuth 1.0.1, 1.0.2, 1.0.3 and 1.0.4 executables only (1.0.4 also with the FH3 DLC patch)."
 - **Azimuth 1.0.4 does not load `winmm.dll` from `mods\`.** It must sit beside `azimuth.exe`, or EO silently isn't there.
 - When a new Azimuth ships before EO supports it, players run without EO for a while. Nothing reads `mediaoverride`
   then unless something else mounts it; this is why the FH2 Mod Platform 2.7.3 and later mount it themselves when EO is
@@ -90,39 +110,57 @@ Azimuth release needs a new EO release.** There is no bypass; on an unknown Azim
 3. When Azimuth's mapper returns, the game is mapped at 0x140000000, relocated and its imports bound, but no game code
    has run. EO reads the TitleId; for other titles it logs "INACTIVE: the loaded title is outside this build's
    supported profiles." and only forwards winmm.
-4. EO then, in one go on that thread: reads the ini and `.dat`, hashes the exe on disk, prepares `mods\`, configures
-   plugins, **applies every patch in one transaction**, optionally repairs Azimuth save markers, and writes the log.
+4. EO then, in one go on that thread: reads the ini (and brings it up to date), hashes the exe on disk, prepares
+   `mods\`, configures plugins, **applies every patch in one transaction**, optionally repairs Azimuth save markers,
+   and writes the log.
 5. Plugins load later, on a worker thread started from EO's file resolver on the game's **first file lookup**.
 
 ---
 
 ## Installing EO and its strict ini
 
-Players install EO by copying `winmm.dll` and `FH2_ExtraOptions.ini` beside `azimuth.exe`. A missing ini means all
-code defaults (which differ from the shipped ini in places, see the table below).
+Players install EO by copying `winmm.dll` and `FH2_ExtraOptions.ini` beside `azimuth.exe`. From 0.7.0 EO keeps the ini
+up to date itself: it writes the shipped one if it is missing, adds keys a newer version brought, and renames old ones.
+The log then says "INI: updated with bundled defaults." Up to 0.6.x a missing ini means all code defaults (which differ
+from the shipped ini in places, see the table below).
 
 ### One unknown key stops all of EO
 
 `FH2_ExtraOptions.ini` is parsed strictly:
 
-- At most **8,192 bytes**, UTF-8 or ASCII (a UTF-8 BOM is fine). **UTF-16 is refused**: "REFUSED: INI must use UTF-8
-  or ASCII, not UTF-16."
+- At most 4 MiB (**8,192 bytes** up to 0.6.x), UTF-8 or ASCII (a UTF-8 BOM is fine). **UTF-16 is refused**: "REFUSED:
+  INI must use UTF-8 or ASCII, not UTF-16."
 - Comments start with `;` or `#`.
 - **Any unknown section, unknown key or invalid value refuses the whole of EO**: "REFUSED: invalid INI section, option,
   or value. See the supplied FH2_ExtraOptions.ini."
-- Known sections: `Global` (alias `General`), `Content`, `Frontend`, `Autodrive`, `PhotoMode`, `Bindings`, `Mods`,
-  `Files`, `Compatibility`, `Experiments`, plus the legacy `Gameplay`, `Camera`, `Graphics`, `Livery`, `HUD`,
-  `Language`, `Profile`. A few retired keys are silently ignored.
+- Known sections: `Global` (alias `General`), `Content`, `Frontend`, `LaunchControl`, `Bindings`, `Mods`, `Files`,
+  `Compatibility`, `Experiments`, `In-game`, `Favorites`, plus the legacy `Autodrive`, `PhotoMode`, `Gameplay`,
+  `Camera`, `Graphics`, `Livery`, `HUD`, `Language`, `Profile`. A few retired keys are silently ignored.
+- `[In-game]` and `[Favorites]` are EO's own notebooks (the choices on its settings rows, and the starred cars). Their
+  contents aren't checked as strictly, but EO rewrites them while the game runs: edit them only with the game closed.
 
 > **Never add your own keys to EO's ini, and never tell players to.** One typo or one extra key disables every EO
 > feature, its mod loader and every plugin. Keep your mod's settings in your own file.
 
 ### Status lines
 
-Line 2 of `FH2_ExtraOptions.log` (and `Fh2TweaksStatus()`) starts with `OK:` (patched, or the exe already carries EO's
-patches), `DISABLED:` (`[Global] Enabled=0`), `INACTIVE:` (not a title EO supports) or `REFUSED:` (nothing patched,
-see the table below). After it come the effective `Key=value` settings, then feature lines (`FILES:`, `MODS:`,
-`PLUGINS:`, `GARAGE:` and so on). There are no timestamps; an old file date means EO didn't run at all.
+One line near the top of `FH2_ExtraOptions.log` (and `Fh2TweaksStatus()`) starts with `OK:` (patched, or the exe already
+carries EO's patches), `DISABLED:` (`[Global] Enabled=0`), `INACTIVE:` (not a title EO supports) or `REFUSED:` (nothing
+patched, see the table below). After it come the effective `Key=value` settings, then feature lines (`FILES:`, `MODS:`,
+`PLUGINS:`, `GARAGE:` and so on), from 0.7.0 under headings such as `==================== SETTINGS ====================`.
+There are no timestamps; an old file date means EO didn't run at all.
+
+**The line moved in 0.7.0.** It was line 2; a row of `=` signs now sits there and the status is line 3:
+
+```text
+Forza Horizon 2 Extra Options 0.7.1
+===================================
+OK: requested tweaks applied in memory.
+```
+
+Code that reads the log must look for the **start of the line** (`OK:`, `REFUSED:`, `DISABLED:`, `INACTIVE:`), never for
+a line number. FH2 Mod Platform versions up to 2.10.0 read line 2, and so waited their full 20 seconds on every start
+with EO 0.7; 2.10.1 fixes that.
 
 ---
 
@@ -133,12 +171,12 @@ every other mod: if you change one of EO's bytes before EO looks, players lose a
 
 1. **The exe on disk.** `forza_durango_release_final.exe` must be 58,204,160 bytes with SHA-256
    `3ec04c6163fb5614e3d351ba0570d39b846041a257715d6340eceb03ccb7f0a3`, after EO puts back the original bytes at its own
-   patch ranges. EO also accepts about 24 exes pre-patched by its own older exe patcher (core, VIP, frontend, livery and
+   patch ranges. EO also accepts about 25 exes pre-patched by its own older exe patcher (core, VIP, frontend, livery and
    anti-aliasing variants). Any other change anywhere in the file fails.
 2. **The mapped image.** AMD64, TimeDateStamp 0x565501ED, SizeOfImage 0x3A18000.
-3. **Every site in memory.** Before writing anything, EO compares the live bytes at every one of its **352 sites**
-   (0.6.0: 91 fixed byte patches, 261 runtime callback sites and one data value) with its list of accepted bytes (the
-   original, or EO's own patched bytes). One unexpected site and nothing is written.
+3. **Every site in memory.** Before writing anything, EO compares the live bytes at every one of its **403 sites**
+   (0.7.1: 92 fixed byte patches and 311 runtime callback sites, one of them a data value; 0.6.0 had 352) with its
+   list of accepted bytes (the original, or EO's own patched bytes). One unexpected site and nothing is written.
 4. **The write.** EO pins its own DLL, makes every page writable, writes, flushes the instruction cache and restores
    protection. A failure at any step rolls back.
 
@@ -149,11 +187,12 @@ EO checks **once**, before writing, and never again. So:
 
 ### What makes EO refuse, and the fix
 
-| Log line 2 | Cause | Fix |
+| Status line | Cause | Fix |
 |---|---|---|
 | `REFUSED: unsupported Azimuth build...` | Azimuth newer or older than this EO supports | Get the EO release for that Azimuth |
 | `REFUSED: invalid INI section, option, or value...` | Unknown key, typo, bad value | Restore the shipped ini, then change values only |
 | `REFUSED: INI must use UTF-8 or ASCII, not UTF-16.` | Ini saved as UTF-16 | Save as UTF-8 |
+| `REFUSED: INI read failed or file exceeds 4 MiB.` | The ini couldn't be read, or is far too large | Close any program that has it open; restore the shipped ini |
 | `REFUSED: unsupported executable size.` / `...differs from the supported FH2 build outside the known patch ranges.` | Exe patched by another tool, or a different build | Restore the original exe |
 | `REFUSED: unsupported loaded executable headers. No patches applied.` | Wrong game build mapped | Use the 24 Nov 2015 build |
 | `REFUSED: unexpected loaded bytes at <site name>. No patches applied.` | **Another mod changed an EO site before EO ran** | Hook only after EO has finished (platform mods: `wait_for_code`) |
@@ -164,7 +203,7 @@ EO checks **once**, before writing, and never again. So:
 
 ## Feature and patch reference
 
-This is what EO 0.6.0 changes, so you know which settings a player may have on, which game code is already taken, and
+This is what EO 0.7.1 changes, so you know which settings a player may have on, which game code is already taken, and
 which pad buttons already do something.
 
 ### The sites other mods meet most often
@@ -174,7 +213,7 @@ which pad buttons already do something.
 | File resolver slot (`CFileSys` vtable +0x210) | `game+0x2E6EF28` | `0x142E6EF28` | Swaps the pointer (original `game+0x11F49B0`) for its own resolver: media overrides, mods, plugin start-up |
 | UIRenderer LoadComponent resource call | `game+0x16EBB37` | `0x1416EBB37` | Redirects through a thunk at `game+0x13FE354`: **the XAML rewrite point** |
 | Stateflow XML parse slot | `game+0x2EC4FE0` | `0x142EC4FE0` | Edits `pause.xml`, `ui_screens.xml` and others in memory (original `game+0x13DE7E0`) |
-| Local car update slot | `game+0x2C5CC00` | `0x142C5CC00` | Pad gestures, lights, roof; drives the plugin vehicle callback (original `game+0x2A9400`) |
+| Local car update slot | `game+0x2C5CC00` | `0x142C5CC00` | Pad gestures, lights, roof, launch control; drives the plugin vehicle callback (original `game+0x2A9400`) |
 | PauseMenu wire-the-tiles slot | `game+0x2E14310` | `0x142E14310` | Points it at EO's callback, which calls the original `game+0xDC6E30` |
 | HUD options reset slot | `game+0x2DF07C8` | `0x142DF07C8` | HUD page reset (original `game+0xD33AE0`) |
 | Treasure Map extras entry | `game+0xDBDD90` | `0x140DBDD90` | Call replaced by `mov al,1` |
@@ -185,7 +224,8 @@ which pad buttons already do something.
 
 ### Settings in the ini
 
-Default is the value in the shipped ini; the code default (used when the key is absent) is in brackets where it differs.
+Default is the value in the shipped ini; the code default is in brackets where it differs (it counts only up to 0.6.x:
+0.7.0 adds missing keys with the shipped value).
 
 | Section.Key | Default | What it does |
 |---|---|---|
@@ -201,8 +241,10 @@ Default is the value in the shipped ini; the code default (used when the key is 
 | `Frontend.GetInCarFromPauseMenu` | 1 | "Get In Car" from My Cars in free roam |
 | `Frontend.AllRimsCategory` | 1 [0] | Combined aftermarket and stock rim categories, no database writes |
 | `Frontend.EnableMarketplace`, `EnableSocial`, `EnableClubs`, `EnableRivals` | 1 | Live-only pause tabs offline |
-| `Autodrive.Enabled` | 1 [0] | GPS autodrive |
-| `PhotoMode.FreeCamera` | 1 | No photo-mode collision or bounds |
+| `LaunchControl.RPM` | 60 | Launch control's engine speed, 20-95 percent of redline (0.7.0) |
+| `Favorites.Enabled` | 1 | Starred cars and the Favorites filter in My Cars (the switch came in 0.7.1). Read the warning below before turning it off |
+| `Autodrive.Enabled` | | Retired in 0.7.0: the choice is in the game's Difficulty settings |
+| `PhotoMode.FreeCamera` | | Retired in 0.7.0: always on. No photo-mode collision or bounds |
 | `Mods.DatabaseCache` | 1 | Cache of the merged database in `mods\Cache\fh2-db` |
 | `Files.EnableMediaOverrides` | 1 [**0**] | Mount `mediaoverride` and `mediapc` |
 | `Compatibility.DisableParentalLocks` | 1 | User-content privilege checks allowed locally |
@@ -212,19 +254,32 @@ Default is the value in the shipped ini; the code default (used when the key is 
 | `Experiments.UnlockAeroTuning` | 0 | Aero tuning without aero parts (can change PI) |
 | `Experiments.AllEngineSwaps`, `AllTransmissionSwaps` | 0 | Whole catalogue in swaps; keep on while using cars saved with them |
 
-Many settings moved into the game's own Video, HUD, Audio, Assist and Controller pages, saved in the `.dat`: drift
-camera, field of view per camera, sun shadows, photo samples, minimap orientation, livery resolution and anti-aliasing,
-spawn location, units, player character and more. Their old ini keys (for example `Livery.Enable4K`,
-`HUD.MinimapFollowsCamera`, `Graphics.SmoothSunShadows`) are still accepted.
+> **`[Favorites] Enabled=0` in 0.7.1 seems to turn off more than favorites.** In its source, the same switch also decides
+> the patch groups for EO mods' databases and strings and for the field-of-view rows, so `database.json`, `strings.json`
+> and the FOV sliders would stop working with it. Read from the code, not tried in game. If a player's EO mods lost their
+> cars or text after turning favorites off, turn it back on.
+
+Many settings are rows in the game's own Video, HUD, Audio, Difficulty and Controller pages, saved in the ini's
+`[In-game]` section (the `.dat` up to 0.6.x): drift camera, field of view per camera, sun shadows, photo samples, minimap
+orientation, livery resolution and anti-aliasing, spawn location, units, player character and more. 0.7.0 added launch
+control (off by default), night shadows from the player's headlights (on), master volume, recommended cars and when
+autodrive is available. The old ini keys (for example `Livery.Enable4K`, `HUD.MinimapFollowsCamera`,
+`Graphics.SmoothSunShadows`) are still accepted.
 
 ### Pad and keyboard bindings
 
 If your mod takes a pad button, check EO's `[Bindings]` defaults first, or one press does two things:
 
-- **Pad:** autodrive DPadDown; headlights RightStick tap; roof RightStick held 1.5 s while stationary; signals
-  DPadLeft/DPadRight held 0.5 s (a tap still changes the radio); hazards DPadUp; photo mode DPadUp held 1 s; showroom
-  photo View; car meet photo X; return to garage X; jump to manufacturer View (cars) and Y (rims).
+- **Pad:** autodrive DPadDown (from 0.7.0 a tap; holding it shows the telemetry); headlights RightStick tap; roof
+  RightStick held 1.5 s while stationary; signals DPadLeft/DPadRight held 0.5 s (a tap still changes the radio);
+  hazards DPadUp; photo mode DPadUp held 1 s; showroom photo View; car meet photo X; return to garage X; jump to
+  manufacturer View (cars) and Y (rims); in photo mode, RB takes a Promo Quickshot and RightStick hides car parts
+  (0.7.0).
 - **Keyboard:** autodrive F2, headlights F3, roof F4, jump to manufacturer Tab, toggle UI F1.
+- 0.7.0 renamed `JumpToManufacturer...` and `RimJumpToManufacturer...` to `JumpToFeature...` and
+  `RimJumpToFeature...` (EO renames them in the ini itself), and added `LaunchControl...` and `CancelAutodrive...`,
+  both `None` by default.
+- EO's weather plugin uses Y in the pause menu, and a RightStick click when another plugin already has Y.
 - Players can rebind them (`A`, `B`, `X`, `Y`, `LB`, `RB`, `LT`, `RT`, `View`, `Menu`, the DPad and sticks, `+` for
   combinations, `None` to turn one off), so treat these as likely, not certain.
 
@@ -237,8 +292,8 @@ If your mod takes a pad button, check EO's `[Bindings]` defaults first, or one p
 | DLC | `Content.UnlockDLC` | 0x9BE8BB, 0x9BEC6B, 0x1E03795 | |
 | Treasure Map | `Content.UnlockTreasureMap` | 10 sites incl. 0x405E86 (barns), 0xD72DB4/0xD72DBA (map), 0xDBDD90 (Extras) | callback pointer in padding 0x4028F8 |
 | Storm Island cars | `Content.UnlockStormIslandCars` | 0xB02F69, 0xCACEC9 | |
-| Skip car-meet boot | in-game spawn choice | 0x87AC66 | |
-| Photo free camera | `PhotoMode.FreeCamera` | 0x3978E8, 0xAA0081, 0xAA00FB | |
+| Skip car-meet boot | in-game spawn choice | 0x87AC66, and 0x87AC30 for Storm Island (0.7) | |
+| Photo free camera | always on (`PhotoMode.FreeCamera` up to 0.6.x) | 0x3978E8, 0xAA0081, 0xAA00FB | |
 | Lights, hazards, signals | `Bindings.*` | 0x963703, 0x964C00, 0x964D08, 0x964D38 | local car update 0x2C5CC00, roof fade 0x2C81388, thunks 0x9630D4, 0x964DB4, 0x965464 |
 | Minimap follows camera | in game | 0xBAAFF6, thunk in padding 0xBABB88 | callback pointer 0xBAAE68 |
 | Get In Car from pause | `Frontend.GetInCarFromPauseMenu` | 0xCCF660 | stateflow parse 0x2EC4FE0; pause slots 0x2E14310, 0x2E14350, 0x2E20DD0 |
@@ -252,10 +307,14 @@ If your mod takes a pad button, check EO's `[Bindings]` defaults first, or one p
 | 4K liveries, MSAA | in game | 9 sites 0x121D0A1-0x12258F1 (code in int3 padding) | |
 | Parental locks | `Compatibility.DisableParentalLocks` | 0x1249C50, 0x1249E90 | |
 | Settings pages, page rewrites | `Global.Enabled` | 0x16EBB37 | thunk 0x13FE354, reset slots 0x2E60900, 0x2DF07C8 |
-| Autodrive | `Autodrive.Enabled` | | 13 slots (GPS, tracker, pause, UI draw) |
+| Autodrive | in game (`Autodrive.Enabled` up to 0.6.x) | | 13 slots (GPS, tracker, pause, UI draw) |
 | Media overrides, mods | `Files.EnableMediaOverrides`, `Global.Enabled` | | resolver 0x2E6EF28, video 0x2EA8650, bank 0x2E6EEC8, database 0xF65322/0x109312E, strings 0x1245441 |
 | Showroom photo | `Bindings.ShowroomPhotoXbox` | | 6 slots 0x2D63CF8-0x2DD3750 |
-| Photo samples | in game | runtime data value at 0x2E83CE4 (int, original 295) | |
+| Photo samples | in game | runtime data value at 0x2E834E4 (int, original 295) | |
+| Garage recovery (0.7) | `Global.Enabled` | | calls 0x32AA9E, 0x32AB36, thunk 0x32AFF2 |
+| Launch control (0.7) | in game | | 0x2FDB7D, thunk 0x300BD1 |
+| Night shadows (0.7) | in game | | calls 0x130837F, 0x130839E, 0x13083CD, 0x1132678, 0x135B77A; 0x11324DF; 5 thunks |
+| Favorites (0.7) | `Favorites.Enabled` | | 13 sites in the car lists, 0x7E44B to 0xDB1150 |
 
 EO's runtime hooks come in five kinds, all verified before writing:
 
@@ -267,13 +326,32 @@ EO's runtime hooks come in five kinds, all verified before writing:
 | callback thunk in unused padding | 12 bytes, `mov rax, imm64; jmp rax`, over int3 padding |
 | relative call to callback thunk | An `E8 rel32` call retargeted to such a thunk |
 
-Besides the 64 runtime hooks EO describes in `patches.json`, about 200 more callback sites live in the
-`PatchDefinition` tables of its `fh2/<feature>.c` files: manufacturer jump (51, mostly car-list vtables), offline
-events (42), showroom photo (24), autodrive (12), presentation controls (8) and smaller groups. Before you claim any
-vtable slot in the car lists, pause menu or settings pages, search those tables.
+EO describes 67 of its runtime hooks in `patches.json`. The other callback sites, about 240, live only in the
+`PatchDefinition` tables of its `fh2/<feature>.c` files. The largest groups in 0.7.1 are manufacturer jump (53, mostly
+car-list vtables), presentation controls (44), offline events (44), showroom photo (35), favorites (13), autodrive (12)
+and night shadows (11). Before you claim any vtable slot in the car lists, pause menu or settings pages, search those
+tables.
+
+**New code sites in 0.7** that another mod could meet:
+
+| Feature | Site | Address | Bytes |
+|---|---|---|---|
+| Launch control | `game+0x2FDB7D`, thunk `game+0x300BD1` | `0x1402FDB7D`, `0x140300BD1` | 13, 15 |
+| Rewind block | `game+0x99C2E1`, thunk `game+0x99C442` | `0x14099C2E1`, `0x14099C442` | 5, 12 |
+| Telemetry on the D-pad | `game+0x964C61`, thunk `game+0x964603` | `0x140964C61`, `0x140964603` | 5, 12 |
+| Night shadows | `game+0x130837F`, `game+0x130839E`, `game+0x13083CD` | `0x14130837F`, `0x14130839E`, `0x1413083CD` | 5 each |
+| Night shadows | `game+0x1132678`, `game+0x135B77A`, `game+0x11324DF` | `0x141132678`, `0x14135B77A`, `0x1411324DF` | 5, 5, 7 |
+| Favorites: CAR TYPE filter | `game+0xCA5DCD`, `game+0xDB1150` | `0x140CA5DCD`, `0x140DB1150` | 12, 13 |
+| Favorites: lists | `game+0xCCF848`, `game+0xCC354B` | `0x140CCF848`, `0x140CC354B` | |
+| Driver options | `game+0x295068`, `game+0x139BF90`, `game+0x138ED43` | `0x140295068`, `0x14139BF90`, `0x14138ED43` | |
+| Photo capture and shutter | `game+0xDCF611`, `game+0xDCF661` | `0x140DCF611`, `0x140DCF661` | 38, 56 |
+
+EO also writes three places **after** its status line, for the Promo Quickshot: the call at `game+0xDE3735`
+(`0x140DE3735`), padding at `game+0xDF2F92` (`0x140DF2F92`) and the slot `game+0x2E21B90` (`0x142E21B90`, original
+`game+0xDE8070`). Check for a changed byte there before you hook photo mode's RB button.
 
 <details>
-<summary>All 91 fixed byte patches (EO 0.6.0)</summary>
+<summary>All 92 fixed byte patches (EO 0.7.1)</summary>
 
 | Group | Site | RVA | Address | Bytes |
 |---|---|---|---|---|
@@ -302,6 +380,7 @@ vtable slot in the car lists, pause menu or settings pages, search those tables.
 | TREASURE_MAP | `treasure_map_extras_entry` | `game+0xDBDD90` | `0x140DBDD90` | 5 |
 | TREASURE_MAP | `treasure_map_island_property` | `game+0x1657060` | `0x141657060` | 6 |
 | BOOT_CAR_MEET | `mainland_boot_skip_car_meet` | `game+0x87AC66` | `0x14087AC66` | 2 |
+| ISLAND_FESTIVAL | `island_festival_skip_car_meet` (new in 0.7) | `game+0x87AC30` | `0x14087AC30` | 2 |
 | VEHICLE_CONTROLS | `blinker_radio_left_query` | `game+0x964D08` | `0x140964D08` | 5 |
 | VEHICLE_CONTROLS | `blinker_radio_right_query` | `game+0x964D38` | `0x140964D38` | 5 |
 | VEHICLE_CONTROLS | `hazards_photo_input` | `game+0x964C00` | `0x140964C00` | 5 |
@@ -372,7 +451,7 @@ vtable slot in the car lists, pause menu or settings pages, search those tables.
 </details>
 
 <details>
-<summary>The 64 runtime hooks described in patches.json (EO 0.6.0)</summary>
+<summary>The 67 runtime hooks described in patches.json (EO 0.7.1)</summary>
 
 | Group | Hook | Kind | RVA | Address | Original target |
 |---|---|---|---|---|---|
@@ -433,6 +512,9 @@ vtable slot in the car lists, pause menu or settings pages, search those tables.
 | ADDONS | `addon_sqlite_open` | relative call to callback thunk | `game+0x109312E` | `0x14109312E` |  |
 | ADDONS | `addon_string_table_thunk` | callback thunk in unused padding | `game+0x1245514` | `0x141245514` |  |
 | ADDONS | `addon_string_table_load` | relative call to callback thunk | `game+0x1245441` | `0x141245441` |  |
+| ADDONS | `garage_replacement` (new in 0.7) | relative call to callback thunk | `game+0x32AB36` | `0x14032AB36` |  |
+| ADDONS | `garage_current_check` (new in 0.7) | relative call to callback thunk | `game+0x32AA9E` | `0x14032AA9E` |  |
+| ADDONS | `garage_recovery_thunk` (new in 0.7) | callback thunk in unused padding | `game+0x32AFF2` | `0x14032AFF2` |  |
 | MEDIA_OVERRIDES | `mod_video_file_redirect` | relocated vtable pointer | `game+0x2EA8650` | `0x142EA8650` | `game+0x11A0710` |
 | VIDEO_OPTIONS | `showroom_photo_view` | relocated vtable pointer | `game+0x2DD3710` | `0x142DD3710` | `game+0xCCE280` |
 | VIDEO_OPTIONS | `showroom_photo_pause_view` | relocated vtable pointer | `game+0x2D63CF8` | `0x142D63CF8` | `game+0xCF8D80` |
@@ -441,9 +523,9 @@ vtable slot in the car lists, pause menu or settings pages, search those tables.
 | VIDEO_OPTIONS | `showroom_photo_pause_input` | relocated vtable pointer | `game+0x2D63D38` | `0x142D63D38` | `game+0xCD1690` |
 | VIDEO_OPTIONS | `showroom_photo_autoshow_input` | relocated vtable pointer | `game+0x2DC6C60` | `0x142DC6C60` | `game+0xCADDB0` |
 
-Not in `patches.json` but also hooked by 0.6.0: the audio globals open at `game+0x13DE5D6` (thunk `game+0x13DE661`),
-the FMOD bank DiskPath slot `game+0x2E6EEC8`, the bank load diagnostics at `game+0x10121D4` and `game+0x101218D`, and
-the game's `CreateFileA` import slot `game+0x1DD11B0`.
+Not in `patches.json` but also hooked: the audio globals open at `game+0x13DE5D6` (thunk `game+0x13DE661`) and the FMOD
+bank DiskPath slot `game+0x2E6EEC8`. Only 0.6.0 also hooked the bank load diagnostics at `game+0x10121D4` and
+`game+0x101218D` and the game's `CreateFileA` import slot `game+0x1DD11B0`; 0.7.1 doesn't.
 
 </details>
 
@@ -489,17 +571,18 @@ typedef struct FH2PluginContext {
     uint32_t size;                        // sizeof(FH2PluginContext)
     uint32_t api_version;                 // FH2_PLUGIN_API_VERSION (1)
     uint32_t adapter;                     // 1 = Azimuth, 2 = the other translation layer EO supports
-    uint32_t game_image_size;             // 0x3A18000 for FH2
+    uint32_t game_image_size;             // 0x3A18000 for FH2, 0x3A89000 for Fast & Furious
     void *game_image;                     // the mapped, relocated game (0x140000000 under Azimuth)
     HMODULE plugin_module;
     const wchar_t *plugins_directory;     // this mod's plugins folder
     const wchar_t *plugin_path;           // this DLL
-    const char *extra_options_version;    // for example "0.6.0"
+    const char *extra_options_version;    // for example "0.7.1"
     void (*log_utf8)(const char *message);// appends raw text to FH2_ExtraOptions.log
 } FH2PluginContext;
 ```
 
-All four exports are optional and found by name (use `extern "C"` in C++):
+All four exports are optional and found by name (use `extern "C"` in C++). 0.7.1 also looks for a fifth,
+`FH2PluginAudioTick`, which isn't in the header or the docs: leave it alone until EO documents it.
 
 | Export | Since | Called on | Contract |
 |---|---|---|---|
@@ -686,10 +769,10 @@ On the first file lookup after the game's primary volume exists, EO mounts folde
 | `mediapc` | 0x7FFFFFFD | `<game>\Mount\mediapc\` |
 | EO's carbin cache | 0x7FFFFFFC | under `mods\Cache` |
 | Each active EO mod's `media` | 0x70000001 + 2 × position (later in load order = higher) | `<Azimuth folder>\mods\Forza Horizon 2\<mod>\media\` |
-| EO mods' zips | registered with the game's own zip reader | inside the mod's `media\` |
+| EO mods' zips | 0x70000000 + 2 × position, just below the same mod's loose files | inside the mod's `media\` |
 | The game's own files and zips | lower | `<game>\Mount\media\` |
 
-The log line is "FILES: mediaoverride > mediapc > mods (last first) > original assets; native folder mounts ready."
+When it worked, the log says "FILES: override mounts ready." (0.7.1).
 
 Things to know:
 
@@ -717,9 +800,10 @@ Things to know:
 | Game database | `mediaoverride\Stripped\gamedbRC.slt` (whole file) | Proven; clashes with every other mod that does it, prefer `database.json` or the platform's `add_sql` |
 | Car thumbnails | `Stripped\RC<n>\Thumbnail_<Id>_Big.swatchbin` / `_Small.swatchbin`, even names the RC zip lacks | Proven |
 | Car zips | EO mod `media\cars\` (no manifest), or a whole override `zipmanifest.xml` | Proven |
-| Bink videos | `media\ui\videos\*.bk2`; EO opens these itself (`mediaoverride`, `mediapc`, then mods) | EO 0.6.0 |
-| `audio\audioglobals.xml` | Normal paths; the game opens it past the resolver, EO 0.6.0 special-cases it | EO 0.6.0 only |
-| FMOD banks (`.bank`) | for example `media\audio\fmodanthem\durango\PG_<engine>.bank` | **Unconfirmed in game** for EO mods and packs |
+| Bink videos | `media\ui\videos\*.bk2`; EO opens these itself (`mediaoverride`, `mediapc`, then mods) | EO 0.6.0 and later |
+| `audio\audioglobals.xml` | Normal paths; the game opens it past the resolver, EO special-cases it | EO 0.6.0 and later |
+| One part of an XML file | `<path>.xml.patch` in an EO mod ([XML patches](#xml-patches)) | EO 0.7.0 and later, offline only |
+| FMOD banks (`.bank`) | for example `media\audio\fmodanthem\durango\PG_<engine>.bank` | Proven in game from `mediaoverride` and for platform car packs (2.9.2 and later; [23.13](23-sound-banks.md#2313-getting-a-bank-into-the-game)); **unconfirmed** for EO mods |
 | Carbins | whole `.carbin`, or `<car>.carbin.json` patches (EO mods only) | Proven |
 | Drivatar cache | `media\DrivatarGlobalCache\DefaultCache.bin` | Proven |
 | Textures inside track archives (PGZP) | | **Not overridable**: they bypass the resolver |
@@ -764,21 +848,28 @@ and EO merges them all in memory at start-up. The game's files are never written
 
 ```text
 <Azimuth folder>\
-  winmm.dll  FH2_ExtraOptions.ini  FH2_ExtraOptions.dat  FH2_ExtraOptions.log
+  winmm.dll  FH2_ExtraOptions.ini  FH2_ExtraOptions.log
   mods\
-    Cache\                    EO's caches (fh2-db and others); delete only with the game closed
+    Cache\                    EO's caches (fh2-db, fh2-xml and others); delete only with the game closed
     Forza Horizon 2\
       loadorder.txt
       My Mod\
         mod.json              optional manifest
         database.json         optional database changes
         strings.json          optional localised strings
+        driver.json           optional names for driver models (0.7)
         media\                loose files, carbin JSON patches, ordinary zips
         plugins\              optional DLLs
 ```
 
-Folders from the older `mods\<mod>\` layout are moved automatically (conflicts or locked files are logged and retried
-next start; linked folders must be moved by hand).
+Folders from the older `mods\<mod>\` layout are moved automatically (locked files are logged and retried next start;
+linked folders must be moved by hand). If a mod folder is already in the new place, that one is used and the old one is
+left where it is.
+
+> **Two `loadorder.txt` files turn EO's whole mod loader off.** With one in `mods\` and one in `mods\Forza Horizon 2\`,
+> the log says "MODS: migration destination already exists; no files overwritten" and then "MODS: layout failure; loader
+> disabled; Windows error=183", and no EO mod loads. Seen in a player's log with 0.7. Keep the one in
+> `mods\Forza Horizon 2\` and move the other away.
 
 ### loadorder.txt
 
@@ -788,7 +879,9 @@ next start; linked folders must be moved by hand).
 - **Later lines win.**
 - A duplicate or invalid line disables **every** EO mod.
 - Folders starting with a dot and folder links aren't found.
-- Limits: 128 mods, 64 KiB load order, 16 MiB per JSON file, 64 MiB of JSON in all.
+- Limits in 0.7: 1,024 enabled mods (disabled ones don't count; over the limit none are loaded), a 2 MiB load order, 16
+  MiB per JSON file and 64 MiB of JSON in all, 64 levels deep and 262,144 values in one file. Up to 0.6.x it was 128 mods
+  and a 64 KiB load order, which matters if your players haven't updated.
 - EO scans once per launch, on the first database open, file lookup or string load. Folders added later are seen next
   start.
 
@@ -816,12 +909,15 @@ next start; linked folders must be moved by hand).
 
 ### database.json
 
-Never write this by hand. Make it with EO's diff tools (`export_database_diff.py` / `mod_diff.py`, or drag two files
-onto "Mod Diff.cmd") from the stock `gamedbRC.slt` and your edited copy.
+Never write this by hand. Make it with EO's diff tool from the stock `gamedbRC.slt` and your edited copy: drag the two
+files onto **Addon JSON Generator.cmd** ("Mod Diff.cmd" in older releases), or run `mod_diff.py database`. It needs
+Python 3.10 or later.
 
 - Format 2 describes, per table, a `key`, `insert` rows (all columns, never replacing), `update` rows (`where` the full
   key, `set` new values, `expect` the original values) and guarded deletes. BLOBs are written `{"blob_hex":"00ff"}`.
 - **No schema changes and no arbitrary SQL.** Use a plugin's database callback for anything else.
+- A `policy` object holds the two conflict rules below and `foreign_keys` (`error`, or `allow` to accept a row whose
+  parent is missing):
 - `id_conflicts`:
   - `error` (default): a clash skips your whole mod.
   - `nearest`: your new row takes the closest free positive id (up to 32,768 away) and EO rewrites references to it,
@@ -834,6 +930,10 @@ onto "Mod Diff.cmd") from the stock `gamedbRC.slt` and your edited copy.
 - Each mod is one transaction on a private in-memory copy of whatever database the game opened. A failure rolls back
   that mod and turns off its media and every mod that depends on it.
 - With `nearest`, ids depend on the load order. Keep the order stable once players have saves using those ids.
+
+**A car that goes missing (0.7):** if the car the player last drove, or a part on it, came from a mod that is gone, EO
+switches the player to another car at start instead of letting the game fail. The garage entry stays, so the car is back
+when the mod is.
 
 **The cache:** with `[Mods] DatabaseCache=1` EO keys the merged result on the incoming database, EO's version, the
 enabled mods in order and their JSON. Anything that rewrites the database the game opens on every launch (for example
@@ -864,8 +964,49 @@ seconds.
 
 Since DLL 0.2.140 an EO mod can patch a car's carbin instead of replacing it: put `<car>.carbin.json` next to the
 carbin's virtual path, for example `media\cars\SUB_BRZ_13\SUB_BRZ_13.carbin.json`. The format is `fh2-carbin-patch`
-version 1, made with `carbin_json.py diff`. With `nearest`, EO also remaps the carbin's upgrade, body and model ids in
-memory. It never rewrites model GUIDs or asset paths, so give a new car distinct ones.
+version 1, made with `mod_diff.py carbin` (`carbin_json.py diff` in older releases). With `nearest`, EO also remaps
+the carbin's upgrade, body and model ids in memory. It never rewrites model GUIDs or asset paths, so give a new car
+distinct ones.
+
+### XML patches
+
+From 0.7.0 an EO mod can change parts of one of the game's XML files instead of replacing the file, so several mods can
+edit the same one. Put the patch where the full file would go, with `.patch` after the name:
+`media\ThumbnailCamSettings.xml.patch`, or `media\Camera\321Cams.xml.patch` for a file inside `Camera.zip`. This gives an
+add-on car its own garage cameras, starting from the game's default ones:
+
+```xml
+<Thumbnails xmlns:eo="urn:extra-options">
+  <Thumb ordinal="5000" size="big" eo:copyFrom="-1" fov="20.0"/>
+  <Thumb ordinal="5000" size="small" eo:copyFrom="-1"/>
+</Thumbnails>
+```
+
+- Write the car's id as in your `database.json`. If `nearest` gives the car another id, the patch follows it.
+- `eo:op` is `upsert` (the default), `append`, `update`, `replace`, `remove`, `insertBefore` or `insertAfter` (the last
+  two with `eo:target`). Where siblings share a tag, name the attributes that tell them apart with `eo:key="name"`. EO
+  knows the keys of `ThumbnailCamSettings.xml` and `AudioGlobals.xml` already.
+- Patches merge in load order, and a full file in a later mod starts again from that file. `mediaoverride` and `mediapc`
+  still win over all of it. A patch that is malformed or matches two elements is logged and skipped.
+- Inputs and outputs are limited to 16 MiB, and DTDs are refused. Results are cached in `mods\Cache\fh2-xml`.
+- Make one with **Addon JSON Generator.cmd** or `mod_diff.py xml <original> <edited> <output>`.
+
+### Driver names
+
+From 0.7.0 a `driver.json` beside `mod.json` names driver models in EO's Player Character row. It only names them: the
+database row and the model are still yours to add.
+
+```json
+{
+  "format_version": 1,
+  "drivers": {
+    "my_driver": { "localized_name": { "EN": "My Driver", "FR": "Mon pilote" } }
+  }
+}
+```
+
+The key is the driver's `DriverModels.MediaName`. Languages are the string tables' codes; a missing one falls back to EN,
+then to the MediaName. Names are at most 127 bytes of UTF-8.
 
 ### Add-on cars: with and without EO
 
@@ -884,7 +1025,7 @@ A car is a `Data_Car` row plus `media\cars\<MediaName>.zip` (the carbin, modelbi
   that isn't `Zip` hangs start-up, and a changed zip needs its line's offsets changed. Don't edit the game's zips or
   manifest in place.
 - The FH2 Mod Platform's **car packs** (2.9.0+, `fh2-cars\`) are a separate system that also avoids the manifest
-  clash, and they **do** work with EO 0.6.0 (see [below](#car-packs-with-eo)). Install a car as a pack **or** as an EO
+  clash, and they **do** work with EO (see [below](#car-packs-with-eo)). Install a car as a pack **or** as an EO
   mod, never both.
 
 ### Choosing the lightest form
@@ -918,9 +1059,11 @@ file. It matches with an exact, **case-sensitive substring search** for `x:Class
 | `ForzaUI.A_PostRaceEventResults` | Offline events |
 | `ForzaUI.Scenes.Anthem.A_CarMeetCarDetails`, `ForzaUI.A_ViewCar`, `ForzaUI.A_ColorSelect` | Photo and footer buttons; also needs a unique `x:Name="DefaultHelpPanel"` |
 | Any page with exactly one `<local:FZMaterial ImageSource="{Binding SelectedItem.LogoPath, ElementName=UpgradePartList}"` | Upgrade logos (not class-based) |
+| Any page with `/Textures/Anthem/A_Garage.png` and `A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon` | The favorites star on car tiles (0.7, not class-based) |
+| Any page with `<DataTrigger Binding="{Binding IconName}" Value="RewardBoards">` | Autodrive's icon in small HUD notices (not class-based) |
 
-Size limits in 0.6.0: pages over 262,144 bytes are never touched; pages over 65,536 bytes only for the pause menu and
-post-race results; EO's output buffer is 131,072 bytes.
+Size limits: pages over 262,144 bytes are never touched; pages over 65,536 bytes only for the pause menu and post-race
+results; EO's output buffer is 131,072 bytes (196,608 for photo mode in 0.7).
 
 ### The `x:Class =` workaround
 
@@ -946,7 +1089,7 @@ EO's parse hook (slot `game+0x2EC4FE0`) edits `ui_screens.xml`, `pause.xml`, `ra
 name** (ignoring case) and edits by text anchors, so a replaced `pause.xml` still gets EO's edits as long as the anchors
 are there.
 
-- Success: "GARAGE: pause.xml car reload/resume sequence patched in memory."
+- Success: "GARAGE: pause reload patched." and "GARAGE: car selection patched." (0.7.1)
 - Anchors missing: "GARAGE: unsupported menu-flow text; car reload unavailable." The feature is off for that session.
 - Keep replaced stateflow files close to stock. The platform's own `pause.xml` keeps EO's anchors.
 
@@ -958,12 +1101,14 @@ These are the game's rules, not EO's, but you meet them as soon as you edit a pa
   reference, **including decimal `&#243;`**, becomes a space.
 - No BOM means one byte per character (Latin-1; 0x80-0x9F are control codes, not Windows-1252). A UTF-8 BOM switches
   on a lax UTF-8 decoder that can swallow a closing quote after a stray byte.
-- Don't turn `&#123;`/`&#125;` into real braces: an unknown markup extension crashes the page when it opens.
-- A page that names a missing resource or style crashes the game when it opens. Use only resources that exist in
-  `UI.zip`.
+- Don't turn `&#123;`/`&#125;` into real braces: the text is then read as a markup extension, and an unknown one
+  gives an empty text, or a crash on a property that needs a value.
+- A page that names a missing resource or style usually crashes the game when it opens. Use only resources that
+  exist in `UI.zip` or in the page itself.
 - The Anthem fonts have every Polish, Czech and Hungarian letter but not Romanian ă ș ț, and Cyrillic only Ё/ё.
 
-[Game data](04-game-data.md) has more on pages, fonts and the state machine.
+[Game data](04-game-data.md) has more on pages, fonts and the state machine, and [chapter 20](20-ui-pages.md) has the
+reader's rules in full.
 
 ---
 
@@ -988,14 +1133,19 @@ How the platform deals with EO:
 - **`wait_for_code`** (API 3) waits for the game, then, if EO is installed, until EO's log for this launch has its final
   status (`OK:`, `REFUSED:`, `DISABLED:`) or its winmm proxy line. After 20 s it goes ahead and logs that. With EO it is
   typically ready well under a second after mapping.
+- **Writing your own waiter?** `Fh2TweaksStatus()` alone is too early: it says `OK` before EO has put the memory
+  protections back. Wait until the log file is from this launch too, since EO writes it last. That is what platform
+  2.10.1 does.
 
 ### Hooking before EO switches it off
 
-Any byte change at one of EO's 352 sites before EO checks them makes EO refuse **everything**, for the player, with no
-in-game sign: "REFUSED: unexpected loaded bytes at <site>". So:
+Any byte change at one of EO's 403 sites (0.7.1) before EO checks them makes EO refuse **everything**, for the player,
+with no in-game sign: "REFUSED: unexpected loaded bytes at <site>". So:
 
-- **Platform mods:** hook only after `api->wait_for_code()`, from your own thread. See [The FH2 Mod Platform](02-platform.md).
-- **Anything else** (your own proxy, a plugin for another loader): wait for EO's status line before writing.
+- **Platform mods:** hook only after `api->wait_for_code()`, from your own thread. See [The FH2 Mod
+  Platform](02-platform.md).
+- **Anything else** (your own proxy, a plugin for another loader): wait for EO's status line in this launch's log before
+  writing.
 - **EO plugins** are safe here by design: they load after EO has patched.
 
 After EO has patched, the platform compares the bytes each hook would change with the exe **on disk**. A site that EO
@@ -1008,15 +1158,18 @@ shared hook chain between the two systems.
 
 ### Neighbouring sites
 
-None of EO's sites is a site the platform or its mods hook, but some sit right next to each other. These all chain
-correctly today:
+EO and the platform patch the same bytes in one place only, the Marketplace tab's flags, but some of their sites sit right
+next to each other. These all work together today:
 
 | Area | Platform | EO | Why it works |
 |---|---|---|---|
 | Marketplace Extras tile | Detours the handlers `game+0xDBD720`, `game+0xDBDD00`, `game+0xDBDD60` (`0x140DBDD60`), `game+0xDBFE40` | Patches a call at `game+0xDBDD90` (`0x140DBDD90`) for Treasure Map | Different bytes |
 | HUD options page | Swaps the pointer at `game+0x2DF07B0` (`0x142DF07B0`, buttons) | Swaps `game+0x2DF07C8` (`0x142DF07C8`, reset) | Different slots |
 | Pause menu tiles | Detours `game+0xDC6E30` (`0x140DC6E30`) inline | Swaps the vtable slot `game+0x2E14310` (`0x142E14310`) that points to it | EO's callback calls `game+0xDC6E30`, so both run |
-| File resolver | Swaps slot `game+0x2E6EF28` itself only **without** EO (2.7.3+), byte-checked against disk | Owns the slot when loaded | Never both; with EO, `EnableMediaOverrides` decides |
+| File resolver | Swaps slot `game+0x2E6EF28` itself only **without** EO (2.7.3+), byte-checked against disk; with car packs it chains behind EO | Owns the slot when loaded | Never both at once; with EO, `EnableMediaOverrides` decides |
+| The car lists' CAR TYPE filter | Instruction hook at `game+0xDB115D` (`0x140DB115D`) for the Modded category (2.9.4) | Patches 13 bytes at `game+0xDB1150` (`0x140DB1150`) for favorites (0.7) | EO's bytes end where the platform's hook starts |
+| The player's car | Instruction hook at `game+0x2A9436` (`0x1402A9436`), inside the update, for `player_car_id` (2.9.4) | Swaps the slot `game+0x2C5CC00` (`0x142C5CC00`) that points to the update | EO calls the original, so both run |
+| Marketplace tab | Patches the five flags `game+0xDDACAD` to `game+0xDDBB3E` (`0x140DDACAD` to `0x140DDBB3E`) | The same five flags, with `EnableMarketplace` | Both write the same bytes, and the platform leaves a flag EO has already changed |
 
 The platform's AVUI property hook `game+0x157FF60` and title-screen slot `game+0x2E53940` aren't EO sites.
 [Hooking safely](05-hooking.md) lists every site not to touch.
@@ -1032,11 +1185,13 @@ The platform's AVUI property hook `game+0x157FF60` and title-screen slot `game+0
 | EO silently absent on Linux | Wine uses its builtin winmm | `WINEDLLOVERRIDES="winmm=n,b"` (and `dwrite`/`d3dcompiler_47` for the platform). Platform 2.7.1+ logs "Extra Options isn't running: its winmm.dll is next to azimuth.exe, but Wine is using its own winmm.dll instead" |
 | Car packs not read under EO | Early 2.9.0 builds didn't chain behind EO's resolver | Shipped 2.9.0 chains behind EO (next section) |
 | EO never gets a warm database load | Something rewrites the database it opens every launch | Only write when inputs change; the platform reuses a byte-identical copy |
+| MODS and Exit Game tiles are blank; hooks, pop-ups and HUD layers come 20 s late | EO 0.7 moved its status line; platform 2.10.0 and older look for it on line 2 and wait their full 20 s | Platform 2.10.1. Any mod that ships an older platform brings it back |
+| No EO mod loads, "layout failure" in the log | Two `loadorder.txt` files | Keep the one in `mods\Forza Horizon 2\` ([Layout](#layout-eo-045-and-later)) |
 | EO missing after "tidying up" | `winmm.dll` moved into `mods\`; Azimuth 1.0.4 doesn't load it there | Keep it beside `azimuth.exe` |
 
 ### Car packs with EO
 
-The platform's own docs may suggest otherwise, but **car packs do work with EO 0.6.0**. The platform chains behind EO's
+The platform's own docs may suggest otherwise, but **car packs do work with EO**. The platform chains behind EO's
 resolver:
 
 1. It waits until slot `game+0x2E6EF28` holds a pointer into EO's module, then swaps it atomically for its own
@@ -1053,19 +1208,23 @@ Requirements and limits:
   nothing).
 - A pack file also present in `mediaoverride`, `mediapc` or an EO mod leaves that pack out. An EO mod with its own
   `zipmanifest.xml` leaves **every** pack out.
-- Pack cars never take a `Data_Car` id that an active EO mod's `database.json` inserts. An EO mod using `last_wins` on a
-  pack car's id leaves that pack out.
+- Pack cars never take a car id that an active EO mod's `database.json` writes rows for. If such a mod comes later, the
+  pack car moves to a free id, with the saves copied first (platform 2.9.4; before, an EO mod using `last_wins` on a pack
+  car's id left that pack out).
 - Started from the FH2MP launcher (online), packs are off.
-- EO 0.6.0's FMOD bank hook (slot `game+0x2E6EEC8`) calls the original resolver directly and can mount EO's folders
-  before the platform's chained resolver sees a lookup. The platform then finds EO's volumes already mounted and may
-  report packs as `lost`. If `platform-eo-packs.txt` says `lost` with EO 0.6.0, this is the first thing to suspect.
+- **The race is short but nearly always won.** The platform has to chain before the game's first file lookup. In 49 logged
+  starts with packs, 48 won: the platform chained within the same millisecond, 109 ms or more before the first lookup.
+- The one loss was neither EO nor the game. Under the title gate the mods took more than 20 s to start, and the
+  platform's own limit, which counts from the game being mapped, ran out while it still held Azimuth. `platform.log` then
+  says "Extra Options didn't take over the game's file lookup this time", and every pack is out for that session. If you
+  see it, look for the mod with the slow `fh2mod_init`.
 
 ### Platform mod or EO plugin: which to use
 
 | | EO mod / plugin | FH2 Mod Platform mod |
 |---|---|---|
 | Loader | `winmm.dll`; `mods\Forza Horizon 2\<mod>`, ordered by `loadorder.txt` | `DWrite.dll` / `d3dcompiler_47.dll`; DLLs in `fh2-mods\`, alphabetical |
-| Data without code | Yes: media, `database.json`, `strings.json`, `carbin.json`, zips without a manifest | No; from a DLL with `set_file`, `add_sql`, string tables, car packs |
+| Data without code | Yes: media, `database.json`, `strings.json`, `carbin.json`, XML patches, zips without a manifest | No; from a DLL with `set_file`, `add_sql`, string tables, car packs |
 | Hooks | Your own; no byte checks or chaining provided | `hook_function`, `hook_call`, `hook_pointer`, `hook_instruction`, with disk checks and chaining |
 | Callbacks | Init, local-car update, merged database, private media folder | Settings rows and pages, title-screen entries, hotkeys, commands, interfaces between mods, crash reports |
 | Starts | After EO's patches, on the first file lookup | `fh2mod_init` before the game is mapped; hooks after `wait_for_code` |
@@ -1088,7 +1247,7 @@ Rules of thumb:
 
 ### Pitfalls
 
-- **Ini:** never add keys; keep it UTF-8 and under 8 KB. One bad line disables all of EO.
+- **Ini:** never add keys; keep it UTF-8 (and under 8 KB for EO 0.6.x). One bad line disables all of EO.
 - **Folders:** `mediaoverride`/`mediapc` in the game's `Mount`; `mods\` and `winmm.dll` beside `azimuth.exe`.
 - **Paths:** mirror the game's path under `media\`; a zip member goes under a folder named like the zip without `.zip`.
 - **Restart** after every change: mounts, indexes and plugins load once.
@@ -1106,8 +1265,8 @@ Rules of thumb:
 
 ### Debugging checklist
 
-1. **`FH2_ExtraOptions.log`, line 2:** `OK`, `REFUSED` (and why), `DISABLED` or `INACTIVE`. If the file is old, EO
-   didn't start: wrong folder, unsupported Azimuth, or Wine's builtin winmm.
+1. **`FH2_ExtraOptions.log`, the status line** (line 3, or 2 up to 0.6.x): `OK`, `REFUSED` (and why), `DISABLED` or
+   `INACTIVE`. If the file is old, EO didn't start: wrong folder, unsupported Azimuth, or Wine's builtin winmm.
 2. **`MODS:` lines:** your mod's id is ready, or the reason it was skipped (id conflict, dependency, JSON error).
 3. **`FILES:` line:** mounts ready, and the priority order.
 4. **`PLUGINS:` lines:** one per DLL; `initialized` is what you want.
@@ -1122,10 +1281,9 @@ Rules of thumb:
 
 ## Unconfirmed and open
 
-- **FMOD banks** from EO mods or platform car packs reaching the game's audio: EO 0.6.0 has the hooks, but it is not
-  confirmed in game.
+- **FMOD banks** from EO mods reaching the game's audio: EO has the hooks, but it is not confirmed in game.
 - **The example plugin** in this chapter has not been compiled or run. The LB bit (0x100) matches EO's own binding
   table and XInput, but it is not confirmed in game for a plugin.
-- **EO 0.6.0 on Azimuth 1.0.2** wasn't checked for this chapter.
-- **EO 0.6.1** ("v0.6.1-latest" on GitHub) wasn't compared with the 0.6.0 source this chapter is based on.
-- **The car-pack "lost" case** caused by EO's bank hook comes from a code review, not from a reproduced run.
+- **EO 0.7.1's new features** (XML patches, `driver.json`, garage recovery, Fast & Furious) are described from its source
+  and docs, not from runs made for this guide.
+- **`[Favorites] Enabled=0`** turning off EO mods' databases and the FOV rows is read from the 0.7.1 source only.

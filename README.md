@@ -35,12 +35,20 @@ Extra Options plugin has to do instead.
 | 15 | [Debugging and finding your own hooks](15-debugging.md) | you need a hook this guide doesn't list, or one misbehaves |
 | 16 | [The game loop, threads and timing](16-game-loop.md) | you need to know what runs where and when: before calling game code from a hook |
 | 17 | [Hook reference: rendering, lights and post-processing](17-rendering.md) | the picture itself: post-processing and shaders, the whole chain from scene to screen, how a car is lit and its reflections, lights and their shadows, colour grading, motion blur, photo mode's shutter, very large pictures, reading a picture back |
+| 18 | [Particle effects](18-particles.md) | you want to change, add or place smoke, dust, rain, sparks and the like, or the spray and marks behind wheels |
+| 19 | [Cinematics](19-cinematics.md) | cutscenes: the XML, cameras, curves and spaces, recorded cars, replacing a stock scene without a mod, playing one from a mod |
+| 20 | [Making UI pages: XAML in depth](20-ui-pages.md) | you're writing or changing a page: what the XAML reader accepts, which mistakes crash, layout, text, drawing presets, pad focus, what each page can be bound to |
+| 21 | [Car physics, parts and PI](21-car-physics.md) | you change how a car drives: physics columns and units, parts, PI and ratings, engine and tires, live numbers, rebuilding a car while it drives |
+| 22 | [Editing the map and building your own](22-world-editing.md) | hiding, moving, swapping and copying the map's objects, new textures, collision, night lights, streaming rules, and what a map of your own needs |
+| 23 | [Sound banks and the audio files](23-sound-banks.md) | you want to replace or add a sound, change an event, add a spoken line, or give a car an engine sound of its own |
+| 24 | [Developer switches, live changes and reloading](24-live-changes.md) | you want changes to show without a restart: the game's command-line switches, the database in memory, rebuilding a car live, and the thread traps |
 
-New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11, 14 and 17 as a reference, 15 to find what isn't listed, and 13 when things go wrong.
+New to FH2 modding? Read 1, then 2 or 3, then 5 and 16. Use 6 to 11, 14 and 17 as a reference, 18 to 24 when
+you work on that part of the game, 15 to find what isn't listed, and 13 when things go wrong.
 
 ## Game symbols
 
-The [`symbols`](symbols/) folder builds a PDB for the game exe, with about 417,000 names and every function's size,
+The [`symbols`](symbols/) folder builds a PDB for the game exe, with about 427,000 names and every function's size,
 so debuggers, crash dumps and disassemblers show `CollisionWorld::GetPolys+0x70` instead of a bare address. Add the
 names you work out to its `names.txt`. [Chapter 15](15-debugging.md#symbols-for-the-game-tried-on-a-platform-dump)
 shows how to load it.
@@ -94,6 +102,9 @@ Where sources disagreed, the chapters say so and give the value proven in game.
   [Director Mode](https://github.com/Trinculo54/DirectorMode),
   [Do A Barrel Roll](https://github.com/Trinculo54/DoABarrelRoll), [CCBR](https://github.com/Trinculo54/CCBR),
   [QuickChat](https://github.com/Trinculo54/QuickChat).
+- Open-source tools: [FH2 Car Converter](https://github.com/Trinculo54/FH2-Car-Converter) (cars from other Forza games as
+  car packs) and [FH2-Oracle](https://github.com/Trinculo54/FH2-Oracle) (PI and ratings worked out offline, with the
+  game's own code).
 
 Reading their source next to this guide is the quickest way to see each technique in working code.
 

@@ -55,9 +55,9 @@ that many bytes, with no terminator, unless stated. Offsets in tables are from t
 | PVSZ visibility cell | GeoChunk key type `0x0C` | `PVSZ` | Proven in game |
 | `.hex` cell grid | `ribbon_00\<T>out_00.hex` | `HEXY` v100 / v101 | Proven in game |
 | `.modelbin` | `bin.zip`, GeoChunks, car zips | `burG` with `Modl` 1.1, `Mesh` 1.7 | Proven in game |
-| `.swatchbin` texture | everywhere | `burG` with `TXCB` 2.0 | Offline only (tiling); written textures proven in game |
+| `.swatchbin` texture | everywhere | `burG` with `TXCB` 2.0 | Proven in game: plain, cube and volume textures written from nothing. Arrays offline only |
 | `.materialbin`, MatI | `bin.zip`, `_library`, inside models | `MATL` / `MatI` 1.0.2 + `MTPR` 2.0 | Proven in game |
-| `.shaderbin` + DXBC | `bin.zip\Shaders\`, `_library` | `LSCE`/`DBLS` 1.4.2 | Offline only; copying shaders proven in game |
+| `.shaderbin` + DXBC | `bin.zip\Shaders\`, `_library` | `LSCE`/`DBLS` 1.4.2 | Offline only (layout); copied, changed and new shaders proven in game |
 | `.col` track collision | `ribbon_NN\<T>_track_NN.col` | version 2, big-endian | Offline only |
 | `.phys` collision template | GeoChunk key type `0x01` | none | Proven in game (by a track-import mod) |
 | `PhysicsDefinitions.bin` | track folder | definitions v20 | Offline only; built smashables proven in game |
@@ -77,11 +77,11 @@ that many bytes, with no terminator, unless stated. Offsets in tables are from t
 | `TriggerVolumes.xml` | `ribbon_NN\` | XML, `Volume` v4 | Offline only (does nothing in retail) |
 | `Lights_*.lightdb` | track folder | `PVSL` 2 | Offline only |
 | `.crowd` | `ribbon_NN\<T>_track_NN.crowd` | version 4 | Proven in game |
-| Granny `.gr2`, `.gsf` | cars, tracks, characters | Granny 2.9 | Offline only (partly) |
+| Granny `.gr2`, `.gsf` | cars, tracks, characters | Granny 2.9 | Proven in game for cars (written new); the rest offline only |
 | `.carbin` | car zip | v5, model v15 | Proven in game |
 | `physicsdefinition.bin` (car) | car zip | v20 | Offline only |
 | `Lights.bin`, `LightPresets.bin` | car zip | `0xDEADBEEF` v1, `LDFB` v1 | Offline only |
-| `ManufacturerColors.bin` | car zip | `burG` with `MNCL` 1.0 | Offline only |
+| `ManufacturerColors.bin` | car zip | `burG` with `MNCL` 1.0 | Proven in game (added colors) |
 | `.fcx` car recording | written by the game and mods | version 2 | Proven in game |
 | `.str` string table | `StringTables\<LANG>.zip` | `LSB2` | Proven in game |
 | `.vfont` | `media\ui\Fonts.zip` | none | Offline only (partly) |
@@ -122,11 +122,11 @@ id, a `u8` type; the top bit of the type is a flag, so mask the type with `0x7F`
 | `0x03` | `LBWO` AI lane tiles | index in the `.oww` list |
 | `0x04` | models (`.modelbin`) | model **file** number |
 | `0x05` | texture pieces (`.swatchbin`) | texture index x 16 + (streaming level - 1); piece 0 = small mips |
-| `0x07` | Granny skeleton `.gr2` of a model | manifest model index |
+| `0x07` | Granny skeleton `.gr2` of a model | manifest model index; on all 94 animated cinematic models it's the number of the model's own `0x04` key |
 | `0x08` | compiled trigger zones (ambience, reverb, rain, car meets) | zone id |
 | `0x09` | AudioTile XML | PVSZ cell id |
 | `0x0A` | FMOD Studio bank entries | bank id |
-| `0x0B` | `PVSL` blocks (96 bytes: a 4x4 identity matrix and two index pairs) | |
+| `0x0B` | `PVSL` street and building lights, one block per 256 m square: 16 bytes and 80 per light ([22.9](22-world-editing.md#229-night-lights)) | square id |
 | `0x0C` | `PVSZ` visibility cells | cell index |
 | `0x0D` | TDAO tiles (top-down ambient occlusion) | tile id |
 
@@ -303,7 +303,8 @@ A world (`tracks\<T>\`) is a set of files the exe asks for by name. The format s
 |---|---|---|
 | `bin.zip` | lazily at world load | 10.5 |
 | `GeoChunk%d` + `ChunkMap%d.dat`, `ChunkAssign.dat`, `PVSZLookup.dat` | world load and streaming | 10.4 |
-| `Ribbon_%02d\%sout_%02d.pvs` | world load, `game+0x114B0C0` | 10.6 |
+| `Ribbon_%02d\%s_%02d.pvs` | world load, `game+0x114B0C0` | 10.6 |
+| `Ribbon_%02d\%s_%02d.pvspatch`, `patch_bin\` | world load, only if `patch_bin` exists; none ship ([22.5](22-world-editing.md#225-swap-a-model)) | |
 | `Ribbon_%02d\%sout_%02d.hex` | world load | 10.6 |
 | `tdaosettings.bin` | world load, `game+0x113BAB0` | 10.15 |
 | `PhysicsDefinitions.bin` | world load, `game+0x377460` | 10.12 |
@@ -353,7 +354,7 @@ Lists models (with `<Mesh>` lists and `<Instance Id="guid" Index="n" Ribbon="...
 
 ### `.pvs` world root (`SVPF` v60)
 
-**Where:** `tracks\<T>\ribbon_00\<T>out_00.pvs`. One per world: mainland `Anthem`, Storm Island `Test03`, `Test04`
+**Where:** `tracks\<T>\ribbon_00\<T>_00.pvs`. One per world: mainland `Anthem`, Storm Island `Test03`, `Test04`
 and the Autoshow studio `homespace02`. **How read:** serialiser `game+0x114B0C0` (`0x14114B0C0`). **Status:** all four
 stock files round-trip byte for byte (offline only); the fields marked below were changed and proven in game.
 
@@ -422,7 +423,7 @@ Called "draws" in the code. Copied unchanged into the instance at `game+0x11337E
 | +0 | u32 | model **file** number (`<T>out.%05d.modelbin`, also the per-model record number; not the manifest position) |
 | +4 | u16 | flags: bit 0x4 must be set to draw (clearing it hid a whole world); 0x2 = invisible placement |
 | +6 | u16 | `0x?FFF`; bit 0 of the top nibble = decal pass (road lines) |
-| +8 | u16 | `f8` flags: 0x40 = at origin (template placements); 0x100 adds the placement to the ground reflection; 0x1000 = cube-map-only stand-in; 0x2000 skips the small-object cull |
+| +8 | u16 | `f8` flags: 0x40 = at origin (template placements); 0x80 = hidden; 0x100 adds the placement to the ground reflection; 0x1000 = cube-map-only stand-in; 0x2000 skips the small-object cull |
 | +10 | u16 | mask: bits 2-5 = LOD bands 0-3 drawn (0x3C = all); bit 7 (0x80) = no sun-cascade shadow |
 | +12 | u16 | instance index (manifest `Instance & 0xFFFF`; read and dropped) |
 | +14 | 2 x u16 | links into the animation tables (`0xFFFF` = none) |
@@ -471,16 +472,18 @@ changed cells proven in game.
   draws         u32: placement index (low 30 bits); bit 30 = mirror view; bit 31 = car cube-map eligible
   models        u32 model file numbers visible from the cell
   textures      u32 texture indices to stream, ascending
-  qualities     u16 per texture: pieces to stream (near cells all, far cells 1 = small mips)
+  qualities     2 x u8 per texture: fewest and most pieces to stream, 1 to 5 (far cells 1 = small mips)
   dependencies  {u32 object id, u32 chunk key (type << 24 | index)}: collision roots (0x01), neighbour cells
                 (0x0C), lane tiles (0x03), TDAO tiles (0x0D); 0x80-flagged keys are the prefetch ring
   auxiliary     u32 ids into the .pvs objects section
-  final         u32 (empty)
+  final         u32 pgeo ids of the grass cells to draw (about 600 entries on the mainland)
 ```
 
 - **Placements become instances only through a cell's `draws` keys.** The cell loader `game+0x139AC40`
-  (`0x14139AC40`, world vtable slot 0x158) refcounts each key; on the first reference it builds the 0x1F0-byte instance
-  (`game+0x137BD50`, `0x14137BD50`). Slot 0x160 unloads.
+  (`0x14139AC40`, world vtable offset 0x280) refcounts each key; on the first reference it builds the 0x1F0-byte
+  instance (`game+0x137BD50`, `0x14137BD50`). Offset 0x288 unloads. Every stock cell also names itself and its direct
+  neighbors with `0x0C` keys and a wider ring with `0x8C`; leave them out and textures get lost for good
+  ([22.11](22-world-editing.md#2211-streaming-rules-and-the-lost-picture-fault)).
 - The `models` and `textures` lists only drive streaming. A texture no cell lists is never streamed.
 - To add any streamed object (a texture, a lane tile, a TDAO tile), put a dependency record in every cell that should
   load it, and raise the `.pvs` count at 0x14.
@@ -509,9 +512,10 @@ the boot's streaming wait.** The mainland grid: origin (-4750, -9006.66), 105 x 
 ## 10.7 Models (`.modelbin`)
 
 **Where:** track models in GeoChunks (key `0x04`) or `bin.zip`, car models in car zips (`scene\...`), characters in
-their own zips. Same format everywhere. **How read:** Grub reader `game+0x13E6A60`; Mesh reader `game+0x13F13C0`
-(`0x1413F13C0`). **Status:** proven in game (built and changed models draw); every stock track mesh rebuilds byte for
-byte.
+their own zips. Same format everywhere. **How read:** `Model::Load` `game+0x13F1D70` (`0x1413F1D70`) over the Grub reader `game+0x13E6A60`;
+Mesh reader `game+0x13F13C0` (`0x1413F13C0`). **Status:** proven in game (built and changed models draw); every stock
+track mesh rebuilds byte for byte. What the loader does with each field was read from the code and is offline only
+unless it says otherwise.
 
 ### Sections
 
@@ -531,13 +535,17 @@ Order in stock files: Skel, MatI, Mesh, IndB, VLay, [ILay], VerB, [Skin], Modl. 
 
 ### `Modl` (14 bytes)
 
-`u16` mesh count, `u16` buffer count (VerB + IndB + Skin + MBuf), `u16` layout count, `u16` MatI count, `u8` has
-LOD, `i8` highest-detail LOD, `i8` lowest LOD (the track decode reads a `u16` at 10), then `u16` = OR of all mesh LOD
-masks at 12.
+`u16` mesh count, `u16` buffer count (VerB + IndB + Skin + MBuf + ConB), `u16` layout count, `u16` MatI count, `u8`
+has LOD (1 when there are meshes), `i8` the highest LOD number in the model, `i8` the lowest, a zero byte, then `u16` =
+OR of all mesh LOD masks at 12. LOD numbers count the showroom level as -1, LOD0 as 0 and so on to LOD5 as 5. A model
+with no meshes has all of these zero. World models use the three LOD bytes: the track code loops from the lowest to the
+highest, so a wrong range drops levels or the whole model. Car code was not seen to read them.
 
 Metadata: `BBox` = the corners of the **non-Shadow** meshes' boxes through their bones' world matrices; `TRef` = the
-union of each MatI's texture hashes (order unknown; textures outside `TRef` still draw). Counts are trusted: wrong
-counts crash or hang. Stock car maxima: 10 VLay, 16 VerB, 8 MBuf, 1 IndB, 74 MatIs.
+union of each MatI's texture hashes (order unknown; textures outside `TRef` still draw). Both boxes matter: the game
+takes its culling radius from them, so a box that is too small makes the model vanish at the screen's edge. Counts are
+trusted: wrong counts crash or hang, and a buffer count that differs from the buffers found fails the whole load. Stock
+car maxima: 10 VLay, 16 VerB, 8 MBuf, 1 IndB, 74 MatIs.
 
 ### `Mesh` 1.7
 
@@ -549,23 +557,35 @@ counts crash or hang. Stock car maxima: 10 VLay, 16 VerB, 8 MBuf, 1 IndB, 74 Mat
 | 6, 7 | u8, u8 | highest and lowest LOD (0x1E / 0xFF with no LOD) |
 | 8 (0x08) | u16 | bucket flags: 0x1 opaque, 0x2 decal, 0x4 transparent, 0x8 shadow, 0x10 not shadow, 0x20 alpha to coverage. Seen: 0x11 opaque, 0x38 cut-out, 0x1C blended, 0x09 Shadow mesh |
 | 10 | u8 | bucket order |
-| 11 | u8 | skin influences per vertex |
-| 12 | u8 | morph target count |
-| 13 | u8 | is damage morph |
-| 14 (0x0E) | u8 | 1 = 32-bit indices |
+| 11 | u8 | bone weights per vertex (0 = not skinned; the game uses at most 4) |
+| 12 | u8 | morph target count (at most 5 used) |
+| 13 | u8 | 1 = the morph is the damage dent, 0 = morph targets driven by named weights |
+| 14 (0x0E) | u8 | index width: 0 = 16-bit, anything else = 32-bit. It must match the index buffer |
 | 15 (0x0F) | u16 | topology (4 = triangle list) |
-| 17 | i32 x 4 | index buffer, index offset, start index (+25), base vertex (+29) |
+| 17 | i32 | `IndB` `Id` (0 in every stock mesh) |
+| 21 | u32 | 0 in stock; sent with the index buffer, likely its byte offset |
+| 25, 29 | i32, i32 | start index, base vertex |
 | 33 (0x21) | i32 | index count |
 | 37 (0x25) | i32 | triangle count |
-| 41 (0x29) | f32 | vertex-cache ratio (ACMR) |
-| 45 (0x2D) | u32 | referenced vertex count |
+| 41 (0x29) | f32 | vertex-cache ratio (ACMR); no reader found. Vertices / triangles is close enough |
+| 45 (0x2D) | u32 | referenced vertex count; no reader found |
 | 49 (0x31) | i32 | vertex layout, by **position** in the file |
 | 53 (0x35) | i32 n + n x 16 | streams {VerB `Id` (-1 = the shared position buffer, stride 12), slot, stride, byte offset} |
-| then | 16 bytes | {-1 morph buffer, Skin `Id`, 0, source mesh = manifest `<Mesh>` index} |
+| then | i32, i32 | `MBuf` `Id` and `Skin` `Id`, -1 for none |
+| then | u32 n + n x i32 | `ConB` Ids (n is 0 in every stock mesh) |
+| then | u32 | source mesh = manifest `<Mesh>` index |
 | then | 5 x 4 f32 | UV transforms for TEXCOORD0-4: `u = u_off + u_scale x raw / 65535` |
 
 Vertex address = stream offset + (index + base vertex) x stride; indices are absolute. Most track meshes use 16-bit
 indices; 32-bit works.
+
+- **The index width is byte 14 and nothing else.** The game never looks at the index buffer's own stride or format when
+  it draws. A model whose meshes said 16-bit over a 32-bit buffer loaded and drew as smeared dark streaks (seen in
+  game). Nothing is logged.
+- **In the pass that draws the picture the game skips a mesh without bucket bit 0x10. In a shadow pass it draws only
+  meshes with bit 0x8 and either 0x1 or 0x20** (`game+0x13F6190`). So a mesh with no shadow copy needs 0x38 to cast one,
+  and 0x1C (window glass) casts none. Proven in game on a car; the table for cars is in
+  [14.5](14-cars.md#mesh-flags-what-is-drawn-and-what-casts-a-shadow).
 
 The **Shadow mesh** is named `Shadow`, flags 0x09, MatI -1, vertex count 0, uses a position-only layout (always
 last) and reuses the index ranges of the meshes that cast shadows.
@@ -587,7 +607,7 @@ Then one `u32` code per element (POSITION 3, NORMAL and TANGENT 9, TEXCOORD 46, 
 a `u32` **input mask**: TEXCOORDn = bit n, TANGENTn = bit 5+n, COLORn = bit 10+n. Elements map one to one onto
 `D3D11_INPUT_ELEMENT_DESC` (`game+0x13F2CD0`, `0x1413F2CD0`).
 
-Formats: POSITION R32G32B32_FLOAT (stream 0, stride 12); NORMAL and TANGENT R16G16B16A16_FLOAT; TEXCOORD
+Formats: POSITION R32G32B32_FLOAT (stream 0, stride 12; no stock model of any kind stores it another way); NORMAL and TANGENT R16G16B16A16_FLOAT; TEXCOORD
 R16G16_UNORM, decoded by the mesh's UV transforms; COLOR R8G8B8A8_UNORM. Car layouts: TEXCOORD2 = ambient occlusion, TEXCOORD3 = livery UVs, stride 40, mask 111; glass also needs TEXCOORD4
 and TANGENT4 (mask 598) or it is invisible.
 
@@ -598,8 +618,77 @@ an `ILay` exactly when it is named in a `.plib` (10.13).
 ### `VerB`, `IndB`, `Skin`, `MBuf`
 
 16-byte header: `u32` count, `u32` byte size, `u16` stride, `u16` element count, `u32` DXGI format (VerB 10; IndB 42 =
-R32_UINT or 57 = R16_UINT; Skin 34 = R16G16_FLOAT). Skin data is per vertex and influence {half weight, half bone},
-read by the shader as `Buffer<float2>` with bones in a 2048-row constant buffer.
+R32_UINT or 57 = R16_UINT; Skin 34 = R16G16_FLOAT). `Skin` and `MBuf` are not vertex streams: the vertex shader fetches
+their rows itself by vertex number, which is why no stock vertex layout has blend or morph elements.
+
+### Skin sections
+
+A skinned mesh has byte 11 set to its weights per vertex (4, 2 or 1 in stock, with a stride of 16, 8 or 4 bytes) and a
+`Skin` section whose rows are pairs of half floats, {weight, bone number}. In stock that is the 24 crowd models, the 7
+drivers and one car model (the 1971 Chrysler GTX's bonnet liner). **Status:** offline only: read from the shader, the
+exe and every stock file; no newly skinned part has been seen in game.
+
+- **Row number** = (index + base vertex) x weights per vertex + i. Move the base vertex and the rows move with it.
+- The bone number is a whole number stored as a half, an index into the model's own `Skel`. At most 256 bones: the
+  shader's `SkinningCB` holds 256 world matrices and then 256 normal matrices (0x8000 bytes), filled each frame by
+  `game+0x13F54D0` (`0x1413F54D0`).
+- The shader divides by the sum of the weights, so they needn't add up to 1. They must not all be 0.
+- **Skinned vertices are in the model's space, not in a bone's**, because the matrices carry the inverse rest pose.
+  Put the mesh itself on bone 0, as stock does.
+- The matrices come from the animated skeleton (a car's `skeleton.gr2`), matched to the model's `Skel` by bone name.
+  Weight only to bones that skeleton has.
+- Skinning wins over morphing (`game+0x13F03C0` picks one vertex shader kind per mesh, skinning first): a skinned mesh
+  has bytes 12 and 13 at 0 and no `MBuf`.
+
+### Morphs and dents (`MBuf`, `Mrph`)
+
+- `Mrph` is a `u16` count and that many names (`u32` length + text). The names are weights: the game matches them with
+  the morph channels of the model's animation (`game+0x13F00A0`) and keeps 32 at most.
+- `MBuf` has two rows of four halves for each vertex and target: how far the vertex moves and how its normal changes.
+  With one target: move, normal. With two: move 0, move 1, normal 0, normal 1, not pairs.
+- **Row number** = (index + base vertex) x 2 x targets + i.
+- The fourth half of a row is the number of the weight that drives it, kept by vertex.
+- Mesh byte 13 = 1 makes the one target the **damage dent**, which takes its strength from the car's damage instead of
+  a named weight ([14.5](14-cars.md#damage-dents-and-parts-that-fall-off)).
+
+Offline only, checked on the shaders and on every stock car.
+
+### How a model loads, and what has to agree
+
+`Model::Load` takes the sections in this order: `Modl`, `Skel`, all buffers (`IndB`, `VerB`, `ConB`, `MBuf`, `Skin`),
+`VLay`, `ILay` if there is one, `MatI`, `Mesh`, and `Mrph` when any mesh has a morph count. Each step runs only if the
+one before it worked. Offline only.
+
+| Field | Must agree with | If it doesn't |
+|---|---|---|
+| `Modl` buffer count | the buffer sections in the file | the load fails |
+| `Modl` mesh, layout and MatI counts | their sections | crash or endless load |
+| mesh MatI, `IndB`, `VerB`, `MBuf` and `Skin` Ids | the `Id` of a section of that kind | **the reference silently becomes -1**: no error, no log, a wrong or missing draw |
+| mesh vertex layout (+49) | the layout's **place** among the `VLay` sections, not its `Id` | the wrong layout, or none. Renumber it when you reorder layouts |
+| mesh byte 14 | the width of the index buffer | scrambled triangles |
+| mesh byte 11 and 12 | a `Skin` section; an `MBuf` and a `Mrph` | a missing `Mrph` crashes |
+| `VLay` input mask | the shader's declared inputs | solid black (below) |
+| `Modl` and mesh boxes | the vertices | parts vanish at the screen's edge; on a car, loose parts fall with the wrong shape |
+| MatI Ids | 0 to n-1 | endless load |
+
+### Writing a model of your own
+
+Models written from nothing and stock models taken apart and rebuilt both draw in game (proven in game: a building with
+four detail levels on a map, and every converted car). What such a model needs:
+
+- **A `Skel`, always.** One bone is enough for a prop. A car part carries the car's skeleton, because its meshes' bone
+  numbers point into it.
+- **One `MatI` per material**, holding only the values you change ([10.9](#109-materials-materialbin-mati-mtpr)).
+- `TRef` is not needed for the textures to load.
+- **Lay the buffers out as stock does:** positions in a `VerB` of their own, everything else in a second one, and the
+  byte offset of that second stream 0 in every mesh (true of all 35,818 stock references counted). Meshes of one
+  layout share a position offset and a base vertex, and their indices count on through the group. Use 16-bit indices
+  where they fit.
+- **Shadow meshes** are the opaque visible triangles of the same detail level and bone, with positions only.
+- Triangles wind so that `cross(b - a, c - a)` points out of the surface, as in glTF; the x axis runs the other way.
+- Normal maps are green up (the glTF and OpenGL way).
+- A mesh has to carry every vertex input its shader reads, so take the layout from a mesh that already uses the
+  material.
 
 ### Meshes that draw black
 
@@ -616,8 +705,9 @@ mesh is one draw call (and one more per shadow pass), so mesh count costs frame 
 
 **Where:** everywhere: track GeoChunks (key `0x05`, in pieces), `bin.zip`, car zips, UI zips, map zips.
 **How read:** `game+0x10DBB90` (`0x1410DBB90`). The reader copies pixel data with **no size check**: a wrong header
-draws garbage or reads out of bounds. **Status:** the tiling is offline only (364,284 pieces from two Forza games and
-48,767 FH2 entries round-trip byte for byte); textures encoded this way are proven in game.
+draws garbage or reads out of bounds. **Status:** proven in game for plain textures, cube maps and volumes written by
+these rules, at other sizes and formats than the files they stood in for. Arrays of pictures are offline only. Every
+stock texture comes out byte for byte.
 
 A swatchbin is a Grub bundle with one `TXCB` 2.0 section; its `TXCH` header body starts at file offset 0x30.
 
@@ -631,19 +721,62 @@ A swatchbin is a Grub bundle with one `TXCB` 2.0 section; its `TXCH` header body
 | 0x4C | +28 | u8 | mips in this piece |
 | 0x4D | +29 | u8 | total mip count |
 | 0x4E | +30 | u8 | first mip in this piece |
-| 0x4F | +31 | u32 bit field | bits 0-4 tile mode (14 = 2D thin, 13 = 1D thin); bits 5-10 format; bits 11-16 transcoding; then colour profiles, domain; bit 25 cube; bit 26 3D; premultiplied; bits 28-31 log pitch |
-| 0x51 | +33 | u8 | 0x12 = sRGB colour; 0x80 = lightmap/probe flag on some files |
+| 0x4F | +31 | u32 bit field | below |
 | 0x53 | | | pixel data |
 
-Format codes (bits 5-10): 0 BC1, 1 BC2, 2 BC3, 3 BC4, 4 BC4 signed (likely), 5 BC5, 6 BC5 signed, 7 BC6H unsigned,
-8 BC6H signed (likely), 9 BC7, 11 RGBA16, 12 RGBA16F, 13 R8G8B8A8, 19 R8, 20 A8.
+"Depth" is the depth of a volume, 6 for a cube, the number of pictures of an array and 1 for anything else. The bit
+field:
+
+| Bits | Meaning |
+|---|---|
+| 0-4 | tile mode, the graphics chip's own number: 14 2D thin, 13 1D thin, 8 linear. (A reader that says 2 and 1 looks at the low two bits of the same field) |
+| 5-10 | format, below |
+| 11-16 | transcoding, 0 in every stock file; above 1 it replaces the format |
+| 17-19 | 1 on sRGB textures, else 0; the loader never reads it |
+| 20-22 | 1 picks the format's sRGB twin. Together with the field before it, an sRGB texture has byte 0x51 = 0x12 |
+| 23-24 | 0, except on a few light cube maps, whose byte 0x51 is 0x80 |
+| 25 | cube map |
+| 26 | volume (3D) |
+| 27 | colors are stored multiplied by alpha. Set on the interface's pictures and the thumbnails |
+| 28-31 | n: the data is placed in memory at a multiple of the larger of 256 and 2^(n + 4) bytes |
+
+Format codes (bits 5-10), from the game's table at `game+0x2E7F300` (`0x142E7F300`): 0 BC1, 1 BC2, 2 BC3, 3 BC4, 4 BC4 signed, 5 BC5, 6 BC5
+signed, 7 BC6H unsigned, 8 BC6H signed, 9 BC7, 10 RGBA 32-bit float, 11 RGBA 16-bit, 12 RGBA 16-bit float, 13 RGBA
+8-bit, 14 B5G6R5, 15 B5G5R5A1, 19 R8, 20 A8. Only BC1, BC2, BC3, BC7 and RGBA 8-bit have an sRGB twin. No stock texture
+uses 8, 10 to 12, 14 or 15.
 
 Header bytes 0x4F-0x52 of common stock textures: BC7 sRGB colour `2e 01 12 b0`, BC4 interior gloss `6e 00 00 a0`,
 R8 car AO `6e 02 00 90`, RGBA8 premultiplied dash `ae 01 00 98`.
 
-The two notes on byte 0x51 agree on 0x12 = sRGB; for a linear texture (AO, gloss, normal) set it to 0. One reader
-also describes car textures as "1D thin"; the safe path is to copy the header from a stock texture of the same size
-and format and change only what you must.
+For a linear texture (AO, gloss, normal) byte 0x51 is 0.
+
+### A header from nothing
+
+No stock file is needed as a mold: this makes the first 0x53 bytes of all 41,003 textures in the game's zips byte for
+byte. The GUID goes into the header and into the file's name.
+
+```python
+import struct
+E = {0: 8, 1: 16, 2: 16, 3: 8, 4: 8, 5: 16, 6: 16, 7: 16, 8: 16, 9: 16, 13: 4, 19: 1, 20: 1}   # bytes an element
+BLOCK = set(range(10))
+
+def header(guid, w, h, d, mips, fmt, srgb, cube, volume, premult, dsize):
+    if h <= 1 and fmt not in BLOCK and not volume:
+        tile = 8                                                            # one row of pixels: linear
+    elif volume or not ((w >= 128 and h >= 64) if E[fmt] == 1 else (w >= 64 and h >= 32)):
+        tile = 13
+    else:
+        tile = 14
+    align = {1: 9, 4: 9, 8: 10, 16: 11}[E[fmt]] if tile == 14 else 4
+    bits = tile | fmt << 5 | (9 << 17 if srgb else 0) | cube << 25 | volume << 26 | premult << 27 | align << 28
+    txch = guid + struct.pack('<6H3BI', w, h, d, w, h, d, mips, mips, 0, bits)
+    return (b'burG' + struct.pack('<HHII', 1, 1, 0x53, 0x53 + dsize)
+            + b'BCXT' + struct.pack('<HHIIII', 2, 1, 0x28, 0x53, dsize, dsize)
+            + b'HCXT' + struct.pack('<HH', 35 << 4, 8) + txch)
+```
+
+The size that picks the tile mode is in pixels whatever the format. The game passes the tile mode and the data's address
+straight on and works nothing out for itself, so the header and the data have to agree.
 
 ### Tiling
 
@@ -652,11 +785,67 @@ Pixel data is **Xbox One GCN tiled**, not row order:
 - Elements (a 4x4 BC block or a texel) sit in 8x8 micro tiles in Z order.
 - 2D mode: P4_16x16 pipes, 8 banks, bank width 1, 256-byte interleave. 4-, 8- and 16-byte elements use bank height 1
   and macro aspect 2 (macro tile 64 x 32 elements); 1-byte elements bank height 4, aspect 4 (128 x 64).
-- Array and cube slice s XORs `(3s) & 7` into the bank bits.
-- Mip 0 is padded to whole macro tiles (2D) or multiples of 8 (1D). A mip stays 2D only while its pitch and height
-  reach a macro tile (BC formats: 256 x 128 and up), smaller mips are 1D.
-- In a piece: mips largest first, each rounded up to 256 bytes, each holding all its slices (a cube's 6 faces take 8
-  slots). There is no mip tail.
+- Mip 0 keeps the header's tile mode and is padded to whole macro tiles (2D) or multiples of 8 (1D). A later mip stays
+  2D only while its pitch and height reach a macro tile (BC formats: 256 x 128 and up), smaller mips are 1D.
+- **Sizes that aren't a power of two:** with mips, each mip is laid out at the next powers of two of its own size (130 x
+  70 has 65 x 35 as mip 1, laid out at 128 x 64), and at least as wide as mip 0's padded width halved once per level.
+  That width also decides whether the mip is still 2D.
+- A 1D mip is widened, 8 elements at a time, until it is a multiple of 256 bytes.
+- In a piece: mips largest first, each holding all its slices. There is no mip tail.
+
+### Cubes, arrays and volumes
+
+| Kind | Header | Data |
+|---|---|---|
+| Cube | third size 6, bit 25, tile mode as a plain texture | each mip holds the six faces one after another |
+| Array | third size = the number of pictures | each mip holds its slices one after another |
+| Volume | third size = the depth, bit 26, always tile mode 13 | each mip holds its slices one after another, each a 1D-tiled picture of that mip's size; the next mip has half the depth |
+| One row (height 1, not block-compressed) | tile mode 8 | pixels in order, each mip rounded up to 256 bytes |
+
+- **Spare places:** with more than one mip, a cube or an array has room in every mip for the next power of two of
+  slices: 2 take 2, 3 and 4 take 4, 5 to 8 take 8, so a cube's 6 faces take 8. Fill the spare ones with zero. With one
+  mip there is no spare room.
+- **Every slice is tiled a little differently:** in a 2D-tiled mip, slice s is slice 0's layout with
+  `((3 * s) & 7) << 10` XORed into each element's byte offset within the slice. In a 1D mip there is no change.
+- The one stock array has two pictures (a Lamborghini's gauges), so an array of three or more is offline only: the rule
+  comes from the console's own texture library, which the game asks for the layout.
+
+### How textures are loaded
+
+- **Whole, every mip at once.** There is no mip streaming anywhere: nothing looks at the car's distance or the free
+  memory. Only a map's textures come and go, a zone at a time. A texture without mips saves a quarter of its size and
+  shimmers far away.
+- **The game sets no size limit.** The header has 16 bits for each side and Direct3D 11 stops at 16384. The largest
+  stock texture on a car is 4096 x 4096 with mips (22,374,400 bytes).
+- **When memory for a texture runs out the game ends itself on purpose** (`game+0x125D850` logs "XMemAlloc alloc failed"
+  and then writes to address 2). Too much texture is a crash, not a blur. How much fits isn't known.
+- A file that isn't a Grub bundle is handed to Windows' picture reader, so a PNG under a `.swatchbin` name might load,
+  with one mip (unconfirmed: read in the code, never tried).
+
+Offline only, apart from the stock sizes.
+
+### Which textures you can replace or add by path
+
+| Texture | A new file of your own | Standing in for a stock file |
+|---|---|---|
+| A car's, named in a material or MatI | yes, in the car's zip or loose in a car pack, under `media\cars\<car>\` | yes, loose, at the zip's path without `.zip`. Proven in game |
+| The cars' shared ones, `media\cars\_library\Textures.zip` | not tried | yes, loose in a car pack, and then **for every car that uses the file**, not only the pack's. Proven in game |
+| Color grading maps, `media\PostEffects.zip` | the presets name them | yes. Changes the whole world but not the HUD. Proven in game |
+| The picture in a headlight's beam | likely ([17.4](17-rendering.md#a-picture-in-the-beam)) | not tried |
+| A map model's | no: it goes by a number in the track's table, not by its path (below) | by replacing its pieces |
+
+The file that stands in may have another size, format and mip count. It keeps the name, and a cube has to stay a cube.
+
+### Mips, normal maps and alpha
+
+Measured on the stock textures; offline only.
+
+- The game's own mips were mostly made with a Lanczos filter of width 3, halving sRGB colors as light and everything
+  else (alpha, AO, gloss, normals) as stored.
+- **Normal maps are green up**, the OpenGL way, by the game's own height maps and its shaders. Two stock tires have it
+  upside down.
+- A building's gloss texture holds smoothness in red (25 to 70 on walls) and how strongly it shines in green (10 to 38).
+- A menu picture needs both bit 27 and colors already multiplied by alpha.
 
 Because mip L of a W-wide texture is tiled exactly like mip L-1 of a W/2 texture, **dropping the top pieces only
 changes the header** (full size >> d, mip count - d, first mip - d). Proven in game. The reverse is not true: a 1D-tiled
@@ -712,23 +901,46 @@ Mesh --MatI index--> MatI (in the model) --path--> material (.materialbin) --pat
 ### `MTPR` parameter block (2.0)
 
 `u8` count, then per parameter `{u16 2, u32 hash = CRC-32 of the exact HLSL name, u8 type, value}`, then 12 trailing
-bytes (two CRCs, of the non-string records and of the strings; copy them from a template, the game does not seem to
-check them).
+bytes (two CRCs, of the non-string records and of the strings, then zeros). The game only compares these numbers between
+two materials, to skip setting the same one twice, and follows a match with a full compare, so a stale one does no harm.
 
 | Type | Value |
 |---|---|
 | 0, 1, 5 | `float4` (vector, colour, particle vector) |
 | 2, 3, 4, 11 | `float`, bool, int, `float2` |
 | 6 | texture: varint length + path + `u32` hash of the path |
-| 7 | sampler: 3 x `u32` (track default (1, 1, 2), decals (1, 1, 3); the first two look like address modes) |
+| 7 | sampler: 3 x `u32`: address mode U, address mode V, filter quality (below) |
 | 8 | inline 1D gradient: `u32 n` + n RGBA8 |
 
-- A MatI value overrides the material's value of the same hash, and a MatI may set parameters the material lacks.
-  Per-MatI textures are proven in game.
+- **The order is shader, material, MatI.** Each layer copies the finished values of the one below and lays its own on
+  top, matched by name hash. A MatI value overrides the material's value of the same hash, and a MatI may set
+  parameters the material lacks. Per-MatI textures, and a MatI pointed at another material, are proven in game.
+- **On a car there is a fourth layer:** a MatI in the carbin's MaterialOverrides list replaces the model's own MatI of
+  that name ([10.17](#carbin-version-5-model-version-15); offline only).
+- **A MatI needs no parameters at all.** With an empty `MTPR` the base material is drawn as it is, so write only what
+  differs. A name the shader doesn't know is skipped with no error and no log. Values may go outside the range the
+  stock materials use.
+- A new `.materialbin` under a name of your own loads when a MatI names it, in a car pack both under the car's own
+  `Materials\` folder and under `cars\_library\Materials\`. A loose one with a stock name stands in for the stock one.
+  Proven in game.
 - **Texture paths in a MatI can be changed**: the texture loads even with a stale hash. Proven in game.
 - **Never rely on the shader's defaults** (`DFPR`). Road materials missing gloss or F0 drew white or black in places.
   Write every constant the shader has, and give every texture slot a texture (flat white if nothing fits). Proven in
-  game.
+  game. The defaults are all there, but many are only placeholders. This is about a `.materialbin`: a MatI over a
+  complete material can stay sparse.
+
+**Sampler records.** The three numbers go straight into a `D3D11_SAMPLER_DESC` (`game+0x1139800`). Address modes are
+Direct3D's own: 1 wrap, 2 mirror, 3 clamp, 4 border, 5 mirror once. Filter quality:
+
+| Value | Filter | Anisotropy |
+|---|---|---|
+| 0 | point | |
+| 1 | linear, mips too | |
+| 2, 3, 4, 5 | anisotropic | 2, 4, 8, 16 |
+| 6 | linear, nearest mip | |
+
+Everything else is fixed: W clamps, no mip bias, a white border. Stock files set samplers in the shaders' defaults and
+in 8 materials, never in a MatI, so a sampler in a MatI is untried. Offline only.
 
 Useful hashes: car paint colour `0xC0CB2820`, glass colour `0x1925D9BF`, emissive colour `0x21EC1E4D`, livery diffuse
 `0x10350BBC`, livery opacity `0x66E53F62`, lamp code `0x493073A0`, flag wind strength `WindMagnitude_floatVal`
@@ -749,8 +961,8 @@ The `.shaderbin` is a Grub bundle of these sections:
 
 | Section | Version | Contents |
 |---|---|---|
-| `LSCE` | 1.4.2 | light scenarios: bool inline, `u8` count, per scenario {varint name, `u32` stamp, bool instanced, `u16` n vertex programs {`u8` flags, path, instanced path}, `i32` stages, pixel path}; metadata blocks `VDCL` (input mask) and `BLEN` (2 bytes: blended, alpha-tested) |
-| `DBLS` | 1.4.2 | light-scenario table |
+| `LSCE` | 1.4.2 | light scenarios: bool inline, `u8` count, per scenario {varint name, `u32` stamp, bool instanced, `u16` n vertex programs {`u8` kind, path, and only when instanced a second path}, `i32` stages, pixel path}; metadata blocks `VDCL` (input mask) and `BLEN` (2 bytes: blended, alpha-tested) |
+| `DBLS` | 1.4.2 | one more scenario in the same form (likely the debug-lighting one) |
 | `TXMP`, `CBMP`, `SPMP` | 2.0.0 | `u8 n` + n x {`u32` parameter hash, `u16` t-register / byte offset in the material constant buffer / s-register} |
 | `DFPR`, `TRGT` | 2.0.0, 1.1.0 | parameter defaults in `MTPR` form; targets |
 
@@ -765,9 +977,16 @@ The `.shaderbin` is a Grub bundle of these sections:
 - Constant buffers the engine fills: cb0 material, cb2 `globalCBuffer` (time, wind, occlusion floors), cb3 light
   scenario (1,144 rows), cb7 `g_TrackParams` (filled at `game+0x13AE700`, `0x1413AE700`; row 3 = the weather's wet
   scaling of diffuse and gloss).
-- `BLEN` examples: `diff1_alpha` = `00 01` (alpha-tested), `diffnormmaskgloss` = `00 00` (opaque), glass = `01 00`.
-  The first byte marks a shader that writes two colours for dual-source blending, what it reflects and a tint for
-  what is behind it: all 22 glass shaders and no others. The second goes with shaders that have an opacity mask.
+- **A vertex program's kind** is 0 plain, 1 `Skinning`, 2 `Morphing`. An instanced scenario (track shaders) lists two
+  paths for each kind, the second ending `_Instanced`. Paths are full game paths; for a car's own shader
+  `Game:\Media\cars\<CAR>\Shaders\<name>\<name><scenario>`.
+- **`BLEN` is two yes-or-no bytes.** The first marks a see-through shader, which writes two colors for dual-source
+  blending: what it reflects, and a tint for what is behind it. No material can change it. The second is only the
+  default for the alpha test: a material's `ATST` overrides it and a MatI's `ATST` overrides both. Every stock MatI has
+  one, so on a car the MatI always decides. Examples: `diff1_alpha` = `00 01`, `diffnormmaskgloss` = `00 00`, glass =
+  `01 00`, lamp glass `01 01`.
+- Some shaders are in the car library and in a track's `bin.zip` under one name, with different scenarios in each. For
+  a model on a map, take the track's.
 - **A car shader's folder has 65 files:** the `.shaderbin` and nine light scenarios, each as a pixel shader and
   vertex shaders (plain, `Morphing`, `Skinning`) in both flavours. The scenarios are `CarLightScenario` (the main
   view), `CarLOD15LightScenario` (far cars), `SimpleCarLightScenario`, `CarShadowDepthLightScenario`,
@@ -823,7 +1042,9 @@ u32 n x i32 sub-cell offsets (-1 = empty)
 u32 n x u16 refs (count + triangle indices)
 ```
 
-Templates are instanced when a cell's dependency list requests them (10.6).
+Templates are instanced when a cell's dependency list requests them (10.6). Triangle flags are 12 or 8 in the stock
+files, and the sub-cell offsets count in units of 2 bytes. About 540 stock templates are in a space of their own and
+get their place from the `.pvs` collision root that names them ([22.8](22-world-editing.md#228-collision-templates)).
 
 ### Packed normals, winding and surfaces
 
@@ -888,7 +1109,7 @@ smashables, barriers, props, grass and crowds. **How read:** load `game+0x1886DA
 (every Storm Island block and 50,725 instances rebuild byte for byte).
 
 `string name`, `u32 type`: 0 ProceduralModels, 1 PlacementMesh (grass), 2 Crowd, 3 CrowdMesh, 4 SplineModels,
-5 SplineCrowd. A ProceduralModels block:
+5 SplineCrowd. The PlacementMesh layout is in [22.12](22-world-editing.md#grass). A ProceduralModels block:
 
 | Field | Type |
 |---|---|
@@ -1081,7 +1302,8 @@ positions the ambience mixes from. **Status:** offline only.
 
 ### FMOD bank entries (key type `0x0A`)
 
-A 32-byte header (`u32[0]` = CRC-32 of the lower-case bank file name) and a complete FMOD Studio bank. The loose
+A 32-byte header (`u32[0]` = CRC-32 of the lower-case bank file name) and a complete FMOD Studio bank (its format is in
+[chapter 23](23-sound-banks.md#233-inside-a-bank)). The loose
 `_soundbank_lookup.xml` maps `<Soundbank crc filename/>`, with crc as a signed `i32`. **Status:** offline only. Adding
 audio to a world needs entries, ChunkMap keys and a dependency in every cell; no tool does it yet.
 
@@ -1103,8 +1325,9 @@ silently at `game+0x113BF20` (`0x14113BF20`).
 - `Lights_Models.lightdb`: `PVSL`, `u32` 2, `u32` light-model count, then per light model `u32 n` and n 68-byte
   records (4x4 matrix, position in the fourth row, `u32` preset number).
 - `Lights_Presets.lightdb`: `PVSL`, 2, `LDFB`, size, version 1, preset count, then per preset `u32` bytes, `u32`
-  fields and tagged fields `(u8 id, u8 size, value)` (field 2 = colour, 3 = range, 5 and 6 = angles). The blocks parse
-  to within a few bytes of their end: copy them whole, don't edit them.
+  fields and tagged fields `(u8 id, u8 size, value)` (field 2 = colour, 3 = range, 5 and 6 = angles). Each preset's
+  size is a multiple of 4, and the file parses to its last byte. Changed colours were seen in game; all fields are in
+  [22.9](22-world-editing.md#229-night-lights).
 
 ## 10.16 Effects, crowds and animation
 
@@ -1112,8 +1335,9 @@ silently at `game+0x113BF20` (`0x14113BF20`).
 
 **Where:** `tracks\<T>\Ribbon_NN\ParticleInstances.particlebin`. Chimney smoke, camp fires, birds, balloons,
 fireworks. **How read:** at every world load by `game+0x128A5A0` (`0x14128A5A0`); pointer fix-up `game+0x13E6FF0`
-(`0x1413E6FF0`). **Status:** offline only (a writer re-creates all four stock files byte for byte); a served file
-loads by the log, but nobody has confirmed seeing the effects.
+(`0x1413E6FF0`). **Status:** proven in game for a replaced file: placements naming another effect, and added ones,
+both showed. The layout itself is offline only. How to change one is in
+[18.10](18-particles.md#1810-where-effects-are-placed).
 
 ```text
 file     'burG' 1 0 | u16 1 | u32 0x28 | u32 file size
@@ -1129,8 +1353,8 @@ The parser is picked by section version: 2.2 and later (what FH2 ships) uses 104
 | +0x00 | ptr | instance name (`<effect>_InstanceN`) |
 | +0x08 | ptr | effect name in the FX library |
 | +0x10 | u32 | type: 1 = placed effect (the only kind built) |
-| +0x14 | u32, 8 bytes | 0 |
-| +0x20 | f32 | 1.0 |
+| +0x14 | u32, then 8 bytes | 0 |
+| +0x20 | f32 | 1.0 on all; most likely a scale on the effect's time or strength (unconfirmed) |
 | +0x24 | 3 x f32 | position |
 | +0x30 | 4 x f32 | rotation quaternion x, y, z, w |
 | +0x40 | 3 x f32 | scale |
@@ -1143,7 +1367,8 @@ The parser is picked by section version: 2.2 and later (what FH2 ships) uses 104
 Version 2.1 records are 100 bytes (no +0x4C). **Serving another Forza game's particle file crashes FH2**: its 2.1
 parser reads the records at the wrong stride. Effects switch on within 2,520 m of the camera and off beyond 2,760 m,
 grouped in 1,200 m cells. Effect names come from `media\FXParticles\XboxOne\ParticlesLibrary.fxb`, loaded once at
-start-up, so every effect is available in every world.
+start-up, so every effect is available in every world. That file's format, and how to add effects to it, is in
+[18.3](18-particles.md#183-the-bank-format-fxb).
 
 `TriggerVolumes.xml` (`<Volume Version="4">` with enter and exit events that activate particle instances) is parsed
 by `game+0x12D53D0`, but in the retail build the activation does nothing, and all stock files are the empty
@@ -1170,10 +1395,10 @@ about 25 m draw as 3D models (one draw each), the rest as one sprite draw per gr
 ### Granny animation (`.gr2`, `.gsf`)
 
 - `.gr2` files are Granny 3D, built against Granny 2.9.20.1 in the exe. FH2's file type tag is `0x80000038`; other
-  tags are converted on load. Sections use Oodle1 compression; uncompressed sections are accepted. **Status:** offline
-  only; no public writer has been tested.
-- Car `.gsf` files hold the part animation state machine (doors, bonnet, wipers, needles); they are not decoded, so
-  keep a stock car's.
+  tags are converted on load. Sections use Oodle1 compression; uncompressed sections are accepted. **Status:** skeletons
+  and clips written new and uncompressed are proven in game for cars ([14.12](14-cars.md#1412-animation)).
+- Car `.gsf` files hold the part animation state machine (doors, bonnet, wipers, needles). They are fully decoded, and
+  rewritten and joined ones run in game: see [14.12](14-cars.md#the-state-machine-gsf).
 - World scenery animation: `Animations\*.GR2` in `bin.zip` plus skeleton entries (key `0x07`), linked from placements
   through the `.pvs` animation tables (names, `.gsf` paths, sets `{u16 gsf, 0xFFFF, 0}`, instances `{u32, u16 set,
   u8 0}`; placement +14 = name index, +16 = instance index). Offline only.
@@ -1227,8 +1452,25 @@ u8 droppable (+ f32, i32 when set)                     f32 BreakAmount
 u32 n AO map infos x {u16 3, string path, u32 part type (-1), i32 part id, GUID, u8 IsDefault, i8 LodTest, i8 LodValue}
 u8 IsInteriorWindshield, u8 ReceivesImpact, u8 ReceivesSplatter, u32 x 4 Receives Damage / Dirt / Oil / Rubber
 string AssemblyName, 16-byte GUID, 16-byte drop GUID + u32
-i32 Horizon-only field (this is what makes v15; the Motorsport-series v14 lacks it)
+i32 ReceivesRain (this is what makes v15; the Motorsport-series v14 lacks it)
 ```
+
+What the less obvious fields do, read from the model reader (`game+0x11ADEE0`) and the shaders, and checked on the 354
+stock cars (31,493 models). Offline only.
+
+| Field | Meaning | In stock |
+|---|---|---|
+| droppable, then f32 DropValue, i32 DropPartID | the part can fall off; it goes when its damage reaches DropValue; the id names it in the "fell off" event, online and in replays | 1,514 models; DropValue mostly 1.0 |
+| BreakAmount | glass and lamps break past this damage; -1 never | -1 on 21,594, 0.5 on 9,890 |
+| GUID | the model's own id, only used to look models up inside this carbin. Any unique 16 bytes will do | no repeats |
+| drop GUID | "I fall with that model": the GUID of a droppable model in the same carbin | 314 models |
+| the u32 after it | the first AO map in the list the game may pick; 0xFFFFFFFF = never change it | 0 |
+| ReceivesImpact, ReceivesSplatter, Receives Damage / Dirt / Oil / Rubber / Rain | what may build up on the model ([17.3](17-rendering.md#the-blocks-for-each-model-and-each-mesh)). **Damage 0 turns the dents off** even on a mesh that has them | |
+| MaterialOverrides | MatIs laid over the model's own by name: the carbin wins. A name the model lacks likely does nothing | 18 entries in 6 cars |
+| bounds of a part or upgrade | the union of its models' boxes, each placed by its matrix (wheels and brakes unplaced) | |
+
+A drop GUID that no droppable model has is a mistake the game doesn't report: the car's normal drawing skips every model
+with a drop GUID, so the part likely disappears.
 
 Draw groups are proven in game (cockpit and bonnet views). A paint MatI not listed in the paint list stays grey.
 
@@ -1256,11 +1498,12 @@ Forzavista points of interest, XML, a delta on a template in `media\cars\_librar
 
 ### `.fcx` car recording (version 2)
 
-Recorded drives, ghosts and replays. **Status:** proven in game: files written by a mod play, and the ghost packet
-removes collision.
+Recorded drives, ghosts and replays; the game's own 199 are in `Cinematics.zip`, `CarRecordings\`. **Status:** proven in
+game: files written by a mod play, and the ghost packet removes collision. How a cinematic plays one is in
+[19.9](19-cinematics.md#199-recorded-cars).
 
 ```text
-u32 version (2) | u8 relative flag | u32 N | u32[N] packet offsets | packets
+u32 version (2) | u8 relative flag | u32 N keyframes | u32[N] offsets of the keyframe packets | packets
 packet = f32 time | u8 header (class in bits 0-2: 0 attach, 1 keyframe, 2 update; type << 3) | payload | u32 payload length
 ```
 
@@ -1293,7 +1536,7 @@ Use the platform's string API rather than writing tables ([chapter 2](02-platfor
 |---|---|---|---|
 | `.vfont` | `media\ui\Fonts.zip` | glyph table at the `u32` at file offset 0x80; 28-byte records: `u32` code point, `f32` advance, then vertex and index counts. Enough to measure text offline | Offline only (partly) |
 | Camera XML | `TrackSegCams.xml`, `PreRaceCams.xml`, `CarRelativeCams.xml` in ribbon folders; ASCII, CRLF | `<Cams CutQueueType="TrackSeg\|Time\|Random\|Manual">` holding `<Cam Version="3\|4" Type= StartCut=>` with `<Anim>` keys (time, position, yaw, pitch, roll, FOV), `<PostEffectsAnim>`, fades, `<CameraPhysics>` noise layers, `<DynamicLimiting>`. `StartCut` = lap fraction (TrackSeg) or seconds (Time, Random). Files up to 202 KB load | Proven in game |
-| Cinematic XML | `Cinematics.zip` `Global\*.xml` (UTF-8 BOM); per-route overrides in `Global\RouteSpecific\<route>\` | case-insensitive names; Bezier keys (tangents User 0, Fast 1, Slow 2, Step 3, Smooth 4, Flat 5). Linear keys wobble at joins; user tangents of length 0.3333 cure it. Director object `game:player` hands the view back. See [chapter 8](08-hooks-ui-camera-input.md) | Proven in game |
+| Cinematic XML | `Cinematics.zip` `Global\*.xml` (UTF-8 BOM); per-route overrides in `Global\RouteSpecific\<route>\` | case-insensitive names; Bezier keys (tangents User 0, Fast 1, Slow 2, Step 3, Smooth 4, Flat 5). Linear keys wobble at joins; user tangents of length 0.3333 cure it. Not always well-formed XML. The whole format is in [chapter 19](19-cinematics.md) | Proven in game |
 | Map profile | `media\ui\MapProfile*.xml` | per layer `Size` (z extent in metres), `Offset` (lowest x, z), `Tiles`, `VisibleRange`; square texels; `view_area` and `cursor_area` must move with the frame. **The picture shows turned 90 degrees anticlockwise** (screen up = +x): paint names into it turned clockwise | Proven in game |
 | Weather and time-of-day `.fxb` | `media\weather\WeatherManager*.fxb`, `timeofday\xboxone\TimeOfDay_island.fxb` | typed curve files. Same-size in-place value edits load through an override; key times can't move; several fields can share one value block, so one edit changes all of them. `Presets*.xml` beside them are plain XML | Same-size edits proven in game |
 | Bink video | `media\` | stock files are Bink 2 (`KB2i`); Bink 1 (`BIKi`) also plays | Proven in game |
@@ -1303,12 +1546,11 @@ Use the platform's string API rather than writing tables ([chapter 2](02-platfor
 
 - **`.pvs`:** the zone section, the placement tail at +77 and the last bytes of the per-model record are read
   differently by two decoders. Extending the per-model table has loaded in game, but no new record has been drawn.
-- **`.plib`** grammar (about ten sections) and the `.gsf` state-machine format.
+- **`.plib`** grammar (about ten sections).
 - **LBWO** records E, G, H and the F count: written to match stock patterns, readers not traced.
 - **Compiled trigger zones:** the area number's reader; the sphere's eleven floats.
-- **Shaders:** how the engine picks a scenario's file, and whether it checks the DXBC checksum.
-- **`MTPR` trailer:** the two CRCs appear unchecked, but that was not traced.
-- **`Lights_Presets.lightdb`** blocks parse only to within a few bytes.
+- **A MatI with no `MATI` path:** the reader stops early, so the material has no shader. Likely nothing is drawn, but
+  that was not traced. Some stock lamps have an empty MatI named `ErrorShader`.
 - **`PVSSamplePoints.bin`** and `.imap` are not decoded (the game never opens them).
-- **Swatchbin:** the tile-mode values are given differently by two readers; copy the header bytes from a stock file of
-  the same size and format.
+- **Swatchbin:** whether anything reads the premultiplied-alpha bit after the loader, and whether an array of three or
+  more pictures draws right.

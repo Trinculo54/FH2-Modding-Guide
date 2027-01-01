@@ -163,8 +163,9 @@ Do A Barrel Roll flies the car with nothing more than these, called from its `Fo
 | Set velocity `(dyn, const float4*)` | | SetVelocity `game+0x12E3CF0` | `0x290` | `C5 F8 28 02 C5 F8 29 81 B0 FC FF FF` |
 | Spin, world (vec4) | `dyn-0x340` | GetSpin `game+0x12C5C90` | `0x2B8` | `C5 F8 28 81 C0 FC FF FF` |
 | Set spin | | SetAngularVelocity `game+0x12DD910` | `0x2C0` | `48 83 EC 38 C5 F8 28 02 48 8D 91 E0 FC FF FF` |
-| Engine speed, redline | `dyn+0x148`, `dyn+0x1CC` | `game+0x12C8050` | | |
-| Gear (u8) | `dyn+0xAA1` | `game+0x12C7CF0` | | |
+| Engine speed, redline (rad/s) | `dyn+0x148`, `dyn+0x1C8` | `game+0x12C8050`, `game+0x12C8200` (rpm) | | |
+| Gear (u8), as the gearbox uses it | `dyn+0xAA0` | `game+0x12C71D0` | `0x198` | |
+| A second gear byte; how it differs isn't known | `dyn+0xAA1` | `game+0x12C7CF0` | `0x798` | |
 | Driver inputs | `dyn+0xDF8` | `game+0x12CBEF0` | | |
 
 Notes:
@@ -214,7 +215,8 @@ Notes:
 Director Mode drives the player's car from its own recordings through the game's replay playback: `StartPlayback`
 `game+0x1748390` sets `car+0x50F5 = 3`; the follow code `game+0x277660` keeps the car on the path within the
 `Replay*` tolerances in `GameTunableSettings.ini`. A recording without the game's ghost packet (type 14) rams traffic.
-Proven in game; the details belong with the camera tools in [chapter 8](08-hooks-ui-camera-input.md).
+Proven in game. The recording's file is in [10.18](10-file-formats.md#fcx-car-recording-version-2), and how a cinematic
+plays it, with how closely the car follows it, in [19.9](19-cinematics.md#199-recorded-cars).
 
 ## 7.4 Make a car a ghost, fade it or hide it
 
@@ -386,7 +388,7 @@ there; there are no proven hooks on the AI's decisions yet.
 | `media\EntityModel\AI\RacingAI.xml` | Passing and avoidance costs (`CarCost`, `OffTrackCost`, `TimeToCollisionCost`...), look-ahead, `RaceTableReader` (`CurbMarginInner_m` 2.0, `CurbMarginOuter_m` -1.0, `WallMargin_m` 1.0, `ShouldLimitChi`), reset rules (`ResetIfStuck...`, `ResetIfFellThisLow`) |
 | `Difficulty.xml`, `AITimes.xml`, `CarLoadingSettings.xml`, `Densities*.xml` | Difficulty, per-route reference times (optional), car loading caps (11 festival cars), spawn densities |
 | `media\DrivatarGlobalCache\DefaultCache.bin` | 125 cached Drivatar records (25 gamertags) |
-| Database temperament rows | Default sideswipe and blocking behaviour (an AI database mod changes only these rows) |
+| Database temperament rows | Default sideswipe and blocking behaviour (an AI database mod changes only these rows). Read whole each time a world loads, not at each race (offline only) |
 | `Data_Car_Buckets` | Which cars opponents can be given |
 
 **Cached Drivatars carry their own values.** Each record in `DefaultCache.bin` has `SideswipeMean`, `TemperamentMean`,
@@ -407,7 +409,9 @@ The RTTI names show where an AI hook would go. None of these has been hooked.
 A suggested first experiment for a cleaner-driving mod is to refuse the `Sideswipe` transition. Design only.
 
 Debug option names in the exe (`DisableDrivatarTendencies`, `UseFixedDrivatars`, `EnableBlockingBehavior`,
-`MaxDrivatars`...) exist, but how to set them is not known.
+`MaxDrivatars`...) are command-line switches: how to set one, and which of them the game still reads, is in
+[24.3](24-live-changes.md#243-the-developer-switches). `DisableDrivatarTendencies` (`+0x2EA9`) and
+`EnableBlockingBehavior` (`+0x2ED4`) are read; what they change has not been tried in game.
 
 ### The race line the AI follows
 
@@ -543,7 +547,7 @@ you need a few small hooks, because some loaders are hard-coded to those two wor
 
 | Piece | Where | Code needed |
 |---|---|---|
-| Route, event and race rows | `Tracks`, `AnthemEvents`, `AnthemEventRaces` via `add_sql` (guarded `INSERT`, then `UPDATE` for tuned values) | no |
+| Route, event and race rows | `Tracks`, `AnthemEvents`, `AnthemEventRaces` via `add_sql` (guarded `INSERT`, then `UPDATE` for tuned values). All are read once a session, so a change needs a restart | no |
 | Trigger zone `race_trigger_zone_rt<route>` | a served copy of `tracks\anthem\...\triggers.tz` or `tracks\Test03\...\triggers.tz` | no |
 | Route file (grid, checkpoints, finish, parking) | `tracks\<world>\trackroutes\Route<route>.nt` | preload hook on a custom world |
 | Race line (only with Drivatars) | `OpenWorld\<world>\AITracks\Route<route>.owt` | no |
@@ -555,6 +559,124 @@ Database fields that matter: `RaceModeId` 0 (`LapsRace`; copying a Storm Island 
 `CustomWeather` 0 and `TimeOfDayStart` -1 to keep the player's weather and hour, `CampaignId` 0 so the race is not
 hidden inside a championship, `RibbonConfiguration` 0 for a circuit (2-4 = point to point). File formats and the full
 list are in [chapter 4](04-game-data.md) and [chapter 10](10-file-formats.md).
+
+### A race in a championship
+
+Adding a race to a championship takes two rows and no code. One test did this in game: a race on a stock route, added
+with a car pack's SQL, showed as the fifth race of a mainland championship that has four. Driving it wasn't tried, so
+the rest of this section is **offline only**, read from the game's code, the stock data and copies of saves.
+
+**The rows**
+
+| Table | What to put in |
+|---|---|
+| `AnthemEvents` | a new `AnthemEventId` (stock goes up to 1007), `EventType` 0, `CareerStage` 1 on the mainland or 3 on Storm Island, `CampaignId` of the championship, `UnlockGroup` **0**, `Name` |
+| `AnthemEventRaces` | a new `AnthemEventRaceId` (stock goes up to 1005), the `AnthemEventId`, `Order` 0, a `TrackId`, `NumLaps`, `RaceModeId`, `NumberOfAIDrivers` 11, `TimeOfDayStart` as hhmm, `TimeOfDayEnd` -1, `CustomWeather`, `WeatherPreset`, `DifficultyMin/Max`, and the radio columns |
+
+Copy a stock race on the same route and change what you need: every stock route of a championship race has exactly one
+race mode, and mainland and island routes never mix. Only modes 0, 4, 32 and 34 have more than one lap.
+
+**What goes wrong without a word**
+
+- **`TrackId` must exist in `Tracks`.** The query joins it, so a race with an unknown track is simply not there. A
+  missing `WeatherPreset` only means no preset.
+- **`EventType` 3 is the finale.** The game keeps one for the mainland and one for the island (stock 201 and 937), and
+  the last one it reads wins: a new type 3 row replaces the career's finale.
+- **`UnlockGroup` other than 0** and no path in the game ever adds the race to the save, so it never shows.
+
+**When the player sees it.** The career shows only races that the save lists in `Career_EventUnlock`. A race without a
+row there is hidden, not shown as locked. The game adds rows at these moments:
+
+| Where | When the races are added |
+|---|---|
+| Mainland | when a road trip ends (or the finale is won), for every championship of the town the player arrives in. A town they already visited gets its missing races the next time a road trip ends there. Seen in saves: with the mod in, the town the player then drove to had the new race; the town they were already in didn't |
+| Storm Island | each time the championship is picked on the board |
+
+Picking a mainland championship adds nothing. Until the save has finished its first championship, the mainland adds
+only the first few races of each.
+
+**How many count.** A mainland championship is finished after **four** races, however many it has, and then the rest are
+hidden. With five, the player drives any four. On the island the game counts the championship's races in the database, so
+every added race has to be driven.
+
+### A whole new championship
+
+**Offline only**: nobody has made one yet.
+
+It needs a `Campaigns` row (a new `Id`, stock goes up to 225; `CareerLocationId` 0 mainland or 1 island;
+`RoadTripLocationId` the site; `CarBucket`, which must exist in `CarBuckets`; `Name`, a string reference) and its events
+as above. Stock has three to five races in most, one in some.
+
+**On the mainland there is no room.** The game finds a championship by site and car group
+(`SELECT Id FROM Campaigns WHERE RoadTripLocationId=%d AND CarBucket=%d`, in `game+0x9116A0`), and each of the six sites
+(3 to 8) already has one for each of the 28 groups. A second row with the same pair is never picked. A new one needs a
+car group of its own (`CarBuckets` and `Data_Car_Buckets` rows), or takes a stock one's place.
+
+**On Storm Island (site 9) the board is the catch.** Its tiles are the rows of `IslandCampaigns`. A tile's size and place
+come from **its position in the list**, not its `TileId`, which only sorts: one wide tile, then four small ones, again
+and again. The board is climbed from the bottom:
+
+| Tile | Opens when |
+|---|---|
+| small, above the bottom row | the wide tile right below it is won (first place) |
+| wide, not the lowest | the next wide tile down is won, and there are enough trophies: 3 for each wide tile below it, plus 2 |
+| bottom row | any island championship has been finished (the lowest wide tile needs its trophies too) |
+| the fourth from the end | also while no island championship has been finished: this is where a new save starts |
+
+So extra rows move and lock things:
+
+| Rows added | What happens |
+|---|---|
+| **one, anywhere** | **a new save is stuck for good**, and a save that has only won the first championship has nothing open |
+| two, three or four | the board can be finished, but tiles change size and place |
+| five at the end | the start moves to a new row, and the stock ones need three more trophies |
+| **five before the first** (`TileId` below -1) | every stock tile keeps its place and its rule. The new ones open only near the end of the board |
+| none: a stock row's `CampaignId` changed to yours | the same as stock, without that championship on the board |
+
+The last is the way to a new championship the player can reach soon. Use a small tile in the bottom row: 217, 218 and 219
+open after the first finished championship. Leave 216 (the start) and the wide tiles (220 to 225) alone.
+
+**The finales** count wins, against fixed numbers: the first opens at 6 island championships won and the second at 12. An
+added championship's win counts like any other, and a save that has finished the island stays finished.
+
+### What an added event leaves in the save
+
+Results are kept by number: `Career_EventResults` (event), `Career_RaceResults` (race), `Career_ChampionshipsWon`
+(championship) and the unlock list. Offline only:
+
+- **Never renumber or reuse an Id you have shipped.** A later event with the same number shows as unlocked or already won.
+- **Mod taken out:** the rows stay. A race whose number the database no longer has is hidden and does no harm. An island
+  win still counts for the finales, but isn't a trophy on the board any more.
+- **Taken out half-way through an added island championship:** the game counts it as finished without a win, and the
+  board opens with no tile marked. Picking another championship clears it up. Tell your players exactly that. What was
+  not followed to the end is the Drivatar download on arriving at the island; test it on a backed-up save.
+- **On the mainland** the same save very likely just has no races to drive until another championship is picked
+  (unconfirmed).
+- Mods that read the database for their counts, such as Achievements, see added events too.
+
+### A car meet of your own
+
+For a world of your own, or a new place in a stock one. **Offline only**: put together from the game's files, and never
+built. Nothing in the code knows a meet by its name, so all of it is data:
+
+1. **In the free-roam entity group:** an entity from the template `car_meet_activation`, as in `car_meets.xml`, with the
+   zone to drive into, the sign's zone and place, the map icon, the places for leaving and for fast travel, a CarMeetId and
+   a name.
+2. **Places** in the free-roam route file (`carmeet_<name>_exit`, `_fasttravel`, `_spatial` in `trackroutes\Route0.nt`)
+   and the zones in a `.tz`.
+3. **A route file for the meet** with one place, `car_meet_loc`. The 12 bays, the way in and out, the cameras and the
+   people are all measured from it, so it must be a flat paved spot, turned the right way. The first car drives in from
+   95 m to one side.
+4. **An entity group**, copied from `entities_route_offline_car_meet_ita_coast.xml`, with your route, exit and id.
+5. **Three flows** in `car_meet.xml` (`enter_offline_car_meet_<name>`, the same with `_boot`, and
+   `teleport_out_of_bounds_player_to_exit_<name>`), copied from stock ones. The file can only be replaced whole.
+6. **A crowd without people.** The stock crowd cutscenes (`ambient_crowd_cutscene`, `crowd_cutscene_0` to `_3`) need zones
+   that only the mainland has. Name files without models and without zones in your group. Don't leave the name out: a
+   cutscene with no file never counts as loaded, and the meet waits for ever.
+7. **The rows** `CarMeets` (Ids 1 to 7 are taken) and `CarMeetEvents` (the races the meet offers).
+
+The save remembers the last meet and starts there the next time. What happens when that meet is gone hasn't been looked
+at: test it before anyone else gets your map. A world with no meets needs none of this.
 
 ### Race activations: loader and creator — game+0x50B180, game+0x509860
 
@@ -572,7 +694,7 @@ list are in [chapter 4](04-game-data.md) and [chapter 10](10-file-formats.md).
 |---|---|
 | Address | `game+0x3A9D80` / `0x1403A9D80`; callers `game+0x477C4A`, `game+0x469155` |
 | Kind | function |
-| What the game does | `int (career in rcx, race id in edx)`, returns 1 or 0. Hides races of the other career location (mainland or island), Initial Experience races past their stage, and championship races (EventType 0) outside the current championship. A prompt's `Enabled` follows it, re-asked on every `career.refresh_event_visibility` broadcast (`game+0x624000` via `game+0x477C20`) |
+| What the game does | `int (career in rcx, race id in edx)`, returns 1 or 0. Hides races of the other career location (mainland or island), Initial Experience races past their stage, and championship races (EventType 0) that the save hasn't unlocked, that are already done, or that are outside the current championship. An id the database doesn't have gets 0. A prompt's `Enabled` follows it, re-asked on every `career.refresh_event_visibility` broadcast (`game+0x624000` via `game+0x477C20`) |
 | What a hook gives you | Show your race only where it belongs: return 1 for your race on your world, 0 elsewhere, and call the original for every other race. Send `career.refresh_event_visibility` on arrival so the change shows at once |
 | Byte check | `48 8B C4 57 48 83 EC 60` |
 | Status | Proven in game |
@@ -582,7 +704,7 @@ list are in [chapter 4](04-game-data.md) and [chapter 10](10-file-formats.md).
 | | |
 |---|---|
 | Address | `game+0x5D8200` / `0x1405D8200` (`LocatorsModule`, vtable `game+0x2CAA520`, slot 1); route list query `game+0x5E77C0` |
-| What the game does | At world load, preloads every `Route<id>.nt` for routes with an event row whose `Tracks.MediaTrack` is the world. **Hard-coded to two worlds:** id 542 takes the mainland loader, 549 calls `game+0x5E77C0` with MediaTrack 549. **A route with no event row is never loaded** |
+| What the game does | At world load, preloads every `Route<id>.nt` for routes with an event row whose `Tracks.MediaTrack` is the world. **Hard-coded to two worlds:** id 542 takes the mainland loader, 549 calls `game+0x5E77C0` with MediaTrack 549. **A route with no event row is not preloaded.** A route file can also be loaded when something asks for it: the script step `SetRoutePresentation`, or a `LocatorsComponent` or `LocatorRefComponent` in an entity file (`game+0x5E4070` -> `game+0x10DD8C0`; offline only) |
 | Kind | two instruction hooks, for a custom world id |
 | Hook 1 | `game+0x5D832A` (`sub ecx,21Eh`, after `mov ecx,[rsi+20h]` at `game+0x5D8327`): make your world's id read as 549 so the island branch runs. Check `8B 4E 20 81 E9 1E 02 00 00 74 18 83 F9 07` at `game+0x5D8327` |
 | Hook 2 | `game+0x5D833D` (`mov rdx,rsi`): set `r8` to your world's id, so the query lists your routes. Check `41 B8 25 02 00 00 48 8B D6 49 8B CE E8 78 F4 00 00` at `game+0x5D8337` |
@@ -953,7 +1075,12 @@ All RVAs; full address = `0x140000000 + RVA`. Status: P = proven in game, O = of
 | `0x2CD090` | `0x1402CD090` | garage fit-part | call | O |
 | `0x2F6800` | `0x1402F6800` | SetGameSpeed (slot 17) | call | P |
 | `0x3986A0` | `0x1403986A0` | rolled-over camera rule | function | P |
+| `0x3A3D10` | `0x1403A3D10` | adds an island finale to the unlock list | function | O |
 | `0x3A9D80` | `0x1403A9D80` | GetEventVisibility | function | P |
+| `0x3AA380` | `0x1403AA380` | counts a championship's races in the database | function | O |
+| `0x3AE0E0` | `0x1403AE0E0` | reads all races, once at start | function | O |
+| `0x3B0120` | `0x1403B0120` | adds a mainland town's races to the unlock list | function | O |
+| `0x3B0370` | `0x1403B0370` | adds an island championship's races to the unlock list | function | O |
 | `0x46E3F0` | `0x14046E3F0` | opponent car pick | call | O |
 | `0x47A6F0` | `0x14047A6F0` | checkpoint tracking | function | O |
 | `0x4AEF40` | `0x1404AEF40` | the game's car spawn helper | function | O |
@@ -978,13 +1105,17 @@ All RVAs; full address = `0x140000000 + RVA`. Status: P = proven in game, O = of
 | `0x84D924` | `0x14084D924` | null road crash site | - | O |
 | `0x854F50` | `0x140854F50` | festival spawner | function | O |
 | `0x855EB0` | `0x140855EB0` | traffic spawner | function | O |
+| `0x9116A0` | `0x1409116A0` | SetCarCampaign: picks a mainland championship | function | O |
 | `0x92EAF0` | `0x14092EAF0` | SetSpawnMode | function | O |
 | `0x93F191` | `0x14093F191` | SwitchOnActiveTrack compare | instruction | P |
 | `0x93F2A5` | `0x14093F2A5` | switch_on_career_event_type null read | - | O |
+| `0x952840` | `0x140952840` | UpdateRoadTripProgress | function | O |
 | `0x961230` | `0x140961230` | WaitForFreeroamDrivatars | function | O |
 | `0x978D10` | `0x140978D10` | WaitForCutsceneCinematicReady test (slot 0x70) | pointer | D |
 | `0x98DC90` | `0x14098DC90` | point-to-point check | function | O |
 | `0x996240` | `0x140996240` | IsCarAllowed | function | O |
+| `0xD2F820` | `0x140D2F820` | makes the island board's tiles | function | O |
+| `0xD30510` | `0x140D30510` | what unlocks a tile on the island board | function | O |
 | `0xD6E650` | `0x140D6E650` | Event Options: add row | call | P |
 | `0xD6F470` | `0x140D6F470` | Event Options: Start | function | P |
 | `0xD709F0` | `0x140D709F0` | Event Options: make row | call | P |
@@ -1044,11 +1175,14 @@ Offsets are from the object's start unless said. Status as in 7.1; layouts commo
 | `+0x20` | sub-object | `ICameraTarget` (vtable `game+0x2C5CE28`); slots 6, 7: route segment, TrackMatrix | O |
 | `+0x110` | object | the car's `CarInit` (7.11); its model at `+0x8` is the next row | O |
 | `+0x118` | u32 | `Data_Car.Id` | P |
+| `+0x120`, `+0x1D4` | 0xB4, 0xB0 bytes | the fitted wheel and parts; the tune ([21.2](21-car-physics.md#212-from-the-database-to-a-driving-car)) | P |
+| `+0x590`, `+0x594` | i32, float | class and PI, as the game last worked them out | O |
 | `+0x344` | i32 | car index | O |
 | `+0x3F5` | u8 | no-collision byte | O |
 | `+0x660` | object | the car's load request for its presentation, 0xB80 bytes | O |
 | `+0x11D0` | ptr | the `ForzaSimulation` the car is in | O |
 | `+0x11D8` | vector | valid positions for resets (64 bytes each, newest last) | P |
+| `+0x1200` | 0x38F0 bytes | `CCarDynamicsInit`, the physics setup; its tune block is at `+0x4A00` | P |
 | `+0x4C08` | ptr | `CCarDynamics` interface (re-read every frame) | P |
 | `+0x4C58` | object | collidable request set; `std::list` at `+8`, last node = `sentinel->prev`; `node+0x10` request, `request+0x10` preset entry, preset name `std::string` at `+0x20` | P |
 | `+0x4D08` | i32 | kind: 0 local player, 1 Drivatar, 2 traffic, 3-5 remote | P |
@@ -1061,6 +1195,7 @@ Offsets are from the object's start unless said. Status as in 7.1; layouts commo
 | `+0x50F1` | u8 | cleared by HideCar | P |
 | `+0x50F5` | u8 | system use; 3 = recording playback | P |
 | `+0x50F8` | | `CameraOverrides` rows | O |
+| `+0x51DC` | u8 | 1 once the car's model has loaded ([21.13](21-car-physics.md#2113-what-a-car-load-waits-for)) | O |
 | `+0x5370` | object | replay component (its first pointer is the car, once loaded) | P |
 | `+0x59BA`, `+0x59C8`, `+0x59C9` | u8 | driven by a recording, relative, keep height | P |
 
@@ -1075,8 +1210,8 @@ Vtable slots: `0` deleting destructor `game+0x28B380`; `0x80` update `game+0x2A9
 | `-0x380` | 3 x float4 | rows right, up, forward | P |
 | `-0x350` | float4 | velocity (m/s) | P |
 | `-0x340` | float4 | spin, world | P |
-| `+0x148`, `+0x1CC` | float | engine speed, redline | O |
-| `+0xAA1` | u8 | gear | O |
+| `+0x148`, `+0x1C8`, `+0x1CC` | float | engine speed, redline, end of the torque curve (rad/s) | O |
+| `+0xAA0` | u8 | gear: 0 reverse, 1 to 8, 9 neutral. `+0xAA1` is a second gear byte with a getter of its own; how it differs isn't known | O |
 | `+0xDF8` | | driver inputs | O |
 | `+0xEF0` | float4 | car offset for the hubs | P |
 | `+0x1290 + i*0x4B0` | float4 | wheel hub *i* (0, 1 front) | P |

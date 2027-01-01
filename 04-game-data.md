@@ -33,10 +33,11 @@ Start here. Each row is a common goal, the file that holds it, and the usual way
 | Weather changes in free roam | `media\weather\Presets*.xml` | override file |
 | Radio stations and songs | `media\audio\RadioInfo_*.xml` + FMOD banks | needs hooks ([4.10](#410-audio)) |
 | A new car | car zip, DB rows, zipmanifest line, thumbnails, string keys | platform car packs (2.9.0+) ([4.8](#48-cars)) |
-| Car paint colours | car zip `ManufacturerColors.bin` + `Combo_Colors` rows | new paints copy a stock material |
+| Car paint colours | car zip `ManufacturerColors.bin` ([14.9](14-cars.md#manufacturercolorsbin)) | new paints copy a stock material |
 | Vinyl designs | save files, or live editor objects in memory | the in-game editor or a memory tool; never ship save edits ([4.12](#412-liveries-and-vinyls)) |
 | World objects, routes, trigger zones | `media\tracks\<world>\ribbon_00`, `trackroutes`, `triggerzones` | loose overrides; advanced ([4.9](#49-tracks-and-the-world)) |
 | Global physics tunables | `media\physics\PhysicsSettings.ini` and friends | override file ([4.14](#414-other-data-worth-knowing)) |
+| Anything, while the game runs, to try it out | the database in memory, loose files in a car pack | [chapter 24](24-live-changes.md) |
 
 ## 4.2 Four rules for every data mod
 
@@ -45,7 +46,8 @@ Start here. Each row is a common goal, the file that holds it, and the usual way
    override folders, or an Extra Options mod's media folder ([4.4](#44-override-folders-and-zipmanifestxml)).
 2. **Never edit saves.** Read them only, and only fully committed revisions ([4.11](#411-saves-read-only)).
 3. **The game reads string tables, the database and most files once, at start-up.** A change shows from the next
-   launch. On the platform, changes made inside `fh2mod_init` are always in time.
+   launch. On the platform, changes made inside `fh2mod_init` are always in time. For trying things out, some files
+   and every database row can be changed while the game runs: [chapter 24](24-live-changes.md).
 4. **The game trusts its data.** A missing database row reads back as `INT_MAX` or `FLT_MAX`, a missing model or
    material makes a car load for ever, and a bad Id can crash. Check your data offline before you ship it.
 
@@ -99,7 +101,7 @@ name), `.pdata` gives function bounds, and its SQL strings show which tables and
 | `stateflowdebug.zip` | 31 KB | debug flows |
 | `Sky.zip` | 61 MB | cloud texture sets, moons, star catalogue ([4.13](#413-skies-weather-and-time-of-day)) |
 | `Livery.zip` | 19 MB | vinyl and decal shapes: 1,480 `Vinyls\*.modelbin` and 940 `Decals` ([4.12](#412-liveries-and-vinyls)) |
-| `Particles.zip` | 68 MB | particle effects |
+| `Particles.zip` | 68 MB | the materials and pictures of particle effects ([chapter 18](18-particles.md)) |
 | `Cinematics.zip` | 91 MB | cutscenes (Forzavista and car cinematics name entries here) |
 | `Crowds.zip`, `Spectators.zip` | 21 MB, 6.7 MB | crowd models |
 | `PostEffects.zip` | 3.5 MB | post effects |
@@ -148,6 +150,22 @@ On disk some folder names are lower case (`stripped\stringtables`); the game's f
   `<Azimuth>\data\titles\1A96545B\tmp` (it persists between starts). A `game:\` path containing `..` stops the game;
   host paths like `C:\...` aren't found.
 
+### Which copy wins with car packs
+
+A car pack can carry a car's files in two ways: the whole `<car>.zip`, or single files laid out loose as
+`media\cars\<car>\<path>`, which stand for the same path inside the zip. For one car:
+
+| The pack has | The game uses | Status |
+|---|---|---|
+| a material or texture loose, and no zip of the car | the pack's loose file | proven in game |
+| a **model** loose, and no zip of the car | the game's own: a car's model is only read from the car's zip | proven in game |
+| the car's whole zip | the pack's zip | proven in game |
+| the zip **and** the same material loose | **the zip's** | proven in game |
+
+So from first to last: the pack's zip, a loose file, the game's own zip. To change a car's model you have to ship the
+whole zip. To try a material again and again, keep it loose and leave it out of the zip. Not tried: a loose texture
+beside the pack's zip, two packs with files for one car, and zips that aren't cars'.
+
 **On the platform, don't write into these folders yourself.** Use `set_file` (one owner per file) and the platform's
 `override_root()`; the platform decides whether that is `mediaoverride` or its own layer. See
 [chapter 2](02-platform.md). An Extra Options mod ships its files in its own `media` folder; see
@@ -181,11 +199,19 @@ The game mounts only the zips listed in `media\zipmanifest.xml` (UTF-8 with BOM,
 - `VersionInfo.database_version` is `-2067577858` in the shipped file.
 - The game reads it through its file system as `game:\media\Stripped\gamedbRC.slt`, once, at start-up, so an
   override copy wins. (The exe also names `media\db\gamedb.slt`, which isn't shipped.)
+- It is copied into memory there, and every later query goes to the copy (proven in game). When a query runs differs by
+  table: some are read once at the start, others every time a car loads or a menu opens
+  ([4.5.13](#4513-when-the-game-reads-each-table)). Changing the copy while the game runs is in
+  [24.7](24-live-changes.md#247-the-database-in-memory).
+- The file has no views, but the game makes some of its own as it runs, such as `Drivable_Data_Car` (the cars for sale)
+  and `View_UpgradeParts` (the upgrade shop).
 - Rows are read through `CRecordSet`. **A missing row, a missing column or NULL reads back as `INT_MAX` or `FLT_MAX`,
   never as an error and never as 0** (proved in code). Missing rows give garbage physics or crashes, not messages.
 - Text columns hold string-table references such as `_&3444141176`, not text ([4.5.11](#4511-text-in-the-database-is-string-ids)).
-- The `NewProfile_*` tables are the template for the player's profile database inside the save
-  ([4.11](#411-saves-read-only)).
+- The 42 `NewProfile_*` tables are the template for the player's profile database inside the save
+  ([4.11](#411-saves-read-only)): the game copies each one, rows and all, under the profile's own prefix. So a row there
+  is a **new player's starting state**. A change reaches only profiles made after it, and very likely also a table that
+  an older save doesn't have yet. It never reaches an existing career. Offline only.
 
 ### Changing it safely
 
@@ -252,7 +278,7 @@ fully known; it can crash or move the player into another car). So:
 
 | Group | Columns |
 |---|---|
-| Identity | `Id`, `Year`, `MakeID` (to `List_CarMake.ID`), `MediaName` (maker code + model + year, e.g. `TOY_2000GT_69`; names the car's zip), `ModelId` (must equal `Id`), `DisplayName` / `ModelShort` / `MakeName` (string refs), `Thumbnail`, `ContentId` (0 = no licence check; stock DLC cars carry ids such as 99), `IsPurchased`, `IsInstalled`, `IsDrivable`, `IsArcade`, `IsUnicorn` |
+| Identity | `Id`, `Year`, `MakeID` (to `List_CarMake.ID`), `MediaName` (maker code + model + year, e.g. `TOY_2000GT_69`; names the car's zip), `ModelId` (must equal `Id`), `DisplayName` / `ModelShort` / `MakeName` (string refs), `Thumbnail`, `ContentId` (99 on 143 cars, 0 on 211; what it decides isn't known, see [below](#which-cars-the-autoshow-lists)), `IsPurchased`, `IsInstalled`, `IsDrivable`, `IsArcade`, `IsUnicorn` |
 | Class and price | `ClassID` (to `CarClasses.Id`: 0-7 = D, C, B, A, S1, S2, X, R), `PerformanceIndex` (a float, 0 to 1; the class and the PI number shown come from it through `CarClasses`, see [chapter 14](14-cars.md#class-and-shown-pi)), `BaseCost` (credits), `BaseRarity` |
 | Layout | `PowertrainID` (to `Powertrains.Id`, 0-7 only: a bad value crashes the Autoshow and garage), `DriveTypeID`, `EnginePlacementID`, `EngineConfigID`, `CylinderID`, `AspirationTypeId` (display only), `Displacement`, `NumGears`, `CurbWeight`, `WeightDistribution`, `StockWheelID` (to `List_Wheels.ID`), tyre sizes `FrontTireWidthMM`... `RearWheelDiameterIN`, ride heights |
 | Shown stats | `Time:0-60-sec`, `Time:0-100-sec`, `QuarterMileTime-sec`, `TopSpeed-mph`, `SpeedRating`, `HandlingRating`, `AccelerationRating`, `LaunchRating`, `BrakingRating` (stored for cars you don't own; recomputed and written back once owned), `Sim*` |
@@ -280,6 +306,28 @@ The tables around it:
 | `CarPartPositions` (2451) | `ID`, `Ordinal` (= car), `PartId`, `PartPosX/Y/Z` | part positions |
 | `TrafficCars` (17) | `CarId`, `IsLaunchChunkCar` | traffic cars; the Autoshow lists `Data_Car` minus these |
 
+Some columns look useful and do nothing: their names are nowhere in the exe. In `Data_Car` those are `BaseRarity`,
+`TireBrandID`, `SpeedLimiterID`, `WingMask`, `CaliperRGBRear`, `CaliperAngleFront/Rear`, `GaugeID`, `MakeIcon`,
+`IsArcade`, `SimBrakeDistance60MPH/100MPH`, `SimLatGees60MPH/120MPH`, `IsCarExperienceUnlocked` and `HasCarExperience`;
+elsewhere `List_CarMake.ManufacturerCode`, `TrafficCars.IsLaunchChunkCar`, `List_Wheels.CenterCap` and `ActualColor`,
+`List_Cylinders.Rotors` and `Data_Engine.EngineRotation`. Offline only.
+
+#### Which cars the Autoshow lists
+
+From the query itself (offline only). A car is for sale when all of this holds:
+
+- **It isn't a traffic car.** The Autoshow reads the view `Drivable_Data_Car`, which is `Data_Car` without the cars in
+  `TrafficCars`, whatever their price or group. The stock ones: 283, 286, 379, 414, 428, 631, 1047, 1082, 1089, 1127,
+  1257, 1358, 1363, 1364, 1383, 1393, 1674. To sell one of them, add a copy of it under an Id of its own ([14.1](14-cars.md#141-adding-a-car-the-short-path)),
+  which has no `TrafficCars` row.
+- **It isn't a barn find** (`NOT IsBarnFind`).
+- **`IsCarVisible(ModelId)` says yes**, a function of the game's own. Very likely it goes by the add-on tables
+  `ContentOffers` and `ContentOffersMapping` (unconfirmed).
+- **It has a row in `Data_Car_Buckets`**, which gives its group.
+
+`ContentId` 99 alone isn't shown to hide a car: 97 of the 143 cars that have it are in `ContentOffersMapping`, and so are
+36 of the 211 with 0. Give a new car 0.
+
 ### 4.5.2 Upgrades, engine swaps and drivetrain swaps
 
 The game knows 43 part kinds ("enums"; the table is at `game+0x2E797F0`, `0x142E797F0`). Each `List_Upgrade*` table
@@ -294,10 +342,15 @@ belongs to one kind and is keyed by one owner:
 | 42 | MotorParts | `MotorID` |
 
 - **Row Ids are `owner * 1000 + n`.** Car 247's engine rows are 247000-247003; engine 1045's sub-parts start at
-  1045000; drivetrain 1's transmissions are 1000-1004.
+  1045000; drivetrain 1's transmissions are 1000-1004. Number new rows the same way: an engine swap with a far-off id
+  left a black screen in game ([21.5](21-car-physics.md#215-which-parts-the-loader-accepts)).
 - Common columns: `Id`, the owner column, `Level` (0 = stock, 1-3 = upgrades; level 4 is a "remove" kit in the wing
   and bumper tables), `IsStock` (exactly one stock row per enum the car uses), `ManufacturerID`, `Price`, `MassDiff`,
-  `WeightDistDiff`, `DragScale`, `WindInstabilityScale`, and `RequiresGraphics` on visual parts.
+  `WeightDistDiff`, `DragScale`, `WindInstabilityScale`, and `RequiresGraphics` on visual parts (the exe never names
+  that one). `ManufacturerID` is a row of `List_PartManufacturer`, except in `List_UpgradeEngine` and
+  `List_UpgradeDrivetrain`, where it is the car's maker, `List_CarMake`.
+- **Rims for sale** (`List_Wheels`) need a `Price` and a `PartManufacturerID` that aren't 0, and a `WheelAnnotations`
+  row, which picks the group they show in (offline only).
 - **An engine swap is a non-stock `List_UpgradeEngine` row**: `Ordinal` = the car, `EngineID` = another engine. Car
   247 (Toyota 2000GT) has stock engine 1 (row 247000, Level 0) and swaps to engines 136, 579 and 87 (Levels 1-3). The
   swapped engine's sub-parts come from that engine's own `EngineID`-keyed rows, which exist for every stock engine. On
@@ -331,7 +384,17 @@ belongs to one kind and is keyed by one owner:
 | `IslandCampaigns` | 30 | Storm Island tiles |
 | `EventCars` | 11 | fixed loan cars, with every part Id |
 | `RaceModes` | 37 | `Enum`: LapsRace, StreetRace, CrossCountry, XEvent, Scramble, TrailRace, HillClimb, Showcase, Endurance, SpecialStage, Joust, RelayRace, CustomCommunity, PassChallenge, Delivery, Domination, Elimination, Outlaw, TopSpeed, CarPaintball, Countdown, SpeedTrapChallenge, SpeedZoneChallenge, SkillBattle, HangTime, King, Infection, PrisonBreak, CaptureTheFlag, SmashAttack, RoadTrip, P2P, RallyX, RallyRush, CrossCountryCircuit, ExtremeCrossCountry, IronMan (the gauntlets) |
-| `Events`, `Races`, `MiniCareers` | 588, 588, 42 | mostly Forza Motorsport-era structure kept in the file |
+| `CampaignScoring` | 12 | points by finishing place (1st 20, 2nd 16...) |
+| `AnthemEventUnlocks` | 5 | special events that open after 1, 3, 8, 11 and 13 championships won |
+| `Events`, `Races`, `MiniCareers` | 588, 588, 42 | the circuit games' career. Only code left from those games reads it, and that code very likely never runs here |
+
+**Races are read once, at the start**, in one query that puts every race in a list by its Id. So a changed
+`AnthemEventRaces` row (track, laps, hour, weather, AI count) never shows before a restart. A race's drivers and lent car
+are read each time it is set up. Offline only.
+
+Every stock event has exactly one race. `TimeOfDayStart` is a clock time written as hhmm (1636 is 16:36), not minutes.
+What a new event or championship needs, and what it leaves in a save, is in
+[7.8](07-hooks-races-cars.md#a-race-in-a-championship).
 
 Showcases have no table of their own: they are in `media\tracks\anthem\ShowcaseEvents.xml` plus the `Showcase` race
 mode.
@@ -342,8 +405,11 @@ mode.
 |---|---|
 | `AITemperaments` (12) | Ids 1-10 run from calm to aggressive, -1 is the fallback, 100 is special. Columns: `MiscDriver_Pass`, `Passing_AggressionLevel`, `Passing_StartPassAtImpactTime`, `Passing_TrailingDistance`, `Passing_ScriptedPassProbability`, `Passing_InteractionLinePassProbability`, `Passing_LowRelVelPassProbability`, `Passing_CarClearance`, `Passing_TrackEdgeClearance` |
 | `AIDrivingBehaviorObservationDefaults` (143) | starting habits by `DifficultyLevelId` and `AIPlayerId`: `CornerCutting*`, `GoingWide*`, `GoingOff*`, `TimeRatioMean/Stddev`, `BlockingMean`, `SideswipeMean`, `TemperamentMean`, `RacingLineOffsetMean` |
-| `AIPlayers` (26) | `Id`, `Name` (to `AIPlayers.str`), `DriverModelId`, `IsSpecial`, `XP`: the names of car-meet and road-trip drivers (the exe runs `SELECT Name, DriverModelId FROM AIPlayers WHERE Id=%d`). `AIPlayerColors` holds their paint |
-| `AIMistakeScales_CarClass`, `AIMistakeScales_TurnType`, `AIFrictionScales`, `AILineChoices` | AI skill tuning |
+| `AIPlayers` (26) | `Id`, `Name` (to `AIPlayers.str`), `DriverModelId`, `IsSpecial`, `XP`: the names of car-meet and road-trip drivers (the exe runs `SELECT Name, DriverModelId FROM AIPlayers WHERE Id=%d`). `AIPlayerColors` has a paint for each, but only code left from the older games reads it |
+| `AIMistakeScales_CarClass`, `AIMistakeScales_TurnType`, `AIFrictionScales` | AI skill tuning |
+
+The driving tables (all of these but `AIPlayers` and `AIPlayerColors`) are read whole each time a world loads, and not
+again. `AILineChoices` looks as if it belongs with them, but nothing reads it. Offline only.
 
 **The built-in Drivatars are not in the database.** They are in `media\DrivatarGlobalCache\DefaultCache.bin`:
 
@@ -363,11 +429,16 @@ with `set_file("drivatarglobalcache/DefaultCache.bin", ...)` or through an overr
 
 | Table | Columns | What |
 |---|---|---|
-| `TombolaPrizes` (54) | `PrizeId`, `InitialExperienceId`, `CreditAward`, `CarAwardIds`, `HyperPrize` | Wheelspin prizes |
-| `Rewards_DriverLevelv3` (77) | `DriverLevel`, `RewardCarId` | cars given at driver levels |
+| `TombolaPrizes` (54) | `PrizeId`, `InitialExperienceId`, `CreditAward`, `CarAwardIds`, `HyperPrize` | Wheelspin prizes, cars included; the whole table is read when the profile loads |
+| `Rewards_EventCars` (0) | | prize cars for events: read with the races, but empty in the stock file |
 | `RentalCars` (22) | `CarId` (primary key) | cars you can borrow |
-| `CareerTargetPayouts`, `CareerTargetScores`, `EventBonuses`, `EventRandomBonuses`, `Perks`, `SkillTypes`, `VipDiscounts` | | payouts, bonuses, perks and skills |
+| `Perks` (25) | | the skill tree's perks, read once at the start |
 | `Data_Car` | `BaseCost` | Autoshow price |
+
+**These look right and do nothing.** The exe names none of them, so a change has no effect (offline only):
+`Rewards_DriverLevelv3` (cars at driver levels: those very likely come from `TombolaPrizes`), `EventRandomBonuses`,
+`EventBonuses`, `SkillTypes` and `VipDiscounts`. `CareerTargetPayouts` and `CareerTargetScores` are read only by code left
+from the circuit games. This guide used to give the first two as the source of level cars and random bonuses.
 
 XP levels and wristband colours are not in the database: they are in `GameTunableSettings.zip`
 `PlayerXPLevels.xml` (`ColourNum`, `TextColour`, signed ARGB).
@@ -390,8 +461,8 @@ XP levels and wristband colours are not in the database: they are in `GameTunabl
   for each of the next nine colours, then Gold with 850, which makes 999. The game works the level out from the
   player's XP each time (`game+0x324E40`), so nothing is stored. XP is a 32-bit number: with Gold's own curve
   (20,000 XP, plus 300 more each level) Gold can have 3,714 levels before the XP needed passes 2,147,483,647, a top
-  level of 3,863. Raise Gold's `NumLevels` with `set_file`, and `EventRandomBonuses.MaxDriverLevel` (999) with
-  `add_sql` so the random event bonuses cover the new levels.
+  level of 3,863. Raise Gold's `NumLevels` with `set_file`. (`EventRandomBonuses.MaxDriverLevel`, also 999, needs no
+  change: nothing reads that table.)
 
 ### 4.5.6 Bucket lists, barn finds, car meets and travel
 
@@ -423,16 +494,24 @@ XP levels and wristband colours are not in the database: they are in `GameTunabl
 | 5 | ThreateningStormCCloudyA | | |
 | 6 | ThreateningStormCCloudyB | | |
 
-`WeatherSeverity` and `EnvironmentTimeOfDay` go with it. Free-roam weather is in XML files ([4.13](#413-skies-weather-and-time-of-day)).
+`WeatherSeverity` and `EnvironmentTimeOfDay` are in the file too, but nothing reads them. Free-roam weather is in XML files ([4.13](#413-skies-weather-and-time-of-day)).
 
 ### 4.5.8 Colours and liveries in the database
 
 - **`Combo_Colors`** (1040: `ID`, `Ordinal` = car, `Sequence`, `Metallic`, `RGB`, `BaseTexture`, `DamageTexture`,
   `ColorClassId`): the paint swatches per car. **These Ids are not car-based** (the highest is 1,519,397): new rows
-  take Ids above the current maximum. `Combo_Colors_Exceptions` adds second colours and stripes.
-- `List_SpecialColors`, `StripeColors`, `List_LiveryMaterials` (paint materials and finishes), `TeamColors`.
+  take Ids above the current maximum. `Combo_Colors_Exceptions` adds second colours and stripes. **The exe names neither
+  table**, so they very likely do nothing (offline only). A car's factory colours come from its zip's
+  `ManufacturerColors.bin` ([14.9](14-cars.md#manufacturercolorsbin)).
+- **Special paints** are the rows of `List_LiveryMaterials` with `IsSpecialMaterial = 1`, in the order of `SortOrder`;
+  for wheels they also need `WheelsOK = 1`, which all 43 have. The material files are read once at the start, and the
+  paint shop's lists each time. Offline only.
+- `StripeColors` (read as a car loads) and `TeamColors`. `List_SpecialColors` isn't read.
 - `Livery_VinylsDecals` (1440: `ID`, `Category`, `Name`, `Path`, `SortOrder`): the shapes a livery layer's shape Id
   points at (101 is the first letter). With `Livery_Categories`, `Livery_Decals` and `Livery_VinylNames`.
+- **How they are listed** (offline only): a vinyl's name is `Livery_VinylNames` row `ID % 100`, and the group's
+  `vinyllocfield` says which column of it. In `Livery_Categories`, `livtype` 1 is a group of vinyls and 2 one of the ten
+  decal groups. `Livery_DecalsSortOrder.MakeID` puts 45 decals first when the car being painted is of that make.
 
 ### 4.5.9 Example SQL
 
@@ -613,6 +692,53 @@ The 288 tables of the shipped file, with their row counts. For every table's col
 
 </details>
 
+### 4.5.13 When the game reads each table
+
+This matters in two cases: when you change a row [while the game runs](24-live-changes.md#247-the-database-in-memory), and
+when a change doesn't show and you want to know why. Rows from `add_sql` or a car pack are in place before any of it.
+
+Offline only: read from the queries in the exe and the code that runs them, and partly checked against a recording of
+1,101 queries from a game session. That nothing keeps an older copy somewhere else is unconfirmed throughout.
+
+| When | Tables | A live change shows |
+|---|---|---|
+| **Once, at the start** | `AnthemEventRaces`, `Rewards_EventCars`, `WeatherPreset` (all races in one query), `RaceModes`, `RoadTripEvents`, `RoadTripLocations`, `AnthemOnlineEvents`, `CarMeets`, `CarMeetEvents`, `Perks`, `List_CarMake`, `List_Country`, `List_Region`, `List_EnginePlacement`, `Powertrains`, `CarClasses`, `List_SuspensionPhysicsType`; the files named in `List_LiveryMaterials`, `Livery_Categories`, `Livery_Decals`, `Livery_DecalsSortOrder` and `Livery_VinylsDecals`; the names of all cars and the AI's list of cars by group | after a restart. Menus read names from `List_CarMake`, `List_Country` and `CarClasses` again with queries of their own |
+| **At the start, and when add-ons change** | `ContentOffers`, `ContentOffersMapping`, `Environments`, `HiddenContentTable` | after a restart; the Marketplace reads `ContentOffers` each time it opens |
+| **When the profile loads**, after the title screen | `AnthemEvents`, `Campaigns`, `AnthemEventUnlocks`, `CampaignScoring`, `DestinationHubs`, `TombolaPrizes` | after a restart; championship and event names are read again each time |
+| **When a world loads** | the world's row of `Tracks`; `SplitPoints`, `TurnSections`, `GraffitiPoints`, `TrackPittingZones`, `TrackStartingMerges`; `AITemperaments`, `AIDrivingBehaviorObservationDefaults`, the four `AIDrivingBehaviorObservationModel...` tables, `AIDynamicLineObservations`, `AIFrictionScales`, `AIMistakeScales_CarClass`, `AIMistakeScales_TurnType`; `BucketListChallenges` for the map | after travelling to the other world and back |
+| **Each time a car loads** | `Data_Car`, `Data_Car_Buckets`, `Data_CarBody`, `Data_Drivetrain`, `Data_Engine`, `Data_Motor`, the 43 `List_Upgrade...` tables, `List_AeroPhysics`, `List_AntiSwayPhysics`, `List_SpringDamperPhysics`, `List_TorqueCurve`, `List_DamageModDef`, `List_MaterialType`, `List_TireCompound`, the three tire curve tables, `AutoSteerOverrides`, `FreeRevOverrides`, `BackfireLevels`, `DamageDiffSettings`, `CameraOverrides`, `CarPartPositions`, `CarTrackOffsets`, `WheelNormOffsets`, `List_Wheels`, `List_BrakeType`, `StripeColors`, `DriverModels` | after changing car and back. Physics rows also after [rebuilding the car](24-live-changes.md#248-getting-the-car-you-drive-to-take-a-change) |
+| **Each time a race is set up** | `AnthemEventParticipants`, `EventCars`; names and bodies from `AIPlayers` | at the next start of the race |
+| **Each time a menu or page opens** | `AddOnTable`, `FeaturedTilesOfflineCars`, `FeaturedTilesPanamaCars`, `BucketLists`, `IslandCampaigns`, `CarBuckets`, `HorizonRecommends`, `IEAutoShowCars`, `FixedLiveryCars`, `RentalCars`, `List_DriveType`, `List_Aspiration`, `List_Cylinders`, `List_EngineConfig`, `List_PartManufacturer`, `UpgradeAreas`, `UpgradeTypes`, `Upgrades`, `UpgradeEverymanOptions`, `WheelCategories`, `WheelAnnotations`, the three `UpgradeWizard...` tables, `CarExceptions`, `WheelExceptions`, `Livery_VinylNames`, the three `...Layouts` tables | after leaving the page and opening it again |
+| **At one moment** | `RoadTripDestinationList`, `RoadTripPlaythrough` (the next stop is worked out), `IslandIEDriveCars` (Storm Island's opening), `List_BadgeAndTitleUnlocks` (a badge unlocks or is shown), `TeamColors` (first use, then kept), `XboxMusicSettings` (splash screen) | at the next such moment |
+| **Each query** | `TrafficCars`, through the view `Drivable_Data_Car` | at once, for any later query |
+| **Only online** | `AnthemOnlineEventPermissions`, `List_CarType`, `List_FamilyBody`, `List_FamilyModel`, `List_FamilySpecial` | |
+| **Only in code from the circuit games** | `Events`, `Races`, `RacesSpecial`, `RaceParticipants`, `RaceParticipantGroups`, `MiniCareers`, `MiniCareerCars`, `CareerEventTypes`, `CareerMetaGroups`, `CareerTargetPayouts`, `CareerTargetScores`, `AIPlayerColors` | very likely never |
+
+### 4.5.14 Tables nothing reads
+
+69 tables are in the file and do nothing when you change them. Offline only: none was tried in game.
+
+The exe has the word for these five, but uses it for something else: `BucketListChallengeDifficulty`, `WeatherSeverity`,
+`CareerStage`, `GameOptions`, `Wristbands`.
+
+These 64 aren't named in the exe at all, nor in any SQL in the game's files, nor does the exe hold a hash of their names.
+Nine of them still have a string table (such as `GameOptionValues` and `List_SpecialColors`), whose text survived the
+rows' use:
+
+`AILineChoices`, `AnthemEventLimits`, `AuctionSearchValues`, `BucketListChallengeTypes`, `CarDetails`,
+`CareerIntros`, `CareerLocations`, `CarInvalidDefaultParts`, `CarListFilters`, `CarPartNames`, `CarsDropParts`,
+`Combo_Colors`, `Combo_Colors_Exceptions`, `Combo_TireBrandCompound`, `Demo_CarList`, `DrivatarTestingAIPlayers`,
+`DrivatarTestingObservationDefaults`, `EnvironmentLoadingImages`, `EnvironmentTimeOfDay`, `EventBonuses`,
+`EventGroups`, `EventRandomBonuses`, `EventRestrictions`, `EventScoring`, `FlyingStartPositions`, `ForcedCameras`,
+`GameCinematics`, `GameOptionCategories`, `GameOptionCategoryMap`, `GameOptionGroups`, `GameOptionMap`,
+`GameOptionValues`, `KinectSplitscreenTracks`, `List_ColorClass`, `List_ColorFinish`,
+`List_HopperBackgroundImages`, `List_HopperEventIcon`, `List_PartAttribute`, `List_PartsStrings`,
+`List_ShiftSystem`, `List_SpecialColors`, `List_SuspensionType`, `List_Unlocks`, `List_VariableTiming`,
+`List_WheelStyle`, `MultiDiscContentPacks`, `MultiDiscSlides`, `OnDiscContent`, `PerformanceBudget`,
+`PerformanceBudgetCameras`, `PittingProfiles`, `PlayerSections`, `PlayerSectionSceneMapping`,
+`Rewards_DriverLevelv3`, `RibbonConfigurationTypes`, `RoadTripEventTypes`, `RoadTripLocationTypes`, `SkillTypes`,
+`StartGridPositions`, `ThumbnailTypes`, `TrialLoadingImages`, `VersionInfo`, `VipDiscounts`, `VolatileHostOptions`.
+
 ## 4.6 String tables
 
 ### Where and what
@@ -733,8 +859,9 @@ CircularProgress, MotionBlur, NormalEffect, SRGBShader, TextureMaskEffect, TintS
 - Each page is also a C++ class. It binds the XAML's `PART_*` named elements (such as `PART_Button_Achievements`) and
   supplies the properties the bindings ask for, looked up by name through `AVUI::Type::FindProperty`
   (`game+0x157FF60`, `0x14157FF60`; the platform hooks this one, so don't).
-- **A page may use only resources that exist in UI.zip.** An unknown resource or markup extension crashes the game
-  when the page opens. Test every page by opening it.
+- **A page may use only resources that exist** in UI.zip's shared dictionaries or in the page itself. A missing one
+  usually crashes the game when the page opens. Test every page by opening it. [Chapter 20](20-ui-pages.md) says
+  which mistakes the reader forgives and which stop the game.
 - Textures for the UI are in `media\ui\textures\`: `Anthem.zip` holds HUD art (radio icons are
   `HUD\HUD_RadioIcon_<Station>.swatchbin`, 196 x 96, BC7, Xbox-tiled, premultiplied alpha). `Data_Bound.zip` and
   `data_bound\*.zip` (one zip per area: `upgrade_parts`, `drivetrain_icons`, `the_island`, `panama`, `cu2`..`cu5`
@@ -767,7 +894,8 @@ CircularProgress, MotionBlur, NormalEffect, SRGBShader, TextureMaskEffect, TintS
 - **Encoding:** a file without a BOM is read one byte per character as Latin-1 (0x80-0x9F are control characters, not
   Windows-1252). A UTF-8 BOM (`EF BB BF`) switches on a lax UTF-8 decoder that can swallow a closing quote after a
   stray byte. Write UTF-8 with a BOM and check every non-ASCII character.
-- **Braces:** don't turn `&#123;` / `&#125;` into literal braces: an unknown markup extension crashes the page.
+- **Braces:** don't turn `&#123;` / `&#125;` into literal braces: the text is then read as a markup extension. An
+  unknown one gives nothing: a text comes out empty, and a property that needs a value crashes the page.
 - **Radio lists** (`RadioInfo_*.xml`) are read with no entity decoding at all: write `&` raw there.
 
 ### Who owns which UI files
@@ -869,7 +997,7 @@ also keeps about 50 Forza Motorsport tracks (Le Mans, Spa, Nürburgring, Bathurs
 |---|---|
 | `GeoChunk0..19.minizip` + `ChunkMap0..19.dat`, `ChunkAssign.dat` | streamed geometry (up to 4.2 GB a chunk) |
 | `bin.zip` | 32 MB, 4,910 entries: 645 `.materialbin` in `Materials\`, 4,197 `Shaders\`, 66 `Animations\` (`.gsf`, `.gr2` for animated scenery), `AssetManifest.xml`, build report |
-| `ribbon_00\` | `GameObjs.xml` (gameplay objects: barn finds, boards...), `CollObjs.xml` (2.2 MB of breakable and collidable placements), `AI.zip`, `PreRaceCams.xml`, `TrackSegCams.xml`, `TimeOfDay*.xml`, `anthem_00.imap`, `.nav` (road nav for resets), `.oww`, `.pvs`, `anthem_track_00.col`, `.crowd`, `anthemout_00.hex`, `instancetemplates`, `ParticleInstances.particlebin`, `aitracks` |
+| `ribbon_00\` | `GameObjs.xml` (gameplay objects: barn finds, boards...), `CollObjs.xml` (2.2 MB, never parsed by the game), `AI.zip`, `PreRaceCams.xml`, `TrackSegCams.xml`, `TimeOfDay*.xml`, `anthem_00.imap`, `.nav` (road nav for resets), `.oww`, `.pvs`, `anthem_track_00.col`, `.crowd`, `anthemout_00.hex`, `instancetemplates`, `ParticleInstances.particlebin`, `aitracks` |
 | `trackroutes\*.nt` | `Route<n>.nt`, `IERespawns.nt`, `ParkingAreas.nt`, `bucket_challenges_startend_locations.nt` |
 | `triggerzones\tz_*\*.tz` | barn finds, bucket challenges, car meets, cube-map scenes, dynamic post, fog disable, green light, race activations, rain zone, route joins, track limits, water reflection, weather chance, world constraints |
 | `Lights_*.lightdb`, `.lightrtudb`, `.animlightdb` | lighting |
@@ -910,6 +1038,9 @@ also keeps about 50 Forza Motorsport tracks (Le Mans, Spa, Nürburgring, Bathurs
 
   Voice and DJ languages: BR, DE, EN, ES, FR, IT, JP, MX, PL, RU.
 - `media\audio\AudioBanks.xml` lists the global banks to load (`<Bank name=".." localised="true|false"/>`).
+- What each of these files decides, how to add a bank, a spoken line or a new recording, and what is inside a bank are in
+  [chapter 23](23-sound-banks.md). `Ambience_Templates.xml`, `Placeable_Audio_Events.xml`, `Triggerable_Audio_Events.xml`,
+  `Reverb_Templates.xml` and `Reverb_Snapshots.xml` are never read (offline only).
 - Other XML: `AudioGlobals.xml` (also has per-car entries), `AudioCollisionInfo.xml`, `AudioPassbyInfo.xml`,
   `AudioSnapshotInfo.xml`, `AudioSurfacesInfo.xml`, `Ambience_Templates.xml`, `Reverb_*.xml`,
   `Placeable_Audio_Events.xml`, `Triggerable_Audio_Events.xml`, `SatNavConfig.xml`, `ui\UI4Audio.xml`,
@@ -947,7 +1078,7 @@ properties sit at sample +0x08 (sound name +0x00, event +0x20, display name +0x4
 `RadioStreamFmod::start` (`game+0x10221F2`, `0x1410221F2`). The FMOD functions themselves are exported by name;
 look them up that way. New stations also need the station-unlock check (stations are unlocked by name, from a list in the progress data) and
 the step where the game moves to a random valid station before events (it picks from slots 1-8). Hook details are in
-[chapter 7](08-hooks-ui-camera-input.md).
+[chapter 9](09-hooks-audio-weather-liveries.md#91-play-your-own-audio-on-a-station).
 
 **Public examples:**
 
@@ -967,7 +1098,8 @@ the step where the game moves to a random valid station before events (it picks 
 - Events are `/Master/PG_Cars/PG_<name>/PG_<name>_<group>`, with groups Engine, Exhaust and Intake (classes
   `AudioObjectEngineGroupEngineFmod`, `...ExhaustFmod`, `...IntakeFmod`). They resolve only through
   `MasterBank.strings.bank`, which knows 366 stock `PG_` names. **So a new car must use a stock engine sound name**, or
-  it is silent. Share one with a similar engine.
+  it is silent, unless it comes in a car pack with a sound bank of its own and FH2 Mod Platform 2.9.2 or later
+  ([23.12](23-sound-banks.md#2312-engine-banks)). Otherwise share one with a similar engine.
 - A bank holds fixed-rpm loops (`Engine_05357`, `Exhaust_...`, `Intake_...`), backfires, burbles, turbo,
   supercharger, blow-off, shifter, damage and whine. The group parameters copied each update include EngineRPM,
   Throttle, ThrottleDelta, Pos/NegTorque, Boost, ClutchPosition, gear, gear ratio and TurboRPM.
@@ -1032,7 +1164,9 @@ half-written revision is never used. The game writes a new revision every few mi
   `Career_ChampionshipsCompleted/Won`, `Career_ChampionshipStandings/History`, `IslandCareer_*`,
   `Career_EventUnlock`, `Career_DestinationUnlock`, `BarnFinds` (CarOrdinal, State), `BucketListProgress`
   (ChallengeId, Completed, CompletedCoop...), `PhotoCaptures` (CarOrdinal), `PerkUnlock`, `BadgeTitleUnlocks`,
-  `ChangeTracking`, `FreeCars`, `LastUsedGarageId`.
+  `ChangeTracking`, `FreeCars`, `LastUsedGarageId`. While the game runs these tables sit in the same database as the
+  game's own rows, under the prefix `Profile0_`, so live SQL can reach them by accident
+  ([24.7](24-live-changes.md#the-save-is-in-there-too)).
 
 ### A worked reader
 
@@ -1065,12 +1199,14 @@ This is how the game stores a design; it is here so tools can read designs, not 
 - Chunks have reversed tags (they read `vlrc`, `yrvl`, `gyvl` in the bytes):
   - `crlv`: u32 version 1, a u32 lock flag at raw +8 (1 = someone else's locked design, 0 = your own), u32 car Id,
     factory colour index;
-  - four `lvry` chunks, the first holding `lvyg`;
+  - four `lvry` chunks, the first holding `lvyg`; the paint follows
+    ([14.10](14-cars.md#1410-livery-designs));
   - `lvyg`: six side groups, Front, Back, Top, Left, Right, Wing.
 - A group: f32 x, y, scale, rotation; u8 flags; u16 child count; u32 mask size; an is-group bitmask; then the
   children.
 - A layer is 31 bytes: u8 1, u16 shape, f32 rotation, x, y, scale x, scale y, skew, then B, G, R, A. **The first child
-  is the bottom layer.** The format has no mask layers or mirrored groups.
+  is the bottom layer.** The format has no mask layers or mirrored groups. A shape with the top bit set (0x8000) is an
+  Id in `Livery_Decals` instead of `Livery_VinylsDecals`.
 - `header`: name (UTF-16), SYSTEMTIME, type (3 design, 4 base livery), creator, layer count, car Id.
 - Applying a design creates the `Livery_` entry, removes the car's `BaseLivery_` entry and sets
   `Career_Garage.LiveryFileName`.
@@ -1131,9 +1267,10 @@ A cloud set is four textures: `AlphaDiffuse.swatchbin` (R alpha, G brightness), 
 
 ### Time of day and post effects
 
-- `media\timeofday\xboxone\*.fxb`: TimeOfDay, TimeOfDay_island, Garage, Hub, AutoShow, Homespace. **These are
-  what the game uses**: curves through the day for the sun's colour and strength (one for cars, one for the world),
-  the exposure keys, every bloom value, the emissive scales and more.
+- `media\timeofday\xboxone\*.fxb`: curves through the day for the sun's colour and strength (one for cars, one for the
+  world), the exposure keys, every bloom value, the emissive scales and more. **The game uses `TimeOfDay`, and
+  `TimeOfDay_island` on Storm Island.** Garage, Hub, AutoShow and Homespace are loaded but never picked, so editing them
+  shows nothing ([17.11](17-rendering.md#the-garage-and-the-autoshow); offline only).
 - `media\dynamicpost\Presets.xml`: by region and weather, the tone curve, the two vignettes and which colour
   grading maps are blended.
 - `media\tracks\<World>TrackSettings.xml`: the rest (the sun's size and specular scale on cars, cube map
@@ -1142,7 +1279,7 @@ A cloud set is four textures: `AlphaDiffuse.swatchbin` (R alpha, G brightness), 
   before and after a race).
 - `media\timeofday\TimeOfDay*.xml` and each world's `ribbon_00\TimeOfDay*.xml` have bloom, motion blur, depth of
   field and desaturation keyframes, but none of their element names is in the exe: they look unused (offline only).
-- The database's `EnvironmentTimeOfDay`.
+- The database's `EnvironmentTimeOfDay` isn't read either.
 
 Which value ends up where, with the numbers for a clear midday, is in
 [17.10](17-rendering.md#1710-from-scene-to-screen-the-whole-chain) and
@@ -1153,14 +1290,14 @@ Which value ends up where, with the numbers for a clear midday, is in
 | File | What |
 |---|---|
 | `media\physics\PhysicsSettings.ini` | global physics tunables as `Key value` lines: `TimeScale`, `CarGravityScale`, `AirbornGravityScale 1.15`, TCS and ABS thresholds... |
-| `media\physics\surfaceTypes.xml` | 1.2 MB of grip per surface |
-| `media\physics\PI.xml` | the PI calculation |
+| `media\physics\surfaceTypes.xml` | 1.2 MB: grip, drag, bumps, spray and wheel marks per surface ([18.12](18-particles.md#1812-tire-smoke-spray-and-marks-per-surface)) |
+| `media\physics\PI.xml` | the lap PI is worked out from ([21.6](21-car-physics.md#216-pi-class-and-the-ratings)). How `PhysicsSettings.ini` is read: [21.14](21-car-physics.md#2114-physicssettingsini) |
 | `media\physics\suspension\*.xml` | FiveLink, ModernWishbone, OffroadTrailingBeam |
 | `media\cars\CarAttribs.xml`, `cars\_library\GlobalCarAttributes.xml` | damage scalars and part-drop values |
 | `media\unlocks\UnlockRules.xml` | badge and title unlock rules: `<Rule name type targetValue>` with `<Unlock type="BadgeTitle" unlockId=..>` |
 | `media\GameTunableSettings.zip` | XP levels and wristbands, skills (`Skills.xml`, `SkillChainXPRewards.xml`), race feats, ANNA recommendations, collidable presets, hero-drive times and weather, option presets |
 | `media\ThumbnailCamSettings.xml` | 131 KB: the thumbnail camera per car |
-| `media\Particles.zip`, `media\fxparticles\xboxone\` | particle systems |
+| `media\Particles.zip`, `media\fxparticles\xboxone\` | particle effects ([chapter 18](18-particles.md)) |
 | `media\drivers\*.zip` | driver models, with the `DriverModels` table |
 
 ## 4.15 The Azimuth folder and the logs

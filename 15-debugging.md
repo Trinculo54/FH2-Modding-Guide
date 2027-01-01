@@ -22,7 +22,7 @@ For a debugger that has consequences:
 | a process called `forza_durango_release_final.exe` | `azimuth.exe`, holding Azimuth, the game, Extra Options, the platform and every mod |
 | the game in the module list | it isn't there. `GetModuleHandle(NULL)` is `azimuth.exe`, and debuggers list only real DLLs and `azimuth.exe` |
 | `azimuth.exe` at `0x140000000` | it prefers that base too, so it is loaded elsewhere to make room (a minidump showed it at `0x7FF73D150000`) |
-| symbols for the game | none shipped. The exe exports about 700 names, almost all FMOD's. This guide's [`symbols`](symbols/) folder builds a PDB with about 417,000 names and every function's size (15.3) |
+| symbols for the game | none shipped. The exe exports about 700 names, almost all FMOD's. This guide's [`symbols`](symbols/) folder builds a PDB with about 427,000 names and every function's size (15.3) |
 | the game mapped when the process starts | it is mapped only when the player presses Play (or picks FH2 in a multi-game Azimuth folder) |
 
 The game's code bytes are the same as on disk, apart from Extra Options' patches and other mods' hooks. Its unwind
@@ -980,7 +980,7 @@ uses it, so every mod checks it the same way.
 
 **It never runs**
 - [ ] `platform.log` has your "hooked function game+0x..." line, and nothing saying "game code doesn't match" or
-      "refused" for it. Extra Options' line 2 isn't `REFUSED:` because you hooked too early.
+      "refused" for it. Extra Options' status line isn't `REFUSED:` because you hooked too early.
 - [ ] You called `enable_hooks` after making the hook, and it returned non-zero.
 - [ ] The function is really called: check with `callers` (direct) and the vtables that hold it (virtual). A slot
       hook only catches calls through that vtable; a tail jump into the function bypasses a hook on the caller.

@@ -85,7 +85,8 @@ prints nothing. So check every rule before the car reaches the game.
      `pack.ini`, SQL, the zip and thumbnails. The platform gives each car a permanent Id (kept in
      `fh2-mods\platform-car-ids.txt`), merges the manifest lines, turns text names into string keys, links the pack's
      media under `T:\fh2-platform\packs\<pack>\` and mounts it. Needs Azimuth 1.0 or later, and works with Extra
-     Options 0.6.0 too. See [Car packs](02-platform.md#car-packs).
+     Options too. From 2.9.4 a pack can also bring a new maker, its own upgrade names, wheel spacers and garage
+     cameras. See [Car packs](02-platform.md#car-packs).
    - An Extra Options mod: the zip in the mod's `media\` folder (no manifest line needed), `database.json` and
      `strings.json`. See [Add-on cars](03-extra-options.md#add-on-cars-with-and-without-eo).
    - Install a car one way or the other, never both.
@@ -264,14 +265,16 @@ behaviour isn't fully known). Tell players to back up their saves before they re
 - An unowned car shows its stored ratings (`SpeedRating`, `HandlingRating`, `AccelerationRating`, `LaunchRating`,
   `BrakingRating`), `PerformanceIndex` and `ClassID`; the PI number shown comes from `PerformanceIndex` and
   `CarClasses` (see [Class and shown PI](#class-and-shown-pi) below). Once owned,
-  the game computes them and writes them back. Over the stock cars the ratings follow the `Sim*` figures closely
-  enough to fit them.
+  the game computes them and writes them back, but a car with no upgrades fitted keeps showing the stored PI (proven in
+  game): after changing a stock car's data, update `PerformanceIndex` and `ClassID` too. How the ratings and the `Sim*`
+  figures are worked out is in [21.6](21-car-physics.md#216-pi-class-and-the-ratings).
 
 ### Class and shown PI
 
 `PerformanceIndex` is a lap time turned into a number from 0 to 1. The game drives a simple simulated lap, the 15
-segments in `media\Physics\PI.xml`, three times: with the wings as tuned, then with both wings at one end of their range,
-then at the other. It keeps the fastest time `t`, clamped to 138..243 seconds, and works out
+segments in `media\Physics\PI.xml`, three times: with the wings at the car's own default, then with both wings at one end
+of their range, then at the other. The player's tune doesn't count ([21.6](21-car-physics.md#216-pi-class-and-the-ratings)).
+It keeps the fastest time `t`, clamped to 138..243 seconds, and works out
 `PI = mod + (1 - mod) x (243 - t) / 105`, clamped to 0..1, where `mod` is `Data_Car.CarClassModifier` (0 on every stock
 car). This is `game+0x1046E00` (`0x141046E00`).
 
@@ -321,7 +324,8 @@ follow a rule:
 - `TirePivotX` = tyre width / 1000, exactly.
 - The tyre grip scalar's maximum = mass / 2000 on 67 % of cars, and its clamp = 5 x the maximum.
 - `ClutchMaxTorque` is about 2.36 x peak torque.
-- `Combo_Colors` rows are not in the order of the colours in `ManufacturerColors.bin`: it is a separate swatch list.
+- `Combo_Colors` rows are not in the order of the colours in `ManufacturerColors.bin`: it is a separate swatch list, and
+  the exe never names the table, so it very likely does nothing (offline only).
 
 ## 14.4 The car zip
 
@@ -353,6 +357,8 @@ A typical zip (`FOR_MustangGT_15.zip`) has 548 entries, 64 MB unpacked: 184 `.vs
 | `Textures\AO\ground_AO.swatchbin` | the shadow under the car, loaded by fixed path (`game+0x138E3E0`, `0x14138E3E0`) | another car's: its shadow's size |
 | `Materials\...\*.materialbin` | car-local materials (`Materials\CarColors\` paints, badges) | missing: loads for ever |
 | `Shaders\` | car-local shaders | |
+| `Textures\splattermask.swatchbin` (in `Textures\damage\` on some cars) | where mud lands: the more green, the more mud. 337 of 354 stock cars have one | |
+| `Textures\damage\impactmask.swatchbin` | where the scrape and dent pictures show | |
 | `UI\<MediaName>.xaml` + `UI\Textures\*` | dash display page | another car's: shows in pieces on the screens |
 | `ThumbnailCamSettings.xml`, `AudioGlobals.xml` | XML settings | |
 | `Cinematics\HeroRear_subtitles_<LANG>.xml` | cinematic subtitles | |
@@ -372,6 +378,34 @@ and offset stays put. Rewrite the name in entry names and in file contents (ASCI
 into the shared `_library` (some cars' library files carry their own name). Update the texture hashes inside the
 models to the new paths. Leave compiled shaders (`.pso`) alone: they name the car only in a debug path, and their
 bytes are checked when they load. Cars cloned this way are proven in game.
+
+**How long a name may be.** "As long as the old one" is only the rule for patching the name in place. The game itself
+keeps the name in a string with no fixed size and builds paths from it in fixed buffers, cutting off what doesn't fit,
+so the file isn't found (offline only; no longer name has been tried):
+
+| Path | Buffer | Longest name that fits |
+|---|---|---|
+| `game:\media\cars\%s\%s.carbin` (`game+0xF5BD20` (`0x140F5BD20`)) | 256 | **115**: the name is in it twice |
+| `game:\media\cars\%s\UI\%s.xaml` (`game+0x296610` (`0x140296610`)) | 260 | about 116 |
+| `game:\media\cars\%s\Locators.xml` (`game+0xF5BE00` (`0x140F5BE00`)) | 256 | 225 |
+| `game:\media\cars\%s.zip` (`game+0x292840` (`0x140292840`)) | 256 | 234 |
+
+Stock names are 9 to 27 characters. A name of another length means writing every file that holds it anew instead of
+patching bytes: the carbin, models, materials, light files and the zip. Keep it under about 100 characters, and keep the
+model paths inside the carbin no longer than stock's longest (126 characters), because the buffer they are read into
+was not traced.
+
+**What a car pack can replace with a loose file** (proven in game):
+
+| You want to change | A loose file in the pack | |
+|---|---|---|
+| a material (`.materialbin`) of a stock car or of `cars\_library\Materials.zip` | works | the library's count for every car |
+| a texture of a stock car, or of `cars\_library\Textures.zip` | works | the same |
+| a new material or texture under a name of its own | works | a MatI has to name it |
+| a model (`.modelbin`) the car's zip already has | **does nothing** | the game looks in the car's zip first (`game+0x11F28F0`) |
+| a model the zip lacks | loads by its path (offline only) | |
+
+To change a stock car's model, ship a whole copy of its zip under the same name in the pack: it replaces the game's.
 
 **A car can bring changed and new shaders** (proven in game):
 
@@ -464,16 +498,19 @@ bound: a newer version is read as the old layout.
 | 0 | i16 | material: a MatI's `Id ` metadata (-1 for shadow meshes) |
 | 2 | i16 | bone |
 | 4 | u16 | LOD flags: bit 0 showroom, bits 1-6 LOD0-5 |
-| 11 | u8 | skinning element count (0 = not skinned) |
-| 12 | u8 | morph count |
-| 17 | u32 | `IndB` Id |
+| 8 | u16 | mesh flags: what it is drawn in ([below](#mesh-flags-what-is-drawn-and-what-casts-a-shadow)) |
+| 11 | u8 | bone weights per vertex (0 = not skinned) |
+| 12 | u8 | morph count (1 on a mesh that dents, 2 on most tires) |
+| 13 | u8 | 1 = the morph is the damage dent |
+| 14 | u8 | 1: 32-bit indices, as every stock car mesh has. It must match the `IndB` |
+| 17 | i32 | `IndB` Id |
 | 25 | i32 | start index |
 | 29 | i32 | base vertex |
 | 33 | i32 | index count |
 | 45 | u32 | vertex count |
-| 49 | u32 | vertex layout (`VLay`) Id |
+| 49 | u32 | vertex layout: its **place** among the `VLay` blobs, not its Id |
 | 53 | u32 | vertex buffer reference count, then 16 bytes each: i32 `VerB` Id, u32 slot, u32 stride, u32 byte offset |
-| then | 16 | i32 `MBuf` Id, i32 `Skin` Id, 8 bytes |
+| then | 16 | i32 `MBuf` Id, i32 `Skin` Id, u32 `ConB` count (0), u32 source mesh |
 | then | 5 x 16 | UV transforms for TEXCOORD0-4: f32 offset_u, scale_u, offset_v, scale_v |
 
 - **MatI Ids must be exactly 0 to n-1** (all 12,517 stock models). A gap leaves the car loading for ever. A mesh's
@@ -481,6 +518,41 @@ bound: a newer version is read as the old layout.
   stock models.
 - A texture coordinate is drawn at u = offset_u + raw / 65535 x scale_u (the same for v), with the mesh's transform
   for that TEXCOORD.
+
+- What has to agree with what, and what happens when it doesn't, is in
+  [10.7](10-file-formats.md#how-a-model-loads-and-what-has-to-agree).
+
+### Mesh flags: what is drawn, and what casts a shadow
+
+The flags at byte 8 decide which passes a mesh is in, whatever its material. Proven in game on one car; the counts are
+from a converted car of 2,736 meshes.
+
+| Flags | In the picture | Casts a shadow | Used for |
+|---|---|---|---|
+| 0x11 | yes | no | most solid parts: their shadow comes from a shadow mesh |
+| 0x09 | no | yes | shadow meshes (MatI -1) |
+| 0x38 | yes | yes | small parts with no shadow mesh: screws, grilles |
+| 0x1C | yes | **no** | window glass |
+| 0x3C | yes | yes | most lamp glass |
+
+- Every stock mesh with a material has bit 0x10, and every shadow mesh lacks it. Bit 0x4 goes with see-through materials.
+- So a new solid part throws no shadow until it has 0x38 or a shadow mesh beside it.
+
+### When a car's detail level changes
+
+`media\renderscenarios\Global.xml` holds the distances for free roam and races: `CarLODTransDist` near 15, far 25,
+veryfar 50, farthest 75 (meters; 49, 82, 164 and 246 ft). The game divides the distance by the camera's zoom first
+(`game+0x118C4B0`), so a long lens brings detail back. Offline only.
+
+- `CarLODThresholds` (lod1 2, lod2 4, lod3 6, count 25) lowers the best level every car may have as more cars are in
+  view.
+- `CarFocusLODMinMax` is 1 to 5, so the player's own car is likely at LOD1 at best in free roam. Photo mode, the front
+  end, car meets and the files for before and after a race allow level 0 for the car in focus.
+- `CarShaderLODBias` (-1 in photo mode, -6 before and after a race) raises the materials' detail level, not the
+  textures'. Textures have no distance setting at all: every mip is in memory
+  ([10.8](10-file-formats.md#how-textures-are-loaded)).
+- A wing that should move has to sit on its moving bone at **every** level. One stock car (the Venom GT) has only its
+  nearest wing meshes on the wing's bone, so its wing can't be seen to move from further away.
 
 ### Vertex layouts and buffers
 
@@ -517,8 +589,11 @@ TANGENT k = bit 5 + k, COLOR0 = bit 10).
 - Bone numbers differ between cars: renumber a mesh's bone by name. For a bone the skeleton lacks, put the mesh on
   its nearest ancestor that exists, moved to stay put (it then moves with that bone).
 - Every stock carbin's bone names are in the skeleton, each at its index.
-- A `Skin` blob holds two (half weight, half bone index) pairs per vertex. A part skinned to bones the skeleton lacks
-  can be drawn whole, unskinned, in its rest pose: skinning count 0, `Skin` Id -1, `Skin` blobs removed.
+- **Stock cars aren't skinned.** Every car mesh is rigid on one bone, doors, wipers and active wings included; the one
+  exception in 30,960 models is the 1971 Chrysler GTX's bonnet liner. Use skinning only for a part that has to bend
+  between two bones ([Skin sections](10-file-formats.md#skin-sections); a new one is untried in game).
+- A part skinned to bones the skeleton lacks can be drawn whole, unskinned, in its rest pose: skinning count 0, `Skin`
+  Id -1, `Skin` blobs removed.
 - `skeleton.modelbin` is a subset of `skeleton.gr2`'s tree with the in-between nodes folded away (only `<root>` is
   extra). Keep the two files one skeleton: write both from the same world poses.
 - **A car can carry a skeleton no stock car has** (proven in game). More bones (67, where the stock car it was built
@@ -559,7 +634,49 @@ the end copies nothing. Draw groups use bits 0-4 only; LOD flags 0 become 0x7E.
 - **Draw groups** (a model entry's bits 0-4): 1 exterior, 2 cockpit, 4 shadow, 8 bonnet, 16 windscreen reflection. The
   bonnet and dashboard cameras draw only the bonnet group (on the stock 2002 Silvia: the bonnet, its liner and the
   wings). A model in the wrong group goes missing in those views or is drawn over the road. Setting them per model is
-  proven in game.
+  proven in game. Most outer parts of stock cars have 5, 7, 13 or 15.
+
+### Adding a part of your own
+
+Built offline, not yet seen in game. The part needs:
+
+- its `.modelbin` in the car's zip;
+- an entry in the carbin copied from the part it hangs like: matrix, bone, upgrade, draw groups, dirt and damage flags;
+- a GUID of its own, LOD flags equal to its own model's LOD mask, and one AO entry with an empty path;
+- the box of its part or upgrade grown to hold it;
+- to fall off together with another part: droppable 0 and its drop GUID set to that part's GUID.
+
+In car space x is to the car's right, y up and z forward.
+
+### Damage: dents and parts that fall off
+
+Offline only: read from the exe and the shaders, and checked on every stock car.
+
+**Dents come from one grid for the whole car, not from a weight for each part.** Each car has a grid of 8 x 8 x 16
+cells stretched over its box. Red is how hard that place was hit, green how scraped it is. The shaders read it as the
+3D texture `DamageCageTexture` (t15).
+
+1. A hit (`game+0x137D0C0`) adds to every cell within its radius, by the `Damage` numbers in
+   `cars\_library\GlobalCarAttributes.xml`. A repair runs the same backwards.
+2. The vertex shader samples the grid at each vertex, and adds red x the mesh's dent row to the position and the normal
+   ([Morphs and dents](10-file-formats.md#morphs-and-dents-mbuf-mrph)). Green goes on to the pixel shader.
+
+- So neighboring parts dent together, and no dent is finer than about an eighth of the car's width and height or a
+  sixteenth of its length.
+- A mesh that should dent has byte 12 = 1, byte 13 = 1 and an `MBuf`, and its model takes damage in the carbin. Wheels
+  never dent.
+- `weight[0]`, the one name in the `Mrph` of 14,603 stock models, drives nothing on those meshes.
+
+**Real morphs** (byte 13 = 0) follow named weights. Tires use two, bulge and squash, and about 15 stock models morph
+springs, rubber boots and control arms by weights named `<bone>_morph` in the car's animation. A new one is untried.
+
+**Parts that fall off** are set in the carbin ([its fields](10-file-formats.md#carbin-version-5-model-version-15)),
+and need nothing in `physicsdefinition.bin`:
+
+- Each hit counts towards every model whose box it reaches, more the closer it is. Over DropValue the game lets go of
+  the model and of all that name it in their drop GUID.
+- The loose piece (`game+0x268520`) gets a collision box made from those models' bounding boxes, with a mass of 1. **Keep
+  the model's box tight**: one that is too big makes the piece float or jump.
 
 ### Wheels and track
 
@@ -594,6 +711,14 @@ All proved in code.
   `Material::Build` `game+0x10F1350`, `0x1410F1350`; `MaterialInstance::Build` `game+0x10F15B0`, `0x1410F15B0`). An
   unknown hash is skipped. A record's size comes from its type, not from the shader: a wrong type overwrites the
   neighbours.
+- So a part's own MatI wins over the material, and the material over the shader: a texture or another material path set
+  in a stock car's MatI shows in game (proven in game). A MatI of the same name in the carbin's override list wins over
+  the model's own (offline only).
+- **Which end of a mask is "A" depends on the shader**, so look before you paint one. White is GlossA and F0a in
+  `m_ch2normglossalphaemissive`; in `INT_ch2diffnormglossalpha` white in the gloss texture is `DiffuseColorB`; in
+  `INT_CLC_CH2DifNormCH1NormMask` white in `CH1MaskTexture` is bare metal (offline only).
+- `NormalHeightScale` 0 is flat and a negative one turns the bumps inside out. The `...LocalAOSwitchBool` darkens only
+  what the sun doesn't light; `...DirectAOSwitchBool` darkens sunlight too (offline only).
 
 ### MTPR records
 
@@ -629,9 +754,15 @@ the value.
 - Else `ATST` (the MatI's, else the library's, else the shader's, `game+0x10DA540`, `0x1410DA540`): alpha-to-coverage
   (`OpaqueAlphaToCoverage`, `game+0x13A2E3C`, `0x1413A2E3C`).
 - Else opaque.
+- The order is opaque, then cut-out, then see-through. See-through parts are tested against depth and likely write it
+  too. Window glass casts no shadow; whether anything does is the mesh's flags, not its material
+  ([above](#mesh-flags-what-is-drawn-and-what-casts-a-shadow)).
 - **There's no alpha blending for non-glass materials and no alpha threshold.** Coverage follows alpha, so a fine
   grille whose small mips average 29 % metal draws 29 % coverage and fades from any distance.
-- There is no two-sided flag, and no per-material sampler or mip bias on the main maps.
+- There is no two-sided flag, and no per-material sampler or mip bias on the main maps. The states behind each pass are
+  in [17.11](17-rendering.md#the-passes-of-a-car-and-their-states).
+- Every stock MatI has its own `ATST`, and it often differs from the shader's default, so a tool that reads only `BLEN`
+  draws thousands of solid parts as cut-outs.
 
 ### What the engine adds to every material
 
@@ -662,17 +793,80 @@ few per cent of the game's own frame. The blocks themselves are in
 The carbin lists each model's MatIs by name, each with its paint zones, and the game paints **by the place in that
 list**, not by the MatI's name.
 
-| Zones | Painted as (a 2015 Mustang GT) |
-|---|---|
-| 0 | not painted: car paint shows its own grey |
-| 1 | the body |
-| 4 | the bonnet |
-| 8 | the mirrors |
-| 16 | the wing |
+| Zones | Region | Painted as | Stock cars with it |
+|---|---|---|---|
+| 0 | | not painted: car paint shows its own grey | |
+| 1 | 0 | the body | 352 |
+| 2 | 1 | stripes. No paint menu button paints them | 105 |
+| 4 | 2 | the bonnet | 323 |
+| 8 | 3 | the mirrors | 191 |
+| 16 | 4 | the wing | 224 |
+| 32 | 5 | nothing: no model has it | 0 |
+| 64 | 6 | the rims (below) | |
+| 128 | 7 | window tint | 327 |
+| 256, 512, 1024, 2048 | 8-11 | body, bonnet, mirrors, wing: second factory color | 52, 15, 10, 10 |
+| 4096, 8192, 16384, 32768 | 12-15 | the same four: third factory color | 6, 3, 2, 1 |
+| 262144 | 18 | the painted wheels of one car | 1 |
 
 - The list leaves out MatIs named "ErrorShader" (4,216 of 4,238 stock models then match exactly).
 - Give each model one car paint MatI, at the place the carbin marks painted; a car paint MatI at a place marked 0
   stays unpainted, and so does the model's other car paint.
+
+- **What the paint menu's buttons cover:** Body 0xFF1D (body, bonnet, mirrors and wing with their second and third
+  colors), Hood 0x2204, Mirrors 0x4408, Wing 0x8810, Rims 0x40, Window tint 0x80. So a player's body paint covers a
+  two-tone car whole, and stripes keep their factory color (offline only).
+- **Rims have no zone in the carbin.** The paint goes on a wheel's MatIs named `rim`, `rim2`, `rim3`, `inner_rim` and
+  `lip` (the list at `game+0x2EA8188` (`0x142EA8188`); offline only).
+- **Window tint** keeps the window's material and sets its `g_CarUserColor0` to the color x (0.7 - 0.4 v), alpha
+  0.2 + 0.6 v, with v from 0 to 1 (`game+0xFC7800`; offline only).
+
+### Car paint, constant by constant
+
+Two routes, two families of shaders. Read from the compiled shaders and the game's materials: offline only.
+
+- **Factory colors** use `carpaint_standard`. The color is the paint material's own `PaintColorColorParam`, and the exe
+  sets nothing by name.
+- **Paint shop finishes** are rows of the database table `List_LiveryMaterials` (43), each naming a material in
+  `cars\_library\materials\PaintTypes\`. Their shaders (`carpaint_user`, `carpaint_user_metals`, `carpaint_user_hgm`,
+  `carpaint_colorshift_user`) take the player's colors from `g_CarUserColor0` and `g_CarUserColor1`, which the exe
+  writes by name (`CarRenderModel11` slots 40 and 41, `game+0x11B4FF0` and `game+0x11B58E0`). The colors in those
+  files are only placeholders.
+
+| `carpaint_standard` constant | Default | Stock range | What it does |
+|---|---|---|---|
+| `PaintColorColorParam` | | 921 colors | the paint color, linear; also the color of the metallic reflection |
+| `BaseCoatScalar_floatVal` | 0 | 0 to 1 | the color between the flakes = paint color x this |
+| `UniqueBaseColorSwitchBool`, `UniqueBaseColorColorParam` | off | 45 on | a base color of its own instead: two-tone paint |
+| `FlakeAmount_floatVal` | 1 | 0 to 1 | how much metal flake; none under a vinyl |
+| `FlakeGloss_floatVal` | 0.275 | 0 to 0.45 | gloss of the flakes |
+| `FlakeNormalIntensity_floatVal` | 0.65 | 0 to 1.75 | sparkle |
+| `FlakeNormalTiling` | (10, 10) | 12 to 20 | size of the flakes |
+| `PaintFlakeF0Vector4` | aluminum | | reflectance color of the flakes |
+| `PaintFinishColorParam.x` | 1 | 0.188 to 1 | clear coat gloss |
+| `PaintFinishColorParam.y` x `PaintType_floatVal` | 1 | 0.07 to 1, 0.365 to 1 | clear coat strength: lower is more matte |
+| `LiverySwitchBool` | on | 15 off | off hides vinyls on this paint |
+
+The paint is three layers, and the angle you look from only comes in through the reflections:
+
+```text
+diffuse = lerp(base color, vinyl color, vinyl alpha)
+flake   = min(FlakeAmount, 1 - vinyl alpha)
+coat    = clear coat strength, at least the vinyl's alpha      (its gloss too: a matte car's vinyls are glossy)
+out     = diffuse x (1 - flake) x light x (1 - coat x Fcoat)
+        + PaintColor x flake x reflection(flakes) x Fflake x (1 - coat x Fcoat)
+        + reflection(clear coat) x Fcoat x coat
+```
+
+- With `FlakeAmount` near 1 the diffuse part is almost gone: away from the highlights the panel goes dark, or shows the
+  unique base color. That is how a factory two-tone paint works.
+- `carpaint_user`'s names for the clear coat are `ClearCoatGloss_floatVal` and `ClearCoatMask_floatVal`. Plain paint has
+  flake 0, metal flake 0.55.
+- The two-tone finish mixes by angle: `lerp(g_CarUserColor1, g_CarUserColor0, pow(N.V, Power_floatVal))`, so color 0
+  faces you. Stock files use a power of 6.
+- The paint shop's page is a plain query sorted by `SortOrder` with no fixed length, so a new row should show (no 44th
+  finish has been tried). A saved design stores the row's `ID`: **never renumber or remove a row.**
+- `List_ColorFinish`, `List_SpecialColors`, `List_ColorClass` and `Combo_Colors` are named nowhere in the exe, so
+  changing them should do nothing.
 
 ### Glass, grilles, gauges
 
@@ -680,6 +874,12 @@ list**, not by the MatI's name.
   TANGENT1 and 4; a pane without TEXCOORD4/TANGENT4 isn't drawn. TEXCOORD4 is a flat projection of the pane, an exact
   affine function of position (a windscreen's u = 0.657x + 0.5 across the car, v up it, both 0 to 1). Stock window
   MatIs set bool 0xF2FDFE8E to 0. Lamp lens tints: `basematerials/gls_red`, `gls_amber`.
+
+- **Clean glass mirrors the live cube map** ([17.12](17-rendering.md#1712-reflection-cube-maps)). The picture
+  `glassreflection_001` in the shared library, named by the three shared window shaders of nearly every car, shows
+  **only in the cracks of broken glass**. A colored stand-in showed there and nowhere else (proven in game).
+- In `glm_ch1bumpglass`, `OpacityA` is how solid the glass is where the alpha texture is black and `OpacityB` where it
+  is white (offline only).
 - The grille shader `ch1diffnormglossalphaemissive` writes alpha = AlphaTexture(UV0 x AlphaTiling).x x g_AlphaScalar
   when `CH1OpacityMaskSwitchBool` is on, else 1. A "filled" grille is the same material with three parameters set
   (`ATST` 1 to 0, the opacity switch 1 to 0, NormalHeightScale 5 to -4).
@@ -748,6 +948,10 @@ types, see [Light types](#light-types-the-light-controllers)).
   that isn't a lamp.
 - A lamp MatI without a brightness is too dim to see; don't use one as a template.
 
+- The code is a place in `g_LightValues[20]`, 80 floats from 0 to 1 in the car's constants
+  ([17.3](17-rendering.md#all-of-the-cars-constants)). What lights up is that value x `LightMapTexture` x
+  `IlluminationColorColorParam` x `EmissiveType_floatVal`.
+
 ### Textures
 
 The general swatchbin layout is in [10.8](10-file-formats.md#108-textures-swatchbin); the platform's
@@ -758,9 +962,10 @@ the swizzle as code.
   width and height (u16 at +16, +18), depth (+20), mip count (+28) and format/tiling bytes (+31 to +34). Data is
   copied raw (`game+0x10DBB90`, `0x1410DBB90`) with **no size check**: a header that doesn't match its data draws
   garbage.
-- Format = (u16 at +31 >> 5) & 31: 0 BC1, 1 BC2, 2 BC3, 3 BC4, 4 BC4 signed, 5 BC5, 6 BC5 signed, 7/8 BC6H, 9 BC7,
-  10 RGBA32F, 11 RGBA16 UNORM, 12 RGBA16F, 13 RGBA8, 14 B5G6R5, 15 B5G5R5A1, 19 R8, 20 A8. The low two bits of +31 are
-  the tiling (2 = 2D thin, 1 = 1D thin); +33 = 0x12 means sRGB (BC1/2/3/7 and RGBA8 only). Bit 26 3D, bit 25 cube.
+- Format = (u16 at +31 >> 5) & 63: 0 BC1, 1 BC2, 2 BC3, 3 BC4, 4 BC4 signed, 5 BC5, 6 BC5 signed, 7/8 BC6H, 9 BC7,
+  10 RGBA32F, 11 RGBA16 UNORM, 12 RGBA16F, 13 RGBA8, 14 B5G6R5, 15 B5G5R5A1, 19 R8, 20 A8. The low five bits of +31 are
+  the tile mode (14 = 2D thin, 13 = 1D thin); +33 = 0x12 means sRGB (BC1/2/3/7 and RGBA8 only). Bit 26 3D, bit 25 cube.
+  A header can be [written from nothing](10-file-formats.md#a-header-from-nothing).
 - **Textures are Xbox One tiled** (FH2 PC is the Xbox One build): an 8 x 8 micro tile with its elements in bit order
   x0 y0 x1 y1 x2 y2; 2D thin macro tiling with 4 pipes (P4_16x16), 8 banks, 256-byte pipe interleave. For block
   formats (x, y in elements, e the element size):
@@ -776,12 +981,13 @@ offset = (t & 255) | pipe << 8 | bank << 10 | (t >> 8) << 13
 |---|---|---|---|
 | BC1/BC4 maps | 8-byte block | 64 x 32 blocks | all; under a macro tile: 1D thin |
 | BC5/BC7 maps, thumbnails | 16-byte block | 64 x 32 blocks | all (thumbnails 1) |
-| AO maps (R8) | 1-byte pixel | 128 x 64 pixels (banks 1 x 4) | all; under 128 x 64: 1D thin, each mip at least 256 bytes |
+| AO maps (R8) | 1-byte pixel | 128 x 64 pixels (banks 1 x 4) | all; under 128 x 64: 1D thin, each mip a multiple of 256 bytes |
 | Dash textures (RGBA8) | 4-byte pixel | 64 x 32 pixels | 1 |
 
 - 1D thin = 8 x 8 micro tiles in row order, the pitch at least the padded mip 0's >> level. A 2D texture is padded to
   whole macro tiles; mip 0 is 2D even when smaller than one; later mips are 2D while they hold a whole macro tile.
-- A non-power-of-two texture with mips is stored at the next powers of two, every level, its picture top left.
+- A non-power-of-two texture with mips is stored at the next powers of two, every level, its picture top left. The
+  exact rule for the small mips is in [10.8](10-file-formats.md#tiling).
 - These rules lay out all 36,987 stock textures (all but 6 cubes and arrays) byte for byte (proved).
 - AO maps: R8, 255 = no occlusion, 0x05 the empty background, every mip, read through TEXCOORD2; models share them (a
   car's wing map also serves its doors and mirror bases). Two header spellings: `6e 02 00 90` (most) and
@@ -797,6 +1003,41 @@ offset = (t & 255) | pipe << 8 | bank << 10 | (t >> 8) << 13
 - Interior LOD (the cabin seen from afar): a MatI like `interior_LOD1` with its own DIFF and LITE (BC7) and GLOS (BC4)
   maps.
 - Thumbnails: see [Thumbnails](#thumbnails).
+
+### Tires and sidewalls
+
+Car models have no tires. The game draws a shared tire model round each wheel, picked by the fitted compound:
+`List_UpgradeTireCompound.TireModelName` names `media\Cars\_library\scene\tires\tire_<TireModelName>.zip`.
+
+| Model | Sidewall set | Used for |
+|---|---|---|
+| `a`, `OW_a` | a | street and sport compounds, most cars |
+| `b`, `OW_b` | b | race compounds |
+| `c`, `OW_c`, `drag`, `OW_drag`, `f1`, `OW_F1` | c | special cases |
+| `offroad`, `OW_offroad` | h | off-road |
+| `vintage`, `whiteWall`, `OW_vintage`, `OW_WhiteWall` | vintage | old cars |
+| `vintageRace`, `OW_vintageRace` | vintagerace | old race cars |
+| `rally`, `rallyow` | rally | off-road compounds (its files are loose in `_library`, not in the zips) |
+
+`OW_` models are for open-wheel cars. Each model names two materials in `_library\Materials.zip`:
+`tiretread_<set>` and `tiresidewall_<set>`.
+
+To put lettering on a sidewall, replace these textures in `cars\_library\Textures\tires\swatches\` (**proven in game**
+from `mediaoverride`; the file names end in a GUID that has to stay):
+
+| Texture | Format and size (set a / b) | Holds |
+|---|---|---|
+| `tiresidewall_<set>_higt` | BC5, 512 x 128 / 1024 x 256 | red: the raised pattern; green: its outline, darker at the edges |
+| `tiresidewall_<set>_nrml` | BC5, the same | red: slope around the tire; green: slope from rim to tread; 128 is flat |
+| `tiresidewall_<set>_blur_higt`, `_blur_nrml` | BC5, 512 x 128 | the same at speed: every row averaged around the tire |
+
+- The bottom of the picture is at the rim, and the top runs into the tread shoulder, which cuts off what is drawn
+  close to it. The strip goes three times round the tire, so a cut at its ends shows three times.
+- Nothing is mirrored: lettering reads the right way round on all four wheels, on the inner face too. Text a third of
+  the strip's height reads clearly.
+- The lettering is molded only. The shader (`tiretread`) takes height, outline and normals and no color, so white or
+  colored letters need a shader of your own.
+- No material names the `tiresidewall_<set>_glos` and `_lcao` files in the zip, so changing them does nothing.
 
 ## 14.7 Lights
 
@@ -880,6 +1121,14 @@ single 0), 0c Glow_Enabled, 0d-3c the Glow_* settings (Glow_Size ... Glow_Occlus
 - Stock spot lights are only headlight beams (types 13 and 17, sub 1 and 2) and the brake spot (69, sub 2), plus a few
   exceptions; everything else is glows.
 
+- **The headlights' picture (tag 0b)** names a texture but must end in `.swatchpre`, not `.swatchbin`, or nothing
+  loads. Nearly every stock car shares two: 700 left and 698 right lights name
+  `/cars/_library/textures/headlight_projections/swatches/headlight_beam_projection_xenon_b_l_<guid>.swatchpre` and its
+  `_r_` twin. The format, the shader's side and how to use a picture of your own are in
+  [17.4](17-rendering.md#a-picture-in-the-beam).
+- The cones of the lights that have a picture: 88 degrees (left, range 120) and 99 (right, range 50) for the long
+  beams, 55 (range 18) and 60 (range 15) for the short ones, all with a penumbra of 30.
+
 ## 14.8 Collision hull
 
 `physicsdefinition.bin` at the zip's root is the car's collision shape: convex hulls as point clouds in car space,
@@ -943,6 +1192,9 @@ Read by `game+0x219270` (`0x140219270`).
 - Zone masks stock cars use: 29 (body, bonnet, mirror and wing: 1 + 4 + 8 + 16), 2 (stripes), 3840 (secondary),
   61440 (tertiary), and 0 (trim, on one car). The mask is a u16, so no wheel zone fits.
 - At most 28 colours on a stock car.
+
+- **Colors added to the list** from a car pack, with paints of their own under `cars\<car>\Materials\CarColors\`, are in
+  the Autoshow and on the car (proven in game).
 - The preview is the sRGB form of the material's linear `PaintColorColorParam` (true to 1e-3 on 1,867 of 2,926
   entries).
 - Paints are `_library\materials\carcolors\*` (1,041 files, shader `carpaint_standard`) or the car's own: 421 stock
@@ -954,7 +1206,7 @@ Read by `game+0x219270` (`0x140219270`).
   FlakeAmount, FlakeGloss, FlakeNormalIntensity, BaseCoatScalar, PaintType, UniqueBaseColor*.
 - The game has no colour names anywhere: neither the string tables nor the exe (only the menu title
   `IDS_ManufacturerColors`).
-- The database's per-car swatches are `Combo_Colors`
+- The database's per-car swatches, which the game very likely never reads, are `Combo_Colors`
   ([4.5.8](04-game-data.md#458-colours-and-liveries-in-the-database)).
 
 ### Livery masks
@@ -975,7 +1227,6 @@ Read by `game+0x219270` (`0x140219270`).
 ### Forzavista pins
 
 The file is `<MediaName>.avpins` at the zip's root.
-
 
 - XML: `<PointsOfInterest Template="<name>">` with `InitialStates` (Set/UnSet State), `Views` (View Name, Locator: Pos,
   Size, Limits, Direction) and `PointOfInterest` elements (Name, IconPath, IconType of CarInteraction / Tour /
@@ -1023,15 +1274,48 @@ are stored reversed).
 | `lvyg` | tag, then six side groups in a row: Front, Back, Top, Left, Right, Wing (rotations 0, 0, 0, 0, 180, 90) |
 | group | f32 x, y, scale, rotation; u8 flags; u16 child count; u32 mask size (count / 8, rounded up); the mask (bit k set: child k is a group); the children |
 | layer (31 bytes) | u8 1, u16 shape, f32 rotation, x, y, scale x, scale y, skew, then blue, green, red, alpha |
-| the other three `lvry` | paint per part (20 records of 40 bytes, a factory colour index each); not decoded |
+| after the last `lvry` tag but one | paint: a byte 0, a byte 1, then 20 regions of 40 bytes each (below) |
 
-- A layer's shape is an Id in the database's `Livery_VinylsDecals` (1,440 rows; 101 is the first letter shape).
+- A layer's shape is an Id in the database's `Livery_VinylsDecals` (1,440 rows; 101 is the first letter shape). With the
+  top bit set (0x8000) the rest is an Id in `Livery_Decals` instead. The two number ranges overlap, so look at the bit.
 - `header`: u32 0, u32 name length, the name in UTF-16, u32 description length, a SYSTEMTIME, u32 type (3 design,
   4 base livery), u32 id, u16 0, u16 9, u32 creator length, the creator, u32, 8 zero bytes, u32, **u32 layer count**,
   u32 car Id, u32, u32.
 - The format has no mask layers and no mirrored groups. A mirror is pushed down to the layers (position, rotation,
   skew and one scale negated); a mask can only be stood in for by a layer in the paint colour.
 - Designs of 3,030 layers, 1,263 of them on one side, in groups nested three deep, are known to draw in game.
+
+**A paint region** (region n is zone bit n, [Paint zones](#paint-zones)). Offline only: read from the writer
+(`game+0x122F650`) and checked on 27 saved designs.
+
+| At | Type | What |
+|---|---|---|
+| 0 | u8 | 1 |
+| 1 | u8, 4 bytes | first color: 1 if picked, then **blue, green, red, alpha** |
+| 6 | u8, 4 bytes | second color, the same |
+| 11 | 3 x (u8, f32) | three finish values: set or not, and the value. For the window tint the third is how dark it is |
+| 26 | i32 | the factory color's index, -1 when a paint shop color is used |
+| 30 | i32 | the finish: `List_LiveryMaterials.ID`, 0 for factory paint |
+| 34 | u8 | 0 |
+| 35 | u32, u8 | a text's length (0 in every file seen) and a byte 1 |
+
+- Factory -1 and finish 0 means the car has nothing in that region.
+- **To show a car the way a player has it:** take `Career_Garage.LiveryFileName`. If it's empty, the color is
+  `DefaultManufacturerColorIndex` into the car's `ManufacturerColors.bin`. Otherwise go region by region: finish 0 is
+  that factory color, anything else is the finish's material with the two colors set.
+- The saved colors, vinyls' included, are sRGB. Pictures made with them turned to linear match the game's own
+  thumbnails; where the game converts them wasn't found (`game+0x1221DF0` only divides by 255).
+- The `header` beside each design holds the player's name. A tool has no need to open it, and shouldn't publish it.
+
+**Where a vinyl lands.** All six sides share one picture, `LiveryTexture`. With a side's `xorigin`, `yorigin` and
+`rotation` from `Masks.xml`, in 1024 to a side:
+
+```text
+across = 512 + xorigin + X      down = 512 - yorigin - Y      (X, Y: the vinyl's place turned by the side's rotation)
+```
+
+At scale 1 a shape is about 127 pixels across. Two designs redrawn this way, one of 12,283 vinyls, match the game's own
+pictures of them for the top and both sides; front, back and wing weren't checked.
 
 ## 14.11 Dash displays
 
@@ -1164,8 +1448,9 @@ CRC). **It decides which parts can move at all: a clip in the zip with no slot i
   every car) and `GameInputs`.
 - **Gauge ranges:** each `gauges` parameter has a full-scale MaxValue (one car: tach 8, speed 174) and the needle clip
   is sought by the value against it. A range can be patched in place (three floats per parameter, then the CRC).
-- **Names in it:** the bone names are text-track names for events (`root_bone<Part>`, case-insensitive), not bone
-  masks. The only string naming the car is `ModelNameHint`, a path from the developers' machines.
+- **Names in it:** bone names occur twice, as text-track names for events (`root_bone<Part>`) and as the inputs of the
+  `subtree_sample` nodes, which decide which module owns which bones (below). The only string naming the car is
+  `ModelNameHint`, a path from the developers' machines; nothing reads it.
 - **Stock coverage:** 354 files, 116 clip names in all; the largest lists 26 clips (the Huayra). Bonnet, boot, active
   wing, air brake and roof modules exist only in the cars that have those parts.
 - Door state machines clamp their Time on the assumption of 1-second clips.
@@ -1177,11 +1462,105 @@ Proven in game:
 2. **The per-slot AnimCRC isn't enforced.** Clips whose tracks differ from the ones the file was made with play.
 3. **A rewritten `.gsf` loads.** The file read into a tree and written out again, with another byte layout and changed
    values, runs.
+4. **A module can be moved between cars.** An Audi RS 5 with a wingless car's state machine keeps its wing down; the same
+   file with the RS 5's own "active aero" module joined in raises it. With the VW Corrado's module in place of its own,
+   the wing follows the Corrado's speeds and the doors and needles still work.
 
 **Active aero** is a state machine of that name driven by `dynamics`. On the 650S the wing rises at speed > 60, drops
 at speed < 55, goes to its high-speed position at speed > 150 (it plays the close clip) and the air brake opens at
 brake > 0.5. The tests are `scalar_compare` nodes (operation 0 is <, 1 >, 2 <=, 3 >=) and their values can be changed:
 a wing set to rise at 120 mph does so in game. In the garage view an event source `active_aero` toggles it.
+
+### What the game feeds the state machine
+
+The game looks parameters and events up by exact text, `<node name>:<output name>`, when it makes the car
+(`game+0x16F9150`). It sets these each frame (`game+0xF7BCC0`). Offline only; a name the file doesn't have is left alone.
+
+| Name | Value | Stock files with it |
+|---|---|---|
+| `GameInputs:AnimationLOD` | 0 Forzavista, 1 the car in focus, 2 other cars | 354 |
+| `GameInputs:headLights` | 1 or 0 | 29 |
+| `GameInputs:EngineStart`, `GameInputs:weather` | 1 or 0; 1 when wet | 2, 1 |
+| `gauges:speed` | mph | 308 |
+| `gauges:tach` | rpm x 0.001 | 316 |
+| `gauges:fuel`, `boost`, `power`, `torque` | boost in psi above 14.7, power x 0.1341 | 281, 41, 1, 0 |
+| `dynamics:speedmphlongitudinal`, `speedmphlateral` | the body's speed forward and sideways, mph | 283, 0 |
+| `dynamics:brakeinput`, `throttleinput` | pedal, 0 to 1 | 354, 9 |
+| `dynamics:wiperFront`, `wiperRear` | one value for both | 340, 84 |
+| `dynamics:steeringwheeldegrees`, `wheelrotationLF/RF/RR/LR` | degrees; 0 to 1 | 1, 1 |
+| `suspension<LF\|RF\|LR\|RR>:steerdegrees`, `distancefromrest` | (steer angle + 40) / 80; travel | 17 |
+
+- Gauges get nothing at AnimationLOD 2.
+- A module of your own should be able to use any of these, the ones no stock car reads included. Add the parameter to
+  the node of that name.
+- **Doors, bonnet, boot, roof and the Forzavista wing are events, fired by data:** a pin in `<car>.avpins` names a
+  cinematic, and the cinematic in `media\Cinematics.zip` has a track `Car1.AnimEvent` with a key such as
+  `doorLF:open`. A parameter beside each module, `doorLF:range` (default 1), says how far it opens.
+- **Sounds** are text-track entries in the clips, `AudioEvent:<FMOD event path>`, carried up the graph on event edges.
+
+### How it finds clips and bones
+
+Offline only, except where marked.
+
+- A slot finds its clip **by file name** beside the `.gsf` (`.\wing_open.gr2`). **One missing clip file fails the whole
+  state machine.** Forty-three stock slots have no clip at all, which is fine.
+- The file's animation count must equal `ExpectedAnimCount`, unless that or `AnimCRC` is 0. Then neither is checked, so a
+  file written by hand can hold 0 for both.
+- `AnimCRC` is the CRC-32 over, for each animation in the clip file, its 4-byte number and then its name. A wrong one
+  only logs.
+- The animation's name must equal the slot's `ExpectedName`, case ignored. Inside it the game takes the track group
+  named like the skeleton's model (`GrannyRootBone` in every stock car), and each track drives the bone of its own name.
+  A track with no bone is ignored; a bone with no track keeps its rest pose.
+- **Which module moves which part:** the `subtree_sample` of each LOD graph takes a whole pose first, and every later
+  input is named after a bone. That bone and all below it come from that module. **A bone name the skeleton lacks is
+  skipped without an error** (206 stock inputs are like that).
+
+### The file's grammar in short
+
+The root holds `NumUniqueTokenized`, `StateMachine` (the node "CharacterRoot"), `AnimationSlots` and `AnimationSets`.
+A node's kind is the name of its first member, `ContextUID_<kind>`. Stock cars use 22 kinds:
+
+| Kind | What it does |
+|---|---|
+| `state_machine` | one child is active; transitions between them cross-fade over their Duration (0.25 s on nearly all) |
+| `blend_graph` | a wiring sheet for its children |
+| `anim_source` | plays a slot's clip: time x Speed, held at the ends when ClampedLooping is set |
+| `rest_pose` | the skeleton's rest pose |
+| `subtree_sample` | hands bones to modules (above) |
+| `timeselect` | shows its input at a given time: needles and wipers |
+| `timeshift` | shifts and scales its input's clock: a door closing |
+| `timeclamp` | holds its input's clock inside a range: a door that opens part way |
+| `parameters`, `event_source`, `event_mixer` | values and events from outside; merges event streams |
+| `linear_equation`, `linear_remap` | A x + B; a curve through points in 65535ths |
+| `scalar_compare`, `event_triggered` | conditions. Operations 0 `<`, 1 `>`, 2 `<=`, 3 `>=`, 4 `==`, 5 `!=` |
+| `tr_onconditional`, `tr_onloop` | transitions: when the conditions hold, or when the clip ends |
+| `additive_blend`, `mask_source`, `masked_combine`, `blend`, `nway_blend` | pose blends, rare |
+
+Rules every stock file keeps, so a writer should too:
+
+- `NumUniqueTokenized` is the number of nodes, transitions and conditions; their UIDs are unique but may have gaps.
+- A slot's index is its place in the list, and every animation set has one entry for each slot.
+- An input names its source node and that node's output by number, and the types match. A container's inputs and outputs
+  come in pairs, one on each side of its wall, with the same name and type.
+- Transitions are listed on the node they start from, and both ends are children of one state machine. Each state
+  machine's `OutputMaps` has one entry per external output, each with one number per child.
+
+### Joining a module from another car
+
+A module is a state machine or blend graph named after its part ("doorLF", "active aero"), once in each LOD graph. To
+move one (proven in game for a wing, added and replaced):
+
+1. Give the copied nodes new UIDs and count `NumUniqueTokenized` again.
+2. Match its clips' slots by name, or add them, with an entry in every animation set.
+3. Connect its inputs to the target's parameters of the same names, adding a pair of edges on each container on the way
+   down, and the parameter itself if it's missing. Nothing else is numbered across the file.
+4. Copy an event source or constant parameters node that stands beside it.
+5. Add its pose to the LOD graph's `subtree_sample`, as an input named after the part's top bone, and its events to the
+   event mixer.
+6. Add a -1 to each `OutputMaps` entry of a state machine that gained a child.
+
+The target still needs the clips in its zip and the bones in its skeleton. Wing thresholds and node names differ from car
+to car even between modules of one name.
 
 ### Moving a pivot or reversing a swing
 
@@ -1231,6 +1610,12 @@ gets edited clips. Hiding the seated driver at run time is a hook, in
   321DriverCin, postRaceDriverCin. Each has 130 tracks (the default body's bones), 1/60 s steps and degree-2 curves;
   idle is entirely constant on 297 of 336 cars.
 
+- **The game uses two of the seven bodies** (offline only). `default` has a live state machine, `driver.gsf`, and is
+  likely the player's: it plays 8 of the 13 clips (idle, leftRightTurn, the four shifts and the two handbrake clips),
+  driven by `GameScalars:Turn` = (steer + 1) / 2, `GameScalars:Handbrake` and the events `GameEvents:ShiftUp` and
+  `ShiftDown`. `AIUnsuited` is for the other cars and has no state machine: it **only ever shows leftRightTurn**, baked
+  at 60 frames a second when the car loads. The other five are named nowhere in the exe.
+
 | Clip | Typical length |
 |---|---|
 | idle | 1-14 s |
@@ -1263,8 +1648,8 @@ gets edited clips. Hiding the seated driver at run time is a hook, in
   1-1.5 cm outside the rim's outer radius, wrists 5-7 cm behind the rim plane. Over 336 cars the left grip is
   (-0.186, 0.003, -0.048) from the wheel locator and the right (+0.178, -0.003, -0.048), spread 2-3 cm.
 - **leftRightTurn is a pose table:** boneSteeringWheelSpindle turns linearly from 90° left at t = 0 through 0 at
-  2.083 s to 90° right at 4.167 s (43.2°/s), and the hands follow 1:1. The game presumably samples it by the steering
-  input (unconfirmed: not traced).
+  2.083 s to 90° right at 4.167 s (43.2°/s), and the hands follow 1:1. The player's driver takes its place in the clip
+  from the steering input, `GameScalars:Turn` (offline only).
 - Driver shifting follows `Data_Drivetrain.ShiftSystemID` of the car's stock drivetrain: 1 H-pattern stick (241
   cars), 2 paddles (62 cars, all with paddle locators), 3-4 automatic with paddles, 5 automatic, 6 sequential stick.
 - Paddle shifting needs `paddleShiftUp` (right paddle) and `paddleShiftDown` (left) locators, with the stock GUIDs
@@ -1281,6 +1666,21 @@ gets edited clips. Hiding the seated driver at run time is a hook, in
   the grip right.
 - Don't use the seat camera locator as the reference across different sources: cars with the same body can have their
   seat cameras placed differently, with camera offsets making up for it.
+
+### Another driver for the player
+
+**Proven in game** with drivers from a car pack.
+
+- A car's presentation loads its driver in `game+0x138E3E0`, which calls the one driver loader, `game+0x138FC90`, from
+  a single place, `game+0x138EE92`. Hook that call (`hook_call`) and give the loader another name to change the driver.
+  The sixth argument is a byte that says this is the player's own driver, so the other cars keep theirs.
+- The name is that of a zip in `drivers\`: `media\drivers\<name>.zip`. A car pack can bring new ones in its own
+  `media\drivers\`. The seated clips always come from the car's `scene\Drivers\default\`, whatever the driver is called.
+- The model needs the bone `boneSteeringWheelSpindle`, and the zip needs a `driver.gsf`. Without either, the game draws no
+  driver at all.
+- The clips carry bone lengths, so the game pulls any body into the stock driver's proportions. Fit the mesh to the
+  stock skeleton first, or it is stretched.
+- A new choice shows the next time the game loads the car.
 
 ## 14.14 Cameras and locators
 
@@ -1307,7 +1707,9 @@ locators have to come from the same source.
 
 ## 14.15 Engine sound
 
-**A car whose engine sound name isn't one of the game's stock names is silent.** The name is `Data_Engine.MediaName`
+**A car whose engine sound name isn't one of the game's stock names is silent**, unless its car pack brings a sound bank
+of its own and FH2 Mod Platform 2.9.2 or later is there to add the bank's names (proven in game; how to make one is in
+[23.12](23-sound-banks.md#2312-engine-banks)). The name is `Data_Engine.MediaName`
 (or `Data_Motor.MediaName`), and events resolve only through the stock strings bank. Give a new car a stock name,
 shared with a car of a similar engine: FH2 itself shares 25 engine names between cars. Giving a car another stock
 car's sound is one `UPDATE Data_Engine SET MediaName = ...` through `add_sql`. The hook sites a sound mod uses are in
@@ -1330,7 +1732,8 @@ car's sound is one `UPDATE Data_Engine SET MediaName = ...` through `add_sql`. T
   PosTorque/NegTorque, +0x64 Boost (0-1), +0x68 Doppler, +0x6C ClutchPosition, +0x70/+0x74 View/Focus, +0x78
   MaxAudibleOverride, +0x84 gear, +0x88 gear ratio, +0xC8 the EventInstance handle.
 - **More group fields:** Intake +0x3C supercharger level (-1 = none fitted) and +0x40 its kind (values not settled);
-  Intake +0x80 TurboRPM (0-1, seen up to 0.97); Engine +0x8C TransmissionRPM (the gearbox's output shaft, engine rpm /
+  Intake +0x80 TurboRPM (0-1, seen up to 0.97); what the game puts in each parameter is in
+  [23.12](23-sound-banks.md#what-the-game-sends-an-engine); Engine +0x8C TransmissionRPM (the gearbox's output shaft, engine rpm /
   gear ratio; up to 9,940 seen). The gear ratio at +0x88 is negative in reverse. Upgrade levels are the fitted part's
   database Level, 0-3.
 - Each group's channel group is the event's own master bus with 8 DSPs (Pan, Pan, Fader, Send, Pan, Send, Send,
@@ -1358,7 +1761,7 @@ car's sound is one `UPDATE Data_Engine SET MediaName = ...` through `add_sql`. T
 - **What the values look like in play:** the rev limiter's fuel cut is Throttle exactly 0.5 with PosTorque 0 and
   NegTorque -1, about five times a second. An upshift is Throttle 0 with ClutchPosition 1 for about 0.1 s. Boost
   follows the throttle (correlation 0.98). The game's EngineRPM itself wanders about 24 cents at about 2.4 Hz under
-  load; stock events hide that with parameter seek speed, and a sound made straight from the value warbles.
+  load, and a sound made straight from the value warbles. Stock events don't; what hides it in them isn't known.
 
 ## 14.16 Pitfalls
 
@@ -1395,7 +1798,7 @@ build that breaks any of them.
 | Boxes for letters on the dash | the dash fonts have digits and P R N D only | draw words into a texture |
 | Blank name in the top bar | `DisplayName` as plain text | a string-table key |
 | Make and model printed over the thumbnail | the Autoshow writes them on the `_Big` image's top left | keep that corner empty |
-| Silent engine | a sound name that isn't stock | a stock sound name |
+| Silent engine | a sound name that isn't stock | a stock sound name, or a bank of its own with its own paths ([23.12](23-sound-banks.md#2312-engine-banks)) |
 | Hands grip the air | the driver clips' wheel isn't where the car's wheel is | move the driver (or the wheel) so the hub matches |
 | Doors, pop-ups, needles swing about the wrong point | parts modelled for other pivots than the skeleton's | move the pivots ([14.12](#moving-a-pivot-or-reversing-a-swing)) |
 | Glows float off the lamps | `Lights.bin` from another car | the car's own lights, on its own lamp models |
@@ -1421,14 +1824,13 @@ These are unconfirmed; treat them as risks until someone traces them.
 - Where the no-aspiration-part hang waits (engine audio is the suspect: it reads the aspiration part levels).
 - Why a missing AO map in the shared library hung a car, when the code accepts a failed texture.
 - What a `.materialbin` that is missing does compared with one that fails to parse (both never ready, unconfirmed).
-- The MSAA sample count, that is how coarse alpha-to-coverage is.
+- The MSAA sample count while the game runs, that is how coarse alpha-to-coverage is. The exe's default is 4.
 - The 0x51DC gate on the locator switches.
 - Lights: what the per-car flag choosing sub 1 or 2 is; whether pos0 to pos1 is damage; whether the game drives the
   controllers no stock car uses (12, 25, 47, 49-52).
 - Which skeleton the light bone palette indexes (the gr2 or the modelbin; keep both in the same order).
 - Which pivot the game takes while a part clip plays: the clip key plus the gr2 parent, the gr2 rest or the modelbin
   bone. Keep all three the same.
-- How leftRightTurn is sampled from the steering input.
 - How the game draws dash elements no stock page uses (`ed:Arc`, gradients, boolean and thickness animations): named
   in the exe, never seen in game.
 - Whether more than 28 factory colours, or an `MNCL` version above 1.0, are accepted.
@@ -1436,12 +1838,13 @@ These are unconfirmed; treat them as risks until someone traces them.
 - What the game does with a save whose car has gone.
 - How the game decides a car is DLC or unowned, and how car choice is restricted per mode (events, rivals, online):
   not traced. `ContentId` 0 means no content licence check, and such cars show and can be bought in the Autoshow.
-- What the game does when a `.gsf` names a bone (a text track) the skeleton lacks.
-- How the `.gsf`'s per-slot AnimCRC is computed. It isn't enforced, and it doesn't cover curve data.
-- Whether modules from two cars' state machines can be joined in one `.gsf`. No single stock car has analogue gauges
-  with an active wing, or every roof.
+- The `.gsf` node kinds no stock car uses, and what a transition's `EventHandlingScheme` means.
 - Float-key curves longer than 851 knots.
 - Whether one bank shared under a single file name cures the second car's silence: written, not yet tested in game.
-- What the Intake group's +0x40 means, and which supercharger sound plays when a car has both kinds.
-- The three paint sections of `C_livery`, and the layer limit per side (1,263 work).
-- How the engine code uses MomentInertia and ZeroThrottleTorqueScale: the fall-rate rule is from the data.
+- The Intake group's +0x40 says which of the two kinds of supercharger is fitted (centrifugal or positive-displacement,
+  offline only): which number is which, and which sound plays when a car has both, isn't read.
+- The first and second finish values of a paint region, how large the game makes the livery picture, and the layer limit
+  per side (1,263 work).
+- Whether a car's media name can be longer than stock's, and whether a part added to the carbin loads.
+- How the engine code uses MomentInertia: the fall-rate rule is from the data. (`ZeroThrottleTorqueScale` multiplies the
+  torque curve's last point, the torque with the throttle shut: [21.8](21-car-physics.md#218-engine-torque-boost-and-throttle).)
